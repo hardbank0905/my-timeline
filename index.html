@@ -474,12 +474,14 @@ body.locked > :not(#lockScreen):not(svg){filter:blur(12px)}
 /* フォルダ（v1.2） */
 .tab-grp{position:relative;font-size:14px;gap:6px;padding:0 10px 0 14px;color:var(--fg);font-weight:800;letter-spacing:0;border-radius:0}
 .tab-grp .i{width:18px;height:18px;color:var(--accent)}.tab-grp small,.nav-group small{font-size:11px;font-weight:800;color:var(--muted);background:color-mix(in srgb,var(--fg) 8%,transparent);border-radius:99px;padding:0 6px;line-height:18px}
-.tab-grp .caret{color:var(--muted);font-size:12px}.tab-grp.on{color:var(--accent)}
+.tab-grp .caret,.nav-group .caret{color:var(--muted);font-size:12px;display:inline-grid;place-items:center;min-width:30px;height:34px;margin:-8px -6px -8px 0;border-radius:8px;cursor:pointer}.tab-grp .caret:hover,.nav-group .caret:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}.nav-group .caret{margin:-8px 0 -8px -8px}.tab-grp.on{color:var(--accent)}
 .tab.in-grp{background:color-mix(in srgb,var(--accent) 6%,transparent);font-size:.95em}
 .nav-group .i{width:16px;height:16px;color:var(--accent)}.nav-group.on{color:var(--accent)}
-.tab.lifting{opacity:.35}.drop-on{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
-.tab-ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-130%) rotate(-3deg);background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
-.tab-ghost b{font-size:16px}.tab-ghost small{font-size:12px;color:var(--muted);font-weight:700}.tab-ghost.ok{border-color:var(--accent)}.tab-ghost.ok small{color:var(--accent)}
+.tab.lifting,.tab-grp.lifting,.nav-item.lifting,.nav-group.lifting{opacity:.35}.drop-on{outline:3px dashed var(--accent);outline-offset:-6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
+#tabs,#navList,#tabs *,#navList *,.tab-ghost,.pick-bar,.rt-pop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.tl-lifting,body.tl-lifting *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+.tab-ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-130%);background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:999px;padding:8px 20px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.tab-ghost b{font-size:16px}.tab-ghost small{font-size:12px;color:var(--muted);font-weight:700}.tab-ghost.ok{border-color:var(--accent)}.tab-ghost::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:inherit;border:inherit;border-width:0 2px 2px 0;border-radius:0 0 4px 0;transform:translateX(-50%) rotate(45deg)}.tab-ghost.ok small{color:var(--accent)}
 .tl-radial.tap{pointer-events:auto}.tl-radial button.rad-item{background:none;border:0;padding:0;cursor:pointer;font:inherit}.rad-item.on .mini-av{outline:3px solid #fff}
 .fd-box{display:flex;flex-direction:column;gap:12px}.fd-name{display:flex;flex-direction:column;gap:6px;font-weight:700}.fd-name input{font-size:18px;padding:10px 14px;border-radius:12px}
 .fd-tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6;color:var(--muted)}.fd-tips b{color:var(--fg)}
@@ -1171,6 +1173,9 @@ body.sheet-open{overflow:hidden}
 /* 共有で受け取ったときの送り先シート */
 .share{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:grid;place-items:end center}
 .share-card{background:var(--bg);color:var(--fg);width:min(560px,100%);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow-y:auto}
+/* 大きめ表示（zoom）だと高さも大きくなって、上の×ボタンが画面の外に出ていた。zoom の分を割り戻して、見出しは上に貼りつける */
+.share-card{max-height:calc(88vh / var(--uiz,1.12));max-height:calc(88dvh / var(--uiz,1.12))}
+.hub-card .lk-head{position:sticky;top:-18px;z-index:2;background:var(--bg);margin:-18px 0 0;padding:18px 0 6px}
 @media (min-width:641px){.share{place-items:center}.share-card{border-radius:20px}}
 .share-card h2{margin:0;font-size:20px;font-weight:800}
 .share-card textarea{width:100%;border:1px solid var(--line-strong);border-radius:12px;padding:10px 12px;background:var(--bg);resize:vertical;min-height:72px}
@@ -1409,7 +1414,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <h2>タイムライン管理</h2>
       <p>名前はその場で書き換え。左のつまみをドラッグか ↑↓ で並べ替え。</p>
       <ul class="tl-list" id="tlList"></ul><datalist id="grpList"></datalist>
-      <p class="note" style="margin:0">タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られて、もう一度押すと中のタブが開くの</p>
+      <p class="note" style="margin:0">タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られるよ。名前の横の ▸（中が右に並んでいる印）を押すと、中のタブをしまえる（▾ でまた出せる）の。PCの左の一覧は ▾ / ▸ だよ</p>
       <form class="add-row" id="addForm">
         <input id="addName" placeholder="新しいタイムライン名" maxlength="20">
         <button class="btn-accent" id="addBtn">追加</button>
@@ -2099,6 +2104,13 @@ const ago = at => { const s = (Date.now() - at) / 1000; if (s < 60) return "今"
 /* ================= 自動再生エンジン =================
    IntersectionObserver で「画面中央の帯」に入った候補を集め、
    中心に最も近い1つだけ再生する（本番の useCenterAutoplay の原型） */
+/* 自動再生が端末に止められたとき（iPhoneの省電力モードなど）: 次に画面をさわった瞬間に、その動画をもう一度動かす */
+let apRetry = null, apToldAt = 0, apLastErr = "";
+function apBlocked(w, retry, err) {
+  apRetry = retry; apLastErr = (err?.name || "?") + " " + new Date().toLocaleTimeString();
+  if (Date.now() - apToldAt > 6e5) { apToldAt = Date.now(); toast(err?.name === "NotAllowedError" ? "この端末が自動再生を止めてるみたい（省電力モードなど）。画面をさわると動くよ" : "動画を読み込めなかったよ。電波を確かめてね"); }
+}
+["touchend", "click", "keydown"].forEach(ev => addEventListener(ev, () => { const r = apRetry; apRetry = null; if (r) r(); }, { capture: true, passive: true }));
 function createAutoplay(root) {
   const candidates = new Set(); let current = null; let raf = 0;
   const io = new IntersectionObserver(es => {
@@ -2114,7 +2126,7 @@ function createAutoplay(root) {
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
   (root || window).addEventListener("scroll", schedule, { passive: true });
-  return { observe: el => io.observe(el), reset() { if (current) players.get(current)?.pause(); current = null; candidates.clear(); io.disconnect(); }, refresh: schedule, stop() { this.reset(); } };
+  return { observe: el => io.observe(el), reset() { if (current) players.get(current)?.pause(); current = null; candidates.clear(); io.disconnect(); }, refresh: schedule, stop() { this.reset(); }, dbg: () => ({ n: candidates.size, cur: current ? (players.get(current)?.playing ? "再生中" : "止まってる") : "なし" }) };
 }
 let lastTs = performance.now(), sleeping = false;
 function loop(ts) { const dt = Math.min(.1, (ts - lastTs) / 1000); lastTs = ts; players.forEach(p => p.playing && p.tick?.(dt)); requestAnimationFrame(loop); }
@@ -2161,8 +2173,8 @@ const spanOf = (d, lim) => isFinite(lim) ? (d > 0 ? Math.min(lim, d) : lim) : (d
 function wireBadges(w, getT, getDur, lim) {
   const badge = w.querySelector(".badge"), bar = w.querySelector(".seek-track i"), seek = w.querySelector(".seek"), st = w.querySelector(".play-state");
   return () => {
-    const span = spanOf(getDur(), lim), t = Math.min(getT(), span);
-    badge.textContent = !w.closest("#vStage, #ttScroll") ? fmt(Math.ceil(Math.max(0, span - t))) : `${fmt(t)} / ${fmt(span)}`; // タイムラインは残り時間だけ（Xと同じ）
+    const d0 = getDur(), known = d0 > 0 && isFinite(d0), span = spanOf(d0, lim), t = Math.min(getT(), span);
+    badge.textContent = !known ? (w.closest("#vStage, #ttScroll") ? fmt(t) : "▶") : !w.closest("#vStage, #ttScroll") ? fmt(Math.ceil(Math.max(0, span - t))) : `${fmt(t)} / ${fmt(span)}`; // タイムラインは残り時間だけ（Xと同じ）
     bar.style.width = `${Math.min(100, t / span * 100)}%`;
     if (seek) { seek.setAttribute("aria-valuemax", String(Math.round(span))); seek.setAttribute("aria-valuenow", String(Math.round(t))); seek.setAttribute("aria-valuetext", `${fmt(t)} / ${fmt(span)}`); }
     st.textContent = w.classList.contains("is-playing") ? "再生中" : "停止中";
@@ -2347,16 +2359,21 @@ function buildMedia(p, mode = "feed") {
   if (m.kind === "file-video" || m.kind === "url-video") {
     const w = mediaChrome(!!m.vertical); const vid = document.createElement("video");
     vid.src = m.kind === "file-video" ? (fileUrls.get(fileBase(p)) || "") : m.src;
-    vid.muted = true; vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); if (m.poster) vid.poster = m.poster;
-    w.prepend(vid); const upd = wireBadges(w, () => vid.currentTime || 0, () => vid.duration, lim);
-    attachSeek(w, () => spanOf(vid.duration, lim), () => vid.currentTime || 0, sec => { try { vid.currentTime = sec; } catch {} upd(); });
+    vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster;
+    const dur = () => vid.duration > 0 && isFinite(vid.duration) ? vid.duration : (m.dur || 0);
+    w.prepend(vid); const upd = wireBadges(w, () => vid.currentTime || 0, dur, lim);
+    attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { try { vid.currentTime = sec; } catch {} upd(); });
     vid.addEventListener("loadedmetadata", () => { if (vid.videoHeight > vid.videoWidth) w.classList.add("vertical"); upd(); });
+    vid.addEventListener("durationchange", upd);
     const restart = () => { try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
     vid.addEventListener("timeupdate", () => { if (vid.currentTime >= lim) reachedEnd(players.get(w), restart); upd(); });
     vid.addEventListener("ended", () => reachedEnd(players.get(w), restart));
+    /* iPhone は「音あり」の自動再生を止めるから、まず音なしで始めて、動き出してから音を出す。
+       音なしでも止められたら（省電力モードなど）、次に画面をさわったときにもう一度動かす */
     const tryPlay = () => {
-      vid.muted = !S.opts.sound; vid.volume = S.opts.volume / 100;
-      vid.play().catch(() => { if (!vid.muted) { vid.muted = true; soundHint(); vid.play().catch(() => {}); } });
+      vid.muted = true; vid.volume = S.opts.volume / 100;
+      vid.play().then(() => { if (S.opts.sound && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { vid.muted = false; if (vid.paused) { vid.muted = true; soundHint(); vid.play().catch(() => {}); } } })
+        .catch(err => { if (players.get(w)?.playing) apBlocked(w, () => players.get(w)?.playing && tryPlay(), err); });
     };
     players.set(w, {
       playing: false,
@@ -2436,7 +2453,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
     send("setPlaybackRate", [rate]);
     send("playVideo");
     if (playing()) sendSound();
-    guard = setTimeout(() => { if (wantPlay && !playing() && tries++ < 4) apply(); }, 1500);
+    guard = setTimeout(() => { if (!wantPlay || playing()) return; if (tries++ < 4) apply(); else if (ifr.isConnected) apBlocked(null, () => { if (wantPlay && !playing()) { tries = 0; apply(); } }, { name: "NotAllowedError" }); }, 1500);
   }
   function loopToStart() {
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
@@ -2480,7 +2497,7 @@ function loadX() { return xScript ||= new Promise(res => { const s = document.cr
 
 /* Xの投稿の中身（文・画像・動画）を受け取る。①Xの埋め込みが使っている置き場 ②fxtwitter（URLだけ送る） の順に試す */
 function xMediaOf(p) { const xm = p && p.embed && p.embed.kind === "x" && p.embed.xm; if (!xm) return null;
-  if (xm.videos && xm.videos.length) return { kind: "url-video", src: xm.videos[0].src, poster: xm.videos[0].poster, vertical: xm.videos[0].vertical };
+  if (xm.videos && xm.videos.length) return { kind: "url-video", src: xm.videos[0].src, poster: xm.videos[0].poster, vertical: xm.videos[0].vertical, dur: xm.videos[0].dur };
   if (xm.photos && xm.photos.length > 1) return { kind: "url-gallery", srcs: xm.photos.slice(0, 10) };
   if (xm.photos && xm.photos.length) return { kind: "url-image", src: xm.photos[0] }; return null; }
 const xToken = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
@@ -2490,9 +2507,9 @@ async function xFetch(user, id) {
     const md = j.mediaDetails || [];
     return { text: (j.text || "").replace(/\s*https:\/\/t\.co\/\w+$/, ""), name: j.user?.name, handle: j.user?.screen_name, avatar: j.user?.profile_image_url_https,
       photos: md.filter(m => m.type === "photo").map(m => m.media_url_https),
-      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const v = (m.video_info?.variants || []).filter(x => x.content_type === "video/mp4").sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0)); const pick = v.find(x => (x.bitrate || 0) <= 2200000) || v[0]; return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1) }; }).filter(Boolean), src: "x" }; } } catch {}
+      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const v = (m.video_info?.variants || []).filter(x => x.content_type === "video/mp4").sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0)); const pick = v.find(x => (x.bitrate || 0) <= 2200000) || v[0]; return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1), dur: (m.video_info?.duration_millis || 0) / 1000 || undefined }; }).filter(Boolean), src: "x" }; } } catch {}
   try { const j = await get(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${id}`); const t = j && j.tweet; if (t) return { text: t.text || "", name: t.author?.name, handle: t.author?.screen_name, avatar: t.author?.avatar_url,
-      photos: (t.media?.photos || []).map(x => x.url), videos: (t.media?.videos || []).map(x => ({ src: x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1) })), src: "fx" }; } catch {}
+      photos: (t.media?.photos || []).map(x => x.url), videos: (t.media?.videos || []).map(x => ({ src: x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1), dur: x.duration || undefined })), src: "fx" }; } catch {}
   return null;
 }
 const xQueue = new Set(); let xTimer = 0;
@@ -2551,6 +2568,7 @@ function buildEmbed(p, mode = "feed") {
   if (e.kind === "x" && e.xm) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
+    if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; save(); clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); } }); }
     if (mode === "full" && med) return buildMedia({ ...p, media: med }, "full");
     const w = document.createElement("div"); w.className = "embed-x xm";
     w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? `<div class="xtext">${linkify(xm.text)}</div>` : ""}`;
@@ -2699,6 +2717,9 @@ function ttHeart(p) {
 
 /* ================= 描画 ================= */
 const feedAP = createAutoplay(null);
+/* 自動再生の診断（URLの最後に #diag を付けて開くと、画面の上に小さく出る） */
+if (location.hash === "#diag") setTimeout(() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:6px;bottom:90px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.append(d);
+  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
 let ttAP = null;
 
 /* F1 タブの線: 切り替えるとびよんと伸びて、次のタブでぴたっと縮む */
@@ -2718,16 +2739,16 @@ function renderTabs() {
   const lockMark = t => t.secret ? `<svg class="i sec-mark" aria-label="シークレット"><use href="#i-hide"/></svg>` : "";
   const mx = mixOn();
   const pk = pickState, pkT = id => pk && pk.tl.has(id) ? " picked" : "", pkG = g => pk && pk.grp.has(g) ? " picked" : "", chk = on => pk ? `<i class="pk-chk${on ? " on" : ""}" aria-hidden="true"></i>` : "";
-  const grpHead = (g, d, kind) => { const c = !!S.opts.collapsed[g], on = mx === g, n = TL.filter(x => inGroup(x, g)).length;
-    return kind === "tab" ? `<button class="tab-grp d${Math.min(d, 3)} ${c ? "closed" : ""} ${on ? "on" : ""}${pkG(g)}" data-grp="${esc(g)}" aria-expanded="${!c}" aria-selected="${on}" title="押すとまぜて見る・もう一度押すと中を開く・長押しでメニュー">${chk(pk && pk.grp.has(g))}<svg class="i"><use href="#i-folder"/></svg>${esc(g)}<small>${n}</small><span class="caret" aria-hidden="true">${c ? "▸" : "▾"}</span></button>`
-      : `<button class="nav-group d${Math.min(d, 3)} ${c ? "closed" : ""} ${on ? "on" : ""}${pkG(g)}" data-grp="${esc(g)}" aria-expanded="${!c}" style="--d:${d}">${chk(pk && pk.grp.has(g))}<span aria-hidden="true">${c ? "▸" : "▾"}</span><svg class="i"><use href="#i-folder"/></svg><span class="label">${esc(g)}</span><small>${n}</small></button>`; };
+  const grpHead = (g, d, kind) => { const c = !!S.opts.collapsed[g], n = TL.filter(x => inGroup(x, g)).length, act = tlById(S.active), on = mx === g || (!mx && c && act && inGroup(act, g) && !items.some(x => x.t === act));
+    return kind === "tab" ? `<button class="tab-grp d${Math.min(d, 3)} ${c ? "closed" : ""} ${on ? "on" : ""}${pkG(g)}" data-grp="${esc(g)}" aria-expanded="${!c}" aria-selected="${on}" title="押すとまぜて見る・もう一度押すと中を開く・長押しでメニュー">${chk(pk && pk.grp.has(g))}<svg class="i"><use href="#i-folder"/></svg>${esc(g)}<small>${n}</small><span class="caret" data-fold="${esc(g)}" role="button" aria-label="${c ? "中を出す" : "しまう"}" title="${c ? "中を出す" : "しまう"}">${c ? "▾" : "▸"}</span></button>`
+      : `<button class="nav-group d${Math.min(d, 3)} ${c ? "closed" : ""} ${on ? "on" : ""}${pkG(g)}" data-grp="${esc(g)}" aria-expanded="${!c}" style="--d:${d}">${chk(pk && pk.grp.has(g))}<span class="caret" data-fold="${esc(g)}" role="button" aria-label="${c ? "中を出す" : "しまう"}" title="${c ? "中を出す" : "しまう"}">${c ? "▸" : "▾"}</span><svg class="i"><use href="#i-folder"/></svg><span class="label">${esc(g)}</span><small>${n}</small></button>`; };
   /* 見せる順に並べる: [{ t, d }] か [{ g, d }]。閉じたグループの中は、いま見ているタイムラインだけ出す */
   const shut = g => gAncestors(g).some(x => S.opts.collapsed[x]);
   const gHidden = g => { const all = S.timelines.filter(t => inGroup(t, g)); return all.length && !all.some(t => !isHiddenTl(t)); };
   const items = [], walked = new Set(), walk = (g, d) => { if (walked.has(g)) return; walked.add(g);
-    TL.filter(t => grpOf(t) === g).forEach(t => { if (!g || !shut(g) || (t.id === S.active && !mx)) items.push({ t, d }); });
+    TL.filter(t => grpOf(t) === g).forEach(t => { if (!g || !shut(g)) items.push({ t, d }); });
     gKids(g).forEach(k => { if (gHidden(k.name) || (g && shut(g))) return; items.push({ g: k.name, d }); walk(k.name, d + 1); }); };
-  walk("", 0); TL.forEach(t => { if (!items.some(x => x.t === t)) items.push({ t, d: 0 }); });
+  walk("", 0); TL.forEach(t => { if (!items.some(x => x.t === t) && !grpOf(t)) items.push({ t, d: 0 }); });
   const isOn = t => t.id === S.active && !mx;
   const un = t => { const n = unseenOf(t.id); return n ? `<span class="unseen" data-un="${t.id}" aria-label="まだ見てない ${n} 件">${n > 99 ? "99+" : n}</span>` : `<span class="unseen" data-un="${t.id}" hidden></span>`; };
   $("#tabs").innerHTML = items.map(({ t, g, d }) => g ? grpHead(g, d, "tab") : `<button class="tab ${isOn(t) ? "on" : ""} ${d ? "in-grp d" + Math.min(d, 3) : ""}${pkT(t.id)}" role="tab" aria-selected="${isOn(t)}" data-tl="${t.id}">${chk(pk && pk.tl.has(t.id))}${esc(t.name)}${lockMark(t)}${un(t)}</button>`).join("") + `<button class="tab tab-add" id="tabAdd" aria-label="タイムラインを追加">＋</button>`;
@@ -2987,7 +3008,9 @@ function stepTimeline(d) {
     acc += e.deltaX; if (Math.abs(acc) > 140) { stepTimeline(acc > 0 ? 1 : -1); acc = 0; lock = Date.now() + 700; }
   }, { passive: true });
 })();
+function foldGrp(k) { S.opts.collapsed[k] = !S.opts.collapsed[k]; save(); renderTabs(); haptic("tick"); }
 document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fold]"); if (f && !pickState) { e.stopPropagation(); return foldGrp(f.dataset.fold); }
   const g = e.target.closest("[data-grp]"); if (g) { const k = g.dataset.grp; if (!orderedTLs().some(t => inGroup(t, k))) { toast(`グループ「${k}」はまだ空っぽだよ。タブを長押しして、このグループに重ねると入るよ`); return; } if (mixOn() !== k) openMix(k); else { S.opts.collapsed[k] = !S.opts.collapsed[k]; save(); renderTabs(); } return; }
   const tab = e.target.closest("[data-tl].tab, .nav-item[data-tl]"); if (tab) return setActive(tab.dataset.tl);
 });
@@ -3194,12 +3217,14 @@ function popMenu(anchor, title, items, done) {
 function tabMenu(el) {
   if (!el) return; const isG = !!el.dataset.grp, id = isG ? el.dataset.grp : el.dataset.tl, t = !isG && tlById(id); if (!isG && !t) return;
   const items = [["pick", "選んで選択", "i-select"], ["rename", "名前変更", "i-edit"]];
+  if (isG) items.push(["fold", S.opts.collapsed[id] ? "中を出す" : "中をしまう", "i-folder"]);
   if (!isG) items.push(["secret", t.secret ? "シークレットをやめる" : "シークレットモード", "i-hide"]);
   items.push(["del", "削除", "i-trash", "danger"]);
   popMenu(el, isG ? `📁 ${esc(id)}` : esc(t.name), items, k => {
     if (k === "pick") return tlPickStart(isG ? { grp: id } : { tl: id });
     if (k === "rename") return isG ? askFolder(id) : renameTl(t);
     if (k === "secret") return secretFromMenu(t);
+    if (k === "fold") return foldGrp(id);
     if (k === "del") return isG ? askDelGroup(id) : askTrashTls([t.id]);
   });
 }
@@ -3563,8 +3588,15 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const NEWS = [
+  ["1.3.1", "2026-11-29", "iPhoneの直しとグループをしまう", [
+    "iPhoneで動画が自動再生されないことがあったのを直したよ。止められたときは、画面をさわると動くの",
+    "Xの動画の残り時間が正しく出るように",
+    "グループの名前の横の ▸ / ▾ で、中のタブをしまったり出したりできるよ",
+    "タブを長押ししたときに文字が選ばれないように。持ち上げた見た目は丸い吹き出しにしたよ",
+    "長い画面で、上の×ボタンが画面の外に出て押せなかったのを直したよ",
+  ]],
   ["1.3.0", "2026-11-28", "グループ・まとめて共有・リツイート", [
     "タブを長押しするとメニューが出るよ。「選んで選択」でいくつも選んで、グループ化・共有・削除をまとめてできるの",
     "フォルダは「グループ」になったよ。グループの中にグループも入れられて、長押しで持ち上げて重ねる・外へ引っぱるで出し入れできるよ",
@@ -4517,11 +4549,14 @@ function folderDrop(srcId, d) {
   ring.addEventListener("click", e => { const it = e.target.closest("[data-rad]"); closeRing(); if (it && (it.dataset.rad !== S.active || mixOn())) { const TL = orderedTLs(); setActive(it.dataset.rad, TL.findIndex(x => x.id === it.dataset.rad) > TL.findIndex(x => x.id === S.active) ? 1 : -1); } });
   let auto = 0, autoRaf = 0, lastE = null;
   const srcName = () => src.startsWith("g:") ? `📁 ${src.slice(2)}` : tlById(src)?.name || "", srcCur = () => src.startsWith("g:") ? gParent(src.slice(2)) : grpOf(tlById(src));
-  const down = e => { if (e.button > 0 || pickState) return; const tb = e.target.closest(".tab[data-tl], .tab-grp, .nav-item[data-tl], .nav-group"); if (!tb) return; sx = e.clientX; sy = e.clientY; moved = 0; clearTimeout(t);
+  const down = e => { if (e.button > 0 || pickState) return; const tb = e.target.closest(".tab[data-tl], .tab-grp, .nav-item[data-tl], .nav-group"); if (!tb) return; sx = e.clientX; sy = e.clientY; moved = 0; clearTimeout(t); document.body.classList.add("tl-lifting");
     t = setTimeout(() => { t = 0; block = Date.now(); haptic("tick");
-      mode = "lift"; src = tb.dataset.tl || "g:" + tb.dataset.grp; srcEl = tb; tb.classList.add("lifting");
+      mode = "lift"; src = tb.dataset.tl || "g:" + tb.dataset.grp; srcEl = tb; tb.classList.add("lifting"); document.body.classList.add("tl-lifting"); try { getSelection()?.removeAllRanges(); } catch {}
+      document.querySelectorAll(".tab-ghost").forEach(x => x.remove());
       ghost = document.createElement("div"); ghost.className = "tab-ghost"; ghost.innerHTML = `<b>${esc(srcName())}</b><small>離すとメニュー・ほかのタブに重ねるとグループ</small>`; document.body.append(ghost); place(sx, sy); }, 450); };
   tabs.addEventListener("pointerdown", down); $("#navList").addEventListener("pointerdown", down);
+  /* iPhone: 長押しで文字選択・コピーのメニューが出ないように */
+  document.addEventListener("selectstart", e => { if (mode === "lift" || t || e.target.closest?.("#tabs, #navList")) e.preventDefault(); });
   const place = (x, y) => { const w = ghost.offsetWidth / 2 + 8; ghost.style.left = Math.max(w, Math.min(innerWidth - w, x)) + "px"; ghost.style.top = Math.max(ghost.offsetHeight * 1.3 + 8, y) + "px"; };
   addEventListener("pointermove", e => {
     if (mode !== "lift") { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(t); t = 0; } return; }
@@ -4542,9 +4577,11 @@ function folderDrop(srcId, d) {
     ghost.querySelector("small").textContent = !drop ? (srcCur() ? "重ねる・外へ引っぱると出す" : "ほかのタブに重ねてね") : drop.out ? `「${srcCur()}」の外に出す` : drop.grp ? `グループ「${drop.grp}」に入れる` : grpOf(tgt) ? `グループ「${grpOf(tgt)}」に入れる` : `「${tgt.name}」とグループにする`;
     ghost.classList.toggle("ok", !!drop);
   };
-  const end = () => { clearTimeout(t); t = 0; auto = 0; if (mode !== "lift") return; mode = ""; ghost?.remove(); ghost = null; srcEl?.classList.remove("lifting"); clearDrop();
+  const end = () => { clearTimeout(t); t = 0; auto = 0; document.body.classList.remove("tl-lifting"); if (mode !== "lift") { document.querySelectorAll(".tab-ghost").forEach(x => x.remove()); return; } mode = ""; ghost?.remove(); ghost = null; srcEl?.classList.remove("lifting"); clearDrop();
     const d = drop; drop = null; if (d) { haptic("success"); folderDrop(src, d); } else if (!moved) tabMenu(srcEl); };
   addEventListener("pointerup", end, true); addEventListener("pointercancel", end, true);
+  /* iPhone で pointerup が来ないときの保険 */
+  addEventListener("touchend", () => setTimeout(() => { if (mode === "lift" || t) end(); }, 0), true); addEventListener("touchcancel", () => { if (mode === "lift" || t) end(); }, true);
   [tabs, $("#navList")].forEach(el => { el.addEventListener("click", e => { if (Date.now() - block < 900) { e.stopPropagation(); e.preventDefault(); block = 0; } }, true);
     /* PCは右クリックでもメニュー */
     el.addEventListener("contextmenu", e => { e.preventDefault(); const tb = e.target.closest(".tab[data-tl], .tab-grp, .nav-item[data-tl], .nav-group"); if (tb && !pickState && mode !== "lift") { clearTimeout(t); t = 0; tabMenu(tb); } }); });

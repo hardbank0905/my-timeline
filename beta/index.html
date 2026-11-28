@@ -1729,7 +1729,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3 試作13（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -3589,8 +3589,15 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const NEWS = [
+  ["1.3.1", "2026-11-29", "iPhoneの直しとグループをしまう", [
+    "iPhoneで動画が自動再生されないことがあったのを直したよ。止められたときは、画面をさわると動くの",
+    "Xの動画の残り時間が正しく出るように",
+    "グループの名前の横の ▸ / ▾ で、中のタブをしまったり出したりできるよ",
+    "タブを長押ししたときに文字が選ばれないように。持ち上げた見た目は丸い吹き出しにしたよ",
+    "長い画面で、上の×ボタンが画面の外に出て押せなかったのを直したよ",
+  ]],
   ["1.3.0", "2026-11-28", "グループ・まとめて共有・リツイート", [
     "タブを長押しするとメニューが出るよ。「選んで選択」でいくつも選んで、グループ化・共有・削除をまとめてできるの",
     "フォルダは「グループ」になったよ。グループの中にグループも入れられて、長押しで持ち上げて重ねる・外へ引っぱるで出し入れできるよ",

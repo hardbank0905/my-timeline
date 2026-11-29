@@ -1194,6 +1194,7 @@ body.sheet-open{overflow:hidden}
 .embed-yt .fs-btn{bottom:58px}
 .embed-yt.live .fs-btn{bottom:24px}
 .tap-layer{position:absolute;inset:0;z-index:1;cursor:pointer}
+.yt-err{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:rgba(15,15,20,.94);color:#fff}.yt-err b{font-size:16px}.yt-err small{font-size:13px;opacity:.8}.yt-err a{margin-top:6px;padding:8px 16px;border-radius:999px;background:#fff;color:#111;font-weight:800;font-size:14px;text-decoration:none}
 .no-seek .seek,.no-seek .badge{display:none}
 .seek{position:absolute;left:0;right:0;bottom:0;height:20px;z-index:3;cursor:pointer;display:flex;align-items:flex-end;touch-action:none}
 .seek-track{width:100%;height:4px;background:rgba(255,255,255,.28);transition:height .15s}
@@ -1729,7 +1730,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作15（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作16（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2123,7 +2124,7 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
-    if (canAutoplay()) candidates.forEach(el => { const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
+    if (canAutoplay()) candidates.forEach(el => { if (players.get(el)?.broken) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
   (root || window).addEventListener("scroll", schedule, { passive: true });
@@ -2431,7 +2432,7 @@ const ytByWin = new Map();
 /* 自動再生の診断用: YouTube から返事が来ているか */
 const ytStat = { msg: 0, ready: 0, api: "-", auto: 0, muted: 0 };
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めてしまう。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
-let ytMuteOnly = false;
+let ytMuteOnly = false, ytGoNative = false; // ytGoNative: 命令で動かせなかった端末では、次から最初から YouTube 自身の自動再生を使う
 /* YouTube 公式の操作用スクリプト（iframe_api）。iPhone で手作りの合図に返事が来ないときの本命 */
 let ytApi = null;
 function loadYtApi() {
@@ -2450,15 +2451,15 @@ addEventListener("message", ev => {
   if (d && typeof d === "object") c.onMsg(d);
 });
 let ytSeq = 0;
-function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
+function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr = () => {}) {
   // 確実に再生するために:
   //  ・まず「音なし」で再生を始める（ブラウザは音ありの自動再生を止めることがあるため）
   //  ・再生が始まったのを確かめてから、音声オンの設定なら音を出す
   //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る（最大数回）
-  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, api = null, poll = 0, fb = 0, native = false, base = "", gaveUp = false;
+  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, api = null, poll = 0, fb = 0, native = false, base = "", gaveUp = false, errored = false;
   const send = (func, args = []) => { if (api) { try { api[func]?.(...args); } catch {} return; } try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
   /* 最後の手段: 返事が全く来ないときは、YouTube 自身の「音なし自動再生」（autoplay=1&mute=1）で読み直す。止めるときは元のURLに戻す */
-  const nativeOn = () => { if (native || ready || !ifr.isConnected || !ifr.getAttribute("src")) return; base = ifr.getAttribute("src"); native = true; ytStat.auto++; const vid = (base.match(/embed\/([^?]+)/) || [])[1] || ""; ifr.setAttribute("src", base + "&autoplay=1&mute=1&loop=1&playlist=" + vid); };
+  const nativeOn = () => { if (native || errored || !ifr.isConnected || !ifr.getAttribute("src")) return; base = ifr.getAttribute("src"); native = true; ready = false; ytStat.auto++; clearTimeout(guard); const vid = (base.match(/embed\/([^?]+)/) || [])[1] || ""; ifr.setAttribute("src", base + "&autoplay=1&mute=1&loop=1&playlist=" + vid); };
   const nativeOff = () => { if (!native) return; native = false; if (ifr.getAttribute("src")) ifr.setAttribute("src", base); };
   let soundAt = 0;
   const sendSound = () => { const on = canSound(); if (on) soundAt = Date.now(); send(on ? "unMute" : "mute"); send("setVolume", [S.opts.volume]); };
@@ -2474,7 +2475,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
     send("setPlaybackRate", [rate]);
     send("playVideo");
     if (playing()) sendSound();
-    guard = setTimeout(() => { if (!wantPlay || playing()) return; if (tries++ < 4) apply(); else if (ifr.isConnected) apBlocked(null, () => { if (wantPlay && !playing()) { tries = 0; apply(); } }, { name: "NotAllowedError" }); }, 1500);
+    guard = setTimeout(() => { if (!wantPlay || playing() || errored) return; if (tries++ < (IS_IOS ? 1 : 3)) apply(); else { ytGoNative = true; nativeOn(); } }, 1500);
   }
   function loopToStart() {
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
@@ -2491,12 +2492,15 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
     /* 1.2秒たっても返事がなければ、公式スクリプトで操作する */
     setTimeout(() => { if (ready || !ifr.isConnected) return; loadYtApi().then(Y => { if (!Y || ready || !ifr.isConnected || !ifr.getAttribute("src")) return;
       try { const p = new Y.Player(ifr, { events: { onReady: () => { api = p; ytStat.api = "使用中"; c.onMsg({ event: "onReady" }); clearInterval(poll); poll = setInterval(() => { if (!ifr.isConnected) return clearInterval(poll); try { c.onMsg({ event: "infoDelivery", info: { currentTime: p.getCurrentTime(), duration: p.getDuration(), playerState: p.getPlayerState() } }); } catch {} }, 500); },
-        onStateChange: e => c.onMsg({ event: "onStateChange", info: e.data }) } }); } catch { ytStat.api = "失敗"; } }); }, 1200);
+        onStateChange: e => c.onMsg({ event: "onStateChange", info: e.data }), onError: e => c.onMsg({ event: "onError", info: e.data }) } }); } catch { ytStat.api = "失敗"; } }); }, 1200);
     /* 5秒たっても操作できなければ、最後の手段 */
+    if (ytGoNative && wantPlay) { setTimeout(nativeOn, 0); return; }
     gaveUp = false; fb = setTimeout(() => { if (ready) return; gaveUp = true; if (wantPlay) nativeOn(); }, 5000);
   });
   const c = {
     onMsg(d) {
+      /* YouTube 側のエラー（100=見つからない・101/150=埋め込み禁止・153=設定エラー など）: 再生をあきらめて、そう伝える */
+      if (d.event === "onError") { errored = true; clearTimeout(guard); clearTimeout(fb); onErr(d.info); return; }
       if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; ytStat.ready++; clearTimeout(fb); apply(); }
       const prev = info.playerState;
       if (d.info && typeof d.info === "object") { Object.assign(info, d.info); onInfo(info); }
@@ -2509,7 +2513,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
       // 再生する長さの終わり、または動画の最後まで来たら → ループ（全画面の「次へ」設定ならそちら）
       if (wantPlay && ((isFinite(lim) && info.currentTime >= lim - 0.25) || info.playerState === 0)) loopToStart();
     },
-    want(play) { wantPlay = play; tries = 0; if (!ready && gaveUp) { if (play) nativeOn(); else nativeOff(); } apply(); },
+    want(play) { wantPlay = play; tries = 0; if (native && !play) { nativeOff(); return; } if (play && (ytGoNative || (!ready && gaveUp))) { if (ifr.getAttribute("src")) nativeOn(); return; } apply(); },
     sound() { if (ready && playing()) sendSound(); },
     rate(r) { rate = r; if (ready) send("setPlaybackRate", [r]); },
     seek(sec) { info.currentTime = sec; onInfo(info); if (ready) send("seekTo", [sec, true]); },
@@ -2573,7 +2577,9 @@ function buildEmbed(p, mode = "feed") {
       if (mode === "full") load(); else whenNear(w, load, unload);
       let upd = () => {};
       let pl = null;
-      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()));
+      const ytErr = code => { if (w.querySelector(".yt-err")) return; if (pl) { pl.broken = true; pl.pause(); } feedAP.refresh();
+        w.querySelector(".yt-frame").insertAdjacentHTML("beforeend", `<div class="yt-err"><b>この動画はここでは再生できないよ</b><small>${code === 100 ? "動画が消されたか、非公開になっているみたい" : "投稿した人が、ほかのサイトでの再生を止めているみたい"}</small><a href="${esc(e.url)}" target="_blank" rel="noopener">YouTubeで開く ↗</a></div>`); };
+      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
       if (!isTT) {
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));

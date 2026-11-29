@@ -1730,7 +1730,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作16（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作17（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2430,7 +2430,8 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 
 const ytByWin = new Map();
 /* 自動再生の診断用: YouTube から返事が来ているか */
-const ytStat = { msg: 0, ready: 0, api: "-", auto: 0, muted: 0 };
+const ytStat = { msg: 0, ready: 0, api: "-", auto: 0, muted: 0, st: "-", t: 0, watch: 0 };
+const DIAG_BUILD = "試作17";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めてしまう。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false, ytGoNative = false; // ytGoNative: 命令で動かせなかった端末では、次から最初から YouTube 自身の自動再生を使う
 /* YouTube 公式の操作用スクリプト（iframe_api）。iPhone で手作りの合図に返事が来ないときの本命 */
@@ -2456,7 +2457,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
   //  ・まず「音なし」で再生を始める（ブラウザは音ありの自動再生を止めることがあるため）
   //  ・再生が始まったのを確かめてから、音声オンの設定なら音を出す
   //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る（最大数回）
-  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, api = null, poll = 0, fb = 0, native = false, base = "", gaveUp = false, errored = false;
+  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, api = null, poll = 0, fb = 0, native = false, base = "", gaveUp = false, errored = false, watch = 0;
   const send = (func, args = []) => { if (api) { try { api[func]?.(...args); } catch {} return; } try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
   /* 最後の手段: 返事が全く来ないときは、YouTube 自身の「音なし自動再生」（autoplay=1&mute=1）で読み直す。止めるときは元のURLに戻す */
   const nativeOn = () => { if (native || errored || !ifr.isConnected || !ifr.getAttribute("src")) return; base = ifr.getAttribute("src"); native = true; ready = false; ytStat.auto++; clearTimeout(guard); const vid = (base.match(/embed\/([^?]+)/) || [])[1] || ""; ifr.setAttribute("src", base + "&autoplay=1&mute=1&loop=1&playlist=" + vid); };
@@ -2505,6 +2506,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
       const prev = info.playerState;
       if (d.info && typeof d.info === "object") { Object.assign(info, d.info); onInfo(info); }
       if (d.event === "onStateChange" && typeof d.info === "number") info.playerState = d.info;
+      if (wantPlay) { ytStat.st = info.playerState ?? "-"; ytStat.t = Math.round((info.currentTime || 0) * 10) / 10; }
       if (wantPlay && prev !== 1 && info.playerState === 1) { tries = 0; sendSound(); }
       /* 再生してほしいのに止まった（音を出した直後なら iPhone の仕業）→ 音なしでもう一度 */
       if (wantPlay && prev === 1 && (info.playerState === 2 || info.playerState === -1 || info.playerState === 5)) {
@@ -2513,7 +2515,9 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
       // 再生する長さの終わり、または動画の最後まで来たら → ループ（全画面の「次へ」設定ならそちら）
       if (wantPlay && ((isFinite(lim) && info.currentTime >= lim - 0.25) || info.playerState === 0)) loopToStart();
     },
-    want(play) { wantPlay = play; tries = 0; if (native && !play) { nativeOff(); return; } if (play && (ytGoNative || (!ready && gaveUp))) { if (ifr.getAttribute("src")) nativeOn(); return; } apply(); },
+    want(play) { wantPlay = play; tries = 0;
+      /* 見張り: 「再生中」と返事が来ても、iPhoneでは時間が進まないことがある。4秒たって進んでいなければ YouTube 自身の自動再生へ */
+      clearTimeout(watch); if (play) { const t0 = info.currentTime || 0; watch = setTimeout(() => { if (wantPlay && !native && !errored && ifr.isConnected && (info.currentTime || 0) - t0 < .5) { ytStat.watch++; ytGoNative = true; nativeOn(); } }, 4000); } if (native && !play) { nativeOff(); return; } if (play && (ytGoNative || (!ready && gaveUp))) { if (ifr.getAttribute("src")) nativeOn(); return; } apply(); },
     sound() { if (ready && playing()) sendSound(); },
     rate(r) { rate = r; if (ready) send("setPlaybackRate", [r]); },
     seek(sec) { info.currentTime = sec; onInfo(info); if (ready) send("seekTo", [sec, true]); },
@@ -2758,7 +2762,7 @@ function ttHeart(p) {
 const feedAP = createAutoplay(null);
 /* 自動再生の診断（URLの最後に #diag を付けて開くと、画面の上に小さく出る） */
 if (location.hash === "#diag") setTimeout(() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:6px;bottom:90px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.append(d);
-  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\nYouTube 返事:${ytStat.msg} 準備OK:${ytStat.ready} 公式:${ytStat.api} 最後の手段:${ytStat.auto} 音なしに:${ytStat.muted}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
+  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\nYouTube 返事:${ytStat.msg} 準備OK:${ytStat.ready} 公式:${ytStat.api} 最後の手段:${ytStat.auto} 音なしに:${ytStat.muted}\nYouTube 状態:${ytStat.st} 時間:${ytStat.t} 見張り:${ytStat.watch} 版:v${APP_VERSION} ${DIAG_BUILD}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
 let ttAP = null;
 
 /* F1 タブの線: 切り替えるとびよんと伸びて、次のタブでぴたっと縮む */

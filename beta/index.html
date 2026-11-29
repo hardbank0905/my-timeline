@@ -1194,6 +1194,7 @@ body.sheet-open{overflow:hidden}
 .embed-yt .fs-btn{bottom:58px}
 .embed-yt.live .fs-btn{bottom:24px}
 .tap-layer{position:absolute;inset:0;z-index:1;cursor:pointer}
+.yt-manual .tap-layer,.yt-manual .yt-thumb{display:none}.yt-manual .badge,.yt-manual .seek{display:none!important}
 .yt-err{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:rgba(15,15,20,.94);color:#fff}.yt-err b{font-size:16px}.yt-err small{font-size:13px;opacity:.8}.yt-err a{margin-top:6px;padding:8px 16px;border-radius:999px;background:#fff;color:#111;font-weight:800;font-size:14px;text-decoration:none}
 .no-seek .seek,.no-seek .badge{display:none}
 .seek{position:absolute;left:0;right:0;bottom:0;height:20px;z-index:3;cursor:pointer;display:flex;align-items:flex-end;touch-action:none}
@@ -1730,7 +1731,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作18（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作19（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2116,7 +2117,7 @@ function apBlocked(w, retry, err) {
 function createAutoplay(root) {
   const candidates = new Set(); let current = null; let raf = 0;
   const io = new IntersectionObserver(es => {
-    es.forEach(e => e.isIntersecting ? candidates.add(e.target) : candidates.delete(e.target));
+    es.forEach(e => { if (e.isIntersecting) candidates.add(e.target); else { candidates.delete(e.target); const m = players.get(e.target); if (m?.manual && m.userOn) m.stopUser(); } });
     schedule();
   }, { root, rootMargin: "-35% 0px -35% 0px", threshold: 0 });
   function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(pick); }
@@ -2124,7 +2125,7 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
-    if (canAutoplay()) candidates.forEach(el => { if (players.get(el)?.broken) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
+    if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
   (root || window).addEventListener("scroll", schedule, { passive: true });
@@ -2431,7 +2432,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用: YouTube から返事が来ているか */
 const ytStat = { msg: 0, ready: 0, api: "-", auto: 0, muted: 0, st: "-", t: 0, watch: 0 };
-const DIAG_BUILD = "試作18";
+const DIAG_BUILD = "試作19";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めてしまう。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false, ytGoNative = false; // ytGoNative: 命令で動かせなかった端末では、次から最初から YouTube 自身の自動再生を使う
 /* YouTube 公式の操作用スクリプト（iframe_api）。iPhone で手作りの合図に返事が来ないときの本命 */
@@ -2508,6 +2509,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
       if (d.event === "onStateChange" && typeof d.info === "number") info.playerState = d.info;
       if (wantPlay) { ytStat.st = info.playerState ?? "-"; ytStat.t = Math.round((info.currentTime || 0) * 10) / 10; }
       if (wantPlay && prev !== 1 && info.playerState === 1) { tries = 0; sendSound(); }
+      if (!wantPlay && prev !== 1 && info.playerState === 1) c.onUserPlay?.(); // YouTube の画面を直接タップして再生された
       /* 再生してほしいのに止まった（音を出した直後なら iPhone の仕業）→ 音なしでもう一度 */
       if (wantPlay && prev === 1 && (info.playerState === 2 || info.playerState === -1 || info.playerState === 5)) {
         if (Date.now() - soundAt < 4000) { ytMuteOnly = true; ytStat.muted++; soundHint(); }
@@ -2584,13 +2586,18 @@ function buildEmbed(p, mode = "feed") {
       const ytErr = code => { if (w.querySelector(".yt-err")) return; if (pl) { pl.broken = true; pl.pause(); } feedAP.refresh();
         w.querySelector(".yt-frame").insertAdjacentHTML("beforeend", `<div class="yt-err"><b>この動画はここでは再生できないよ</b><small>${code === 100 ? "動画が消されたか、非公開になっているみたい" : "投稿した人が、ほかのサイトでの再生を止めているみたい"}</small><a href="${esc(e.url)}" target="_blank" rel="noopener">YouTubeで開く ↗</a></div>`); };
       const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
+      /* iPhone: YouTube の埋め込みは、音なしでも勝手には動かせない（iPhone と YouTube の決まり。アプリなしのページでも同じ）。
+         だから iPhone では YouTube だけ「タップで再生」にする: 透明な板を外して、YouTube の再生ボタンを直接押せるようにする */
+      const manual = IS_IOS && !isTT;
+      if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
       if (!isTT) {
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));
       }
       pl = {
-        playing: false, rate: 1,
-        play() { this.playing = true; w.classList.add("is-playing"); ctl.want(true); upd(); },
+        playing: false, rate: 1, manual,
+        stopUser() { this.userOn = false; w.classList.remove("is-playing"); ctl.want(false); },
+        play() { if (manual) return; this.playing = true; w.classList.add("is-playing"); ctl.want(true); upd(); },
         pause() { this.playing = false; w.classList.remove("is-playing"); ctl.want(false); upd(); },
         setSound(on) { ctl.sound(on); },
         ...(isTT ? {} : { maxRate: 2, setRate(r) { this.rate = r; ctl.rate(r); }, seek(sec) { ctl.seek(sec); } })

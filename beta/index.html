@@ -1729,7 +1729,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作14（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2428,8 +2428,22 @@ function updateNetNote() {
 try { (navigator.connection || {}).addEventListener?.("change", () => { updateNetNote(); feedAP.refresh(); ttAP?.refresh(); }); } catch {}
 
 const ytByWin = new Map();
+/* 自動再生の診断用: YouTube から返事が来ているか */
+const ytStat = { msg: 0, ready: 0, api: "-", auto: 0 };
+/* YouTube 公式の操作用スクリプト（iframe_api）。iPhone で手作りの合図に返事が来ないときの本命 */
+let ytApi = null;
+function loadYtApi() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise(ok => {
+    if (window.YT?.Player) return ok(window.YT);
+    const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { try { prev?.(); } catch {} ok(window.YT); };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.async = true; sc.onerror = () => { ytStat.api = "読めない"; ok(null); }; document.head.append(sc);
+    setTimeout(() => ok(window.YT?.Player ? window.YT : null), 8000);
+  });
+  return ytApi;
+}
 addEventListener("message", ev => {
-  const c = ytByWin.get(ev.source); if (!c) return;
+  const c = ytByWin.get(ev.source); if (!c) return; ytStat.msg++;
   let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch { return; }
   if (d && typeof d === "object") c.onMsg(d);
 });
@@ -2439,8 +2453,11 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
   //  ・まず「音なし」で再生を始める（ブラウザは音ありの自動再生を止めることがあるため）
   //  ・再生が始まったのを確かめてから、音声オンの設定なら音を出す
   //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る（最大数回）
-  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0;
-  const send = (func, args = []) => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
+  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, api = null, poll = 0, fb = 0, native = false, base = "", gaveUp = false;
+  const send = (func, args = []) => { if (api) { try { api[func]?.(...args); } catch {} return; } try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
+  /* 最後の手段: 返事が全く来ないときは、YouTube 自身の「音なし自動再生」（autoplay=1&mute=1）で読み直す。止めるときは元のURLに戻す */
+  const nativeOn = () => { if (native || ready || !ifr.isConnected || !ifr.getAttribute("src")) return; base = ifr.getAttribute("src"); native = true; ytStat.auto++; const vid = (base.match(/embed\/([^?]+)/) || [])[1] || ""; ifr.setAttribute("src", base + "&autoplay=1&mute=1&loop=1&playlist=" + vid); };
+  const nativeOff = () => { if (!native) return; native = false; if (ifr.getAttribute("src")) ifr.setAttribute("src", base); };
   const sendSound = () => { send(canSound() ? "unMute" : "mute"); send("setVolume", [S.opts.volume]); };
   volHooks.add(() => { if (ready && ifr.isConnected) send("setVolume", [S.opts.volume]); });
   const listen = () => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "*"); } catch {} };
@@ -2463,13 +2480,21 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
   }
   ifr.addEventListener("load", () => {
     if (!ifr.src || ifr.src === "about:blank") return;
-    ready = false; info = {}; tries = 0;
+    if (native && /[?&]autoplay=1/.test(ifr.src)) return; // 自分で autoplay の URL に読み直したとき
+    native = false;
+    ready = false; info = {}; tries = 0; api = null; clearInterval(poll); clearTimeout(fb);
     ytByWin.set(ifr.contentWindow, c);
     clearInterval(timer); let n = 0; timer = setInterval(() => { if (ready || ++n > 40) return clearInterval(timer); listen(); }, 250); listen();
+    /* 1.2秒たっても返事がなければ、公式スクリプトで操作する */
+    setTimeout(() => { if (ready || !ifr.isConnected) return; loadYtApi().then(Y => { if (!Y || ready || !ifr.isConnected || !ifr.getAttribute("src")) return;
+      try { const p = new Y.Player(ifr, { events: { onReady: () => { api = p; ytStat.api = "使用中"; c.onMsg({ event: "onReady" }); clearInterval(poll); poll = setInterval(() => { if (!ifr.isConnected) return clearInterval(poll); try { c.onMsg({ event: "infoDelivery", info: { currentTime: p.getCurrentTime(), duration: p.getDuration(), playerState: p.getPlayerState() } }); } catch {} }, 500); },
+        onStateChange: e => c.onMsg({ event: "onStateChange", info: e.data }) } }); } catch { ytStat.api = "失敗"; } }); }, 1200);
+    /* 5秒たっても操作できなければ、最後の手段 */
+    gaveUp = false; fb = setTimeout(() => { if (ready) return; gaveUp = true; if (wantPlay) nativeOn(); }, 5000);
   });
   const c = {
     onMsg(d) {
-      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; apply(); }
+      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; ytStat.ready++; clearTimeout(fb); apply(); }
       const prev = info.playerState;
       if (d.info && typeof d.info === "object") { Object.assign(info, d.info); onInfo(info); }
       if (d.event === "onStateChange" && typeof d.info === "number") info.playerState = d.info;
@@ -2477,7 +2502,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
       // 再生する長さの終わり、または動画の最後まで来たら → ループ（全画面の「次へ」設定ならそちら）
       if (wantPlay && ((isFinite(lim) && info.currentTime >= lim - 0.25) || info.playerState === 0)) loopToStart();
     },
-    want(play) { wantPlay = play; tries = 0; apply(); },
+    want(play) { wantPlay = play; tries = 0; if (!ready && gaveUp) { if (play) nativeOn(); else nativeOff(); } apply(); },
     sound() { if (ready && playing()) sendSound(); },
     rate(r) { rate = r; if (ready) send("setPlaybackRate", [r]); },
     seek(sec) { info.currentTime = sec; onInfo(info); if (ready) send("seekTo", [sec, true]); },
@@ -2720,7 +2745,7 @@ function ttHeart(p) {
 const feedAP = createAutoplay(null);
 /* 自動再生の診断（URLの最後に #diag を付けて開くと、画面の上に小さく出る） */
 if (location.hash === "#diag") setTimeout(() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:6px;bottom:90px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.append(d);
-  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
+  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\nYouTube 返事:${ytStat.msg} 準備OK:${ytStat.ready} 公式:${ytStat.api} 最後の手段:${ytStat.auto}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
 let ttAP = null;
 
 /* F1 タブの線: 切り替えるとびよんと伸びて、次のタブでぴたっと縮む */

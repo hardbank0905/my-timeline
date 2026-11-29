@@ -1187,8 +1187,8 @@ body.sheet-open{overflow:hidden}
 .progress{overflow:visible}
 .progress .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.9}
 .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.yt-frame .yt-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none}
-.embed-yt.loaded .yt-thumb{display:none}
+.yt-frame .yt-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;z-index:1}
+.embed-yt.loaded .yt-thumb{opacity:0;transition:opacity .45s ease;pointer-events:none}.embed-yt.loaded.yt-veil .yt-thumb{opacity:1;transition:none}.embed-yt.loaded.yt-veil .yt-frame::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid rgba(255,255,255,.85);border-top-color:transparent;z-index:1;animation:ytspin .8s linear infinite;pointer-events:none}.embed-yt.loaded.yt-veil:not(.is-playing) .yt-frame::after{display:none}@keyframes ytspin{to{transform:rotate(360deg)}}
 .sel{background:var(--bg);border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--fg)}
 .v-stage .snd-btn{right:max(16px,env(safe-area-inset-right,0px));bottom:16px}
 .tt-item .snd-btn{right:auto;left:max(16px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
@@ -1517,6 +1517,8 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <div class="toggle" id="previewCustomRow" hidden><span>長さを指定</span>
         <span style="display:flex;align-items:center;gap:4px"><input type="number" id="optPrevMin" class="sel" min="0" max="60" step="1" style="width:64px" aria-label="分">分
         <input type="number" id="optPrevSec" class="sel" min="0" max="59" step="5" style="width:64px" aria-label="秒">秒</span></div>
+      <label class="toggle" for="optYtVeil">YouTubeの文字やボタンを隠す
+        <select id="optYtVeil" class="sel"><option value="10">再生の最初10秒（宣伝のお知らせも隠す）</option><option value="4">再生の最初4秒（タイトルと⏸だけ）</option><option value="0">隠さない</option></select></label>
       <p>全画面表示も同じ長さまで再生します。ブラウザの決まりで、音声は画面を1回タップしてから出るようになります。</p>
       <label class="toggle" for="optFullEnd">全画面で見終わったら
         <select id="optFullEnd" class="sel"><option value="loop">もう一度（ループ）</option><option value="next">次の動画へ</option></select></label>
@@ -1785,7 +1787,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作24（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作25（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2499,7 +2501,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作24";
+const DIAG_BUILD = "試作25";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2639,7 +2641,16 @@ function buildEmbed(p, mode = "feed") {
       const manual = apDeviceBlocked && !isTT;
       if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
       if (!isTT) {
-        upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
+        const badges = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim);
+        /* YouTube の上に出る文字（タイトル・⏸・「金銭を受け取っています」）は外から消せないので、止まっている間と再生の最初の数秒は写真で隠す */
+        let vSt = null, vT = 0, vTimer = 0; w.classList.add("yt-veil");
+        const veil = () => { clearTimeout(vTimer); w.classList.add("yt-veil"); };
+        upd = () => { badges(); const st = ctl.info.playerState, t = ctl.info.currentTime || 0, sec = +(S.opts.ytVeil ?? 10);
+          if (!sec || manual) { w.classList.remove("yt-veil"); vSt = st; return; }
+          if (st === 1 && (vSt !== 1 || t + 2 < vT)) { veil(); const left = Math.max(0, sec - Math.min(t, sec)); vTimer = setTimeout(() => { if (ctl.info.playerState === 1 || ctl.info.playerState === 3) w.classList.remove("yt-veil"); }, (vSt === 1 ? sec : left) * 1000); }
+          else if (st === 2 || st === 5 || st === 0 || st === -1) veil();
+          vSt = st; vT = t; };
+        upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));
       }
       pl = {
@@ -3657,7 +3668,7 @@ $("#addForm").addEventListener("submit", e => {
 /* 設定 */
 function applyOpts() {
   document.body.classList.toggle("show-center", !!S.opts.center);
-  $("#optCenter").checked = !!S.opts.center; $("#optAuto").checked = !!S.opts.auto; $("#optWifi").checked = !!S.opts.wifiOnly; $("#optStrict").checked = !!S.opts.strictNet; $("#optLazy").checked = !!S.opts.lazy; $("#optFullEnd").value = S.opts.fullEnd; $("#optMotion").value = S.opts.tlMotion; $("#optVibe").checked = !!S.opts.vibe; $("#optResume").checked = !!S.opts.resume; $("#optSlide").checked = !!S.opts.slideAuto; $("#optSlideSec").value = S.opts.slideSec; $("#slideSecRow").hidden = !S.opts.slideAuto; $("#wifiRow").hidden = !S.opts.auto; $("#strictRow").hidden = !(S.opts.auto && S.opts.wifiOnly); $("#netNote").hidden = !(S.opts.auto && S.opts.wifiOnly); updateNetNote(); $("#optSound").checked = !!S.opts.sound; const presets = ["30", "60", "120", "300", "0"]; const pv = String(S.opts.preview);
+  $("#optCenter").checked = !!S.opts.center; $("#optAuto").checked = !!S.opts.auto; $("#optWifi").checked = !!S.opts.wifiOnly; $("#optStrict").checked = !!S.opts.strictNet; $("#optLazy").checked = !!S.opts.lazy; $("#optFullEnd").value = S.opts.fullEnd; $("#optYtVeil").value = String(S.opts.ytVeil ?? 10); $("#optMotion").value = S.opts.tlMotion; $("#optVibe").checked = !!S.opts.vibe; $("#optResume").checked = !!S.opts.resume; $("#optSlide").checked = !!S.opts.slideAuto; $("#optSlideSec").value = S.opts.slideSec; $("#slideSecRow").hidden = !S.opts.slideAuto; $("#wifiRow").hidden = !S.opts.auto; $("#strictRow").hidden = !(S.opts.auto && S.opts.wifiOnly); $("#netNote").hidden = !(S.opts.auto && S.opts.wifiOnly); updateNetNote(); $("#optSound").checked = !!S.opts.sound; const presets = ["30", "60", "120", "300", "0"]; const pv = String(S.opts.preview);
   $("#optPreview").value = presets.includes(pv) && !S.opts.previewCustom ? pv : "custom";
   $("#previewCustomRow").hidden = $("#optPreview").value !== "custom";
   $("#optPrevMin").value = Math.floor(S.opts.preview / 60); $("#optPrevSec").value = S.opts.preview % 60;
@@ -3679,6 +3690,7 @@ $("#optWifi").addEventListener("change", e => { S.opts.wifiOnly = e.target.check
 $("#optMotion").addEventListener("change", e => { S.opts.tlMotion = e.target.value; save(); toast(`切り替えは「${e.target.selectedOptions[0].textContent}」`); stepTimeline(orderedTLs().findIndex(t => t.id === S.active) < orderedTLs().length - 1 ? 1 : -1); });
 $("#optVibe").addEventListener("change", e => { S.opts.vibe = e.target.checked; save(); if (S.opts.vibe) buzz(20); });
 $("#optResume").addEventListener("change", e => { S.opts.resume = e.target.checked; save(); toast(S.opts.resume ? "タイムラインごとに見ていた位置を覚えるよ" : "いつも一番上から表示するよ"); });
+$("#optYtVeil").addEventListener("change", e => { S.opts.ytVeil = +e.target.value; save(); toast(S.opts.ytVeil ? `YouTubeは再生の最初${S.opts.ytVeil}秒、写真で隠すよ` : "YouTubeの表示を隠さないよ"); });
 $("#optFullEnd").addEventListener("change", e => { S.opts.fullEnd = e.target.value; save(); updateVEnd(); toast(S.opts.fullEnd === "next" ? "見終わったら次の動画へ" : "見終わったらもう一度"); });
 $("#optSlide").addEventListener("change", e => { S.opts.slideAuto = e.target.checked; save(); applyOpts(); toast(S.opts.slideAuto ? `画像は${S.opts.slideSec}秒で次へ` : "画像の自動送りオフ"); });
 $("#optSlideSec").addEventListener("change", e => { const v = Math.max(2, Math.min(600, Math.round(+e.target.value || 10))); S.opts.slideSec = v; e.target.value = v; save(); toast(`画像は${v}秒で次へ`); });
@@ -5401,7 +5413,7 @@ const SET_RESET = {
 };
 const SET_CATS = [
   ["look", "🎨", "見た目", [["テーマ", ["optSkin", "optSkinNight", "optMode", "nightRow"]], ["大きさと文字", ["optUiSize", "optFont", "optFace"]], ["色と背景", ["optAutoColor", "optPat", "patRow"]], ["演出", ["optSwitchFx", "optSeasonFx"]]]],
-  ["play", "▶", "再生と音", [["自動再生", ["optAuto", "wifiRow", "strictRow", "netNote", "optLazy", "optPreview", "previewCustomRow"]], ["画像", ["optSlide", "slideSecRow"]], ["全画面と小窓", ["optFullEnd", "optResume", "optPip"]], ["音", ["optSound", "optVol"]]]],
+  ["play", "▶", "再生と音", [["自動再生", ["optAuto", "wifiRow", "strictRow", "netNote", "optLazy", "optPreview", "previewCustomRow", "optYtVeil"]], ["画像", ["optSlide", "slideSecRow"]], ["全画面と小窓", ["optFullEnd", "optResume", "optPip"]], ["音", ["optSound", "optVol"]]]],
   ["move", "✨", "動き", [["動きの強さ", ["optMotion", "optBounce", "optCalm"]], ["ポップアップ", ["optPopWay", "optPopSpeed"]], ["さわったとき", ["optVibe", "optSfx", "optOneHand"]], ["振る・傾ける", ["optShake", "optShakeScope", "optTilt"]], ["季節と時間", ["optAmb", "optTod"]]]],
   ["tl", "☰", "タイムライン", [["開いたとき", ["optStart"]], ["表示", ["optCenter", "splitRow"]], ["自動振り分け", ["@自動振り分け"]], ["見られなくなった投稿", ["@見られなくなった投稿"]], ["貼れるURL", ["@貼れるURL"]]]],
   ["data", "⛨", "データと安全", [["データ", ["@データ"]], ["シークレット", ["@シークレット"]]]],

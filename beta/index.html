@@ -242,6 +242,8 @@ html,body{touch-action:pan-x pan-y}.v-stage,.v-stage *{touch-action:none}
 /* ---- 下部バー（モバイル） ---- */
 .bottombar{display:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:calc(100% - 32px)}
+/* 下から出る画面（共有など）が開いているときも見えるように、いちばん手前の上側に出す */
+body.sheet-open .toast{z-index:9990;width:max-content;top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%) translateY(-20px)}body.sheet-open .toast.show{transform:translateX(-50%) translateY(0)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .sheet-backdrop{display:none}
 
@@ -1731,7 +1733,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作21（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.3.1 試作22（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2445,7 +2447,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作21";
+const DIAG_BUILD = "試作22";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3354,7 +3356,7 @@ async function shareTls(ids) {
     <div style="display:flex;gap:8px;flex-wrap:wrap">${navigator.share ? `<button type="button" class="btn-accent" id="shGo">共有する（LINE・メールなど）</button>` : ""}<button type="button" class="${navigator.share ? "btn-ghost sm" : "btn-accent"}" id="shCopy">URLをコピー</button>${url.length <= 2200 ? `<button type="button" class="btn-ghost sm" id="shQR">QRコード</button>` : ""}</div>
     <p class="note" style="margin:0">URLの長さ: ${url.length.toLocaleString()}文字</p></div>`, b => {
     b.querySelector("#shGo")?.addEventListener("click", () => navigator.share({ title: "タイムラインを共有", url }).catch(() => {}));
-    b.querySelector("#shCopy").addEventListener("click", () => copyText(url));
+    b.querySelector("#shCopy").addEventListener("click", () => copyText(url, "URLをコピーしたよ"));
     b.querySelector("#shQR")?.addEventListener("click", async () => { hub.close(); $("#qrSheet").hidden = false; document.body.classList.add("sheet-open"); $("#qrBox").innerHTML = ""; qrUrl = url;
       try { const QR = await loadQR(); new QR($("#qrBox"), { text: url, width: 260, height: 260, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QR.CorrectLevel.L }); $("#qrInfo").innerHTML = `${tls.map(t => `「${esc(t.name)}」`).join("")}の <b>${sent}件</b>`; } catch { $("#qrBox").innerHTML = `<p class="lk-hint">QRを作る道具を読み込めなかったよ</p>`; } }); });
 }
@@ -4907,7 +4909,7 @@ async function makeQR() {
 }
 $("#qrMake").addEventListener("click", makeQR);
 const closeQR = () => { $("#qrSheet").hidden = true; document.body.classList.remove("sheet-open"); };
-$("#qrClose").addEventListener("click", closeQR); $("#qrDone").addEventListener("click", closeQR); $("#qrCopy").addEventListener("click", () => qrUrl && copyText(qrUrl));
+$("#qrClose").addEventListener("click", closeQR); $("#qrDone").addEventListener("click", closeQR); $("#qrCopy").addEventListener("click", () => qrUrl && copyText(qrUrl, "URLをコピーしたよ"));
 async function readQRLink(pasted) {
   const h = pasted || location.hash; if (!h.startsWith("#imp=")) return;
   if (!pasted) try { history.replaceState(null, "", location.pathname + location.search); } catch {}

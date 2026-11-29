@@ -708,6 +708,25 @@ body.no-select,body.no-select *{user-select:none!important;-webkit-user-select:n
 .rel-lab{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:17px}
 .rel-lab input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .rel-chip{font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:1px 8px;margin-left:4px}
+.cal-chip{cursor:pointer;border:0;font:inherit;font-size:11px}
+.composer-bar .cal-btn{color:var(--accent)}.composer-bar .cal-btn.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}.composer-bar .cal-btn .i{width:20px;height:20px}
+.edit-cal{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:6px 0}.edit-cal input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg)}
+.cal{display:flex;flex-direction:column;gap:6px}
+.cal-top{display:flex;align-items:center;gap:4px}.cal-ym{font-size:24px;font-weight:800;margin-right:auto;font-variant-numeric:tabular-nums}.cal-ym small{font-size:14px;color:#ff3b30;margin-right:4px}
+.cal-top button{border:0;background:none;color:#ff3b30;font:inherit;font-size:20px;min-width:36px;height:36px;border-radius:10px;cursor:pointer;position:relative}.cal-top button:hover{background:var(--bg-hover)}
+.cal-top .cal-today{font-size:14px;font-weight:700}.cal-top .cal-bell{color:var(--fg);font-size:18px}.cal-bell em{position:absolute;top:2px;right:0;font-style:normal;font-size:10px;font-weight:800;background:#f4212e;color:#fff;border-radius:9px;min-width:16px;padding:0 4px;line-height:16px}
+.cal-wk,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wk span{text-align:center;font-size:11px;color:var(--muted)}.cal-wk span:first-child{color:#ff3b30}
+.cal-cell{border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;min-width:0;min-height:68px;padding:3px 1px 2px;display:flex;flex-direction:column;align-items:stretch;gap:2px;cursor:pointer;text-align:left}
+.cal-cell .n{width:24px;height:24px;margin:0 auto;display:grid;place-items:center;border-radius:50%;font-size:13px;font-variant-numeric:tabular-nums}
+.cal-cell.out .n{opacity:.35}.cal-cell.today .n{background:#ff3b30;color:#fff;font-weight:800}.cal-cell.csel:not(.today) .n{background:var(--fg);color:var(--bg);font-weight:800}
+.cal-ev{display:block;font-size:10px;line-height:1.4;padding:0 3px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden}
+.cal-more{font-size:10px;color:var(--muted);padding-left:3px}
+.cal-day h3{font-size:14px;margin:10px 2px 6px}
+.cal-day .hub-row .tm{font-size:12px;color:var(--muted);width:40px;flex:none;font-variant-numeric:tabular-nums}
+.cal-write{border:1.5px dashed var(--accent);background:none;color:var(--accent);font:inherit;font-weight:700;border-radius:12px;padding:9px;cursor:pointer;margin-top:8px;width:100%}
+.cal-month{border:0;background:var(--bg-hover);color:var(--fg);font:inherit;font-weight:700;border-radius:12px;padding:11px;cursor:pointer;margin-top:4px}
+.cal-feed-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.cal-feed-head span{margin-right:auto}
 .rel-chip.now{color:#c25e00;background:color-mix(in srgb,#ffd400 30%,transparent)}
 .st-mhead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .st-tog{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -1380,6 +1399,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
     <div id="navList"></div>
     <div class="nav-spacer"></div>
     <button class="nav-item" id="navWatch"><svg class="i"><use href="#i-watch"/></svg><span class="label">見る</span></button>
+    <button class="nav-item" id="navCal"><svg class="i"><use href="#i-cal"/></svg><span class="label">カレンダー</span></button>
     <button class="nav-item" id="navNotif"><svg class="i"><use href="#i-bell"/></svg><span class="label">お知らせ</span><em class="bdot" id="navNotifN" hidden></em></button>
     <button class="nav-item" id="navMarks"><svg class="i"><use href="#i-bookmark"/></svg><span class="label">しおり</span></button>
     <button class="nav-item" id="navManage"><svg class="i"><use href="#i-sliders"/></svg><span class="label">設定とタイムライン</span></button>
@@ -1417,11 +1437,16 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
             <button type="button" data-sx="night">🌙 今夜の寝る前に見る動画 → 今日 22:30</button>
           </div>
         </div>
+        <div class="sched-row" id="calRow" hidden>
+          <label>🗓 カレンダーのこの日に載せる <input type="date" id="compCal"></label><button type="button" class="mini" id="calClear" aria-label="カレンダーの日付を外す">×</button>
+          <div class="sched-ex"><span>どのタイムラインから書いても、1つのカレンダーのこの日に1行目が載るよ（例: 11:50 美容院予定）</span></div>
+        </div>
         <div class="composer-bar">
           <label class="icon-btn" title="画像・動画ファイルを追加" for="compFile"><svg class="i"><use href="#i-image"/></svg></label>
           <input type="file" id="compFile" accept="image/*,video/*" multiple hidden>
           <span class="draft-note" id="draftNote" hidden>下書きを戻したよ</span>
           <button type="button" class="icon-btn" id="compSample" title="サンプル動画を追加"><svg class="i"><use href="#i-film"/></svg></button>
+          <button type="button" class="rel-lab cal-btn" id="calBtn" title="カレンダーに載せる日" aria-label="カレンダーに載せる日" aria-expanded="false"><svg class="i"><use href="#i-cal"/></svg></button>
           <button type="button" class="rel-lab" id="schedBtn" title="予約（この日時にタイムラインに出す）" aria-label="予約" aria-expanded="false">⏰</button>
           <label class="rel-lab" title="公開日（まだ公開されてない作品のとき）">📅<input type="date" id="compRel" aria-label="公開日（まだ公開されてない作品のとき）"></label>
           <select id="compTl" aria-label="送り先のタイムライン"></select>
@@ -1630,7 +1655,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <button id="bHome" aria-label="ホーム"><svg class="i"><use href="#i-home"/></svg>ホーム</button>
   <button id="bFind" aria-label="さがす"><svg class="i"><use href="#i-search"/></svg>さがす</button>
   <button id="bWatch" aria-label="見る（縦スワイプ・連続再生など）"><svg class="i"><use href="#i-watch"/></svg>見る</button>
-  <button id="bNotif" aria-label="お知らせ（予約・スヌーズ）"><svg class="i"><use href="#i-bell"/></svg>お知らせ<em class="bdot" id="bNotifN" hidden></em></button>
+  <button id="bCal" aria-label="カレンダー（お知らせもここ）"><svg class="i"><use href="#i-cal"/></svg>カレンダー<em class="bdot" id="bNotifN" hidden></em></button><button id="bNotif" hidden></button>
   <button id="bMarks" aria-label="しおり"><svg class="i"><use href="#i-bookmark"/></svg>しおり</button>
   <button id="bTT" hidden>縦スワイプ</button><button id="bManage" hidden>管理</button>
 </nav>
@@ -1760,7 +1785,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作23（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作24（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2474,7 +2499,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作23";
+const DIAG_BUILD = "試作24";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2904,7 +2929,7 @@ function postCard(p, ap = feedAP) {
       ${p.pinned ? `<div class="rp pin"><svg class="i"><use href="#i-pin"/></svg>固定されたツイート</div>` : ""}
       ${p.woke && !p.pinned && Date.now() - p.sortAt < 3 * 864e5 ? `<div class="rp woke"><svg class="i"><use href="#i-snooze"/></svg>${p.sched ? "⏰ 予約していたツイート" : "スヌーズから戻ってきたよ"}</div>` : p.reposted && !p.pinned ? `<div class="rp"><svg class="i"><use href="#i-repost"/></svg>リツイートしました · ${ago(p.sortAt)}</div>` : ""}
       <span class="order-wrap more-wrap"><button class="act more-btn" data-act="order" title="ほかの操作" aria-label="ほかの操作" aria-haspopup="true"><svg class="i"><use href="#i-more"/></svg></button></span>
-      <div class="post-meta">${p.label ? `<i class="lbl" style="background:${LABEL_C[p.label]}" title="${LABEL_N[p.label]}ラベル"></i>` : ""}<b>${esc(t.name)}</b><span>@me</span><span>·</span><span>${ago(p.at)}</span>${p.editedAt ? `<span class="edited" title="${new Date(p.editedAt).toLocaleString("ja-JP")} に編集">· 編集済み</span>` : ""}${seenChip(p)}${relChip(p)}${p.dead ? `<span class="dead-chip" title="元のページが消えたか、非公開になったかも">⚠ 見られないかも</span>` : ""}</div>
+      <div class="post-meta">${p.label ? `<i class="lbl" style="background:${LABEL_C[p.label]}" title="${LABEL_N[p.label]}ラベル"></i>` : ""}<b>${esc(t.name)}</b><span>@me</span><span>·</span><span>${ago(p.at)}</span>${p.editedAt ? `<span class="edited" title="${new Date(p.editedAt).toLocaleString("ja-JP")} に編集">· 編集済み</span>` : ""}${seenChip(p)}${relChip(p)}${calChip(p)}${p.dead ? `<span class="dead-chip" title="元のページが消えたか、非公開になったかも">⚠ 見られないかも</span>` : ""}</div>
       ${p.text ? `<div class="post-text">${textWithTags(p.text)}</div>` : ""}
       ${p.quote ? quoteCard(S.posts.find(x => x.id === p.quote)) : ""}
       <div class="slot"></div>
@@ -2958,6 +2983,7 @@ function renderFeed() {
   const feed = $("#feed"); feed.innerHTML = "";
   const sq = !!query || qf.size > 0; paintQChips();
   document.body.classList.toggle("searching", sq);
+  if (calView && !sq) { renderCalFeed(feed); renderSplit(); feedAP.refresh(); return; }
   const all = sq ? S.posts.filter(p => visPost(p) && (!query || matchPost(p, query)) && qfOk(p)).sort((a, b) => keyOf(b) - keyOf(a)) : curPosts();
   const list = labelFilter ? all.filter(p => p.label === labelFilter) : all;
   if (!sq && all.length) feed.insertAdjacentHTML("beforeend", feedTools(all) + sortBar());
@@ -3036,7 +3062,7 @@ function tlMotion(dir) {
 function setActive(id, dir = 0) {
   if (query) { query = ""; $("#searchBox").value = ""; $("#searchX").hidden = true; }
   const sk0 = document.documentElement.dataset.skin || "";
-  rememberPos(); S.active = id; delete S.mixGrp; labelFilter = ""; applySkin(); renderTabs(); renderFeed(); save(); restorePos();
+  rememberPos(); S.active = id; delete S.mixGrp; labelFilter = ""; calView = ""; applySkin(); renderTabs(); renderFeed(); save(); restorePos();
   if ((document.documentElement.dataset.skin || "") !== sk0 && !reduceMotion()) document.body.animate?.([{ opacity: .55 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
   document.querySelector(".tab.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   tlMotion(dir); updateFocus(); switchFx();
@@ -3171,7 +3197,8 @@ $("#composer").addEventListener("submit", e => {
   if (!p.text && !p.media && !p.embed) return;
   const sch = $("#compSched").value; if (sch) { const at = new Date(sch).getTime(); if (at > Date.now() + 30e3) { p.snoozeUntil = at; p.sched = true; } $("#compSched").value = ""; $("#schedRow").hidden = true; } compText.placeholder = "URLを貼る、またはひとこと（例: https://youtu.be/...）";
   const rel = $("#compRel").value; if (rel) { const at = new Date(rel + "T00:00").getTime(); if (at > Date.now()) p.releaseAt = at; $("#compRel").value = ""; }
-  addPost(p); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; pendingFile = null; pendingFiles = []; $("#compFile").value = ""; updateDetect();
+  const cd = $("#compCal").value; if (cd) p.calDate = cd; setCompCal("");
+  addPost(p); if (cd) toast(`カレンダーの${calMD(cd)}に載せたよ`); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; pendingFile = null; pendingFiles = []; $("#compFile").value = ""; updateDetect();
 });
 /* A4 URLをまとめて追加: 行ごとに1つのツイートにする（上の行ほど上に） */
 function addMany(raw) {
@@ -3257,7 +3284,8 @@ function feedClick(e) {
   if (act === "pin") { closeMenus(); p.pinned = !p.pinned; save(); renderFeed(); scrollTo({ top: p.pinned ? 0 : scrollY }); toast(p.pinned ? "一番上に固定したよ" : "固定を外したよ", () => { p.pinned = !p.pinned; save(); renderFeedKeepScroll(); }); return; }
   if (act === "edit") { closeMenus(); startEdit(p); return; }
   if (act === "copytext") { closeMenus(); copyText(p.text || "", "文をコピーしたよ"); return; }
-  if (act === "edit-save") { const ta = btn.closest(".post").querySelector(".edit-box textarea"); const old = p.text; p.text = ta.value.trim(); if (p.text !== old) p.editedAt = Date.now(); save(); renderFeedKeepScroll(); toast("編集したよ", () => { p.text = old; save(); renderFeedKeepScroll(); }); return; }
+  if (act === "edit-save") { const box = btn.closest(".post").querySelector(".edit-box"), ta = box.querySelector("textarea"), ci = box.querySelector(".edit-cal input"); const old = p.text, oldCal = p.calDate; p.text = ta.value.trim(); if (ci) { if (ci.value) p.calDate = ci.value; else delete p.calDate; } if (p.text !== old || p.calDate !== oldCal) p.editedAt = Date.now(); save(); renderFeedKeepScroll(); toast("編集したよ", () => { p.text = old; if (oldCal) p.calDate = oldCal; else delete p.calDate; save(); renderFeedKeepScroll(); }); return; }
+  if (act === "calgo") { closeMenus(); openCal(p.calDate, p.id); return; }
   if (act === "edit-cancel") { renderFeedKeepScroll(); return; }
   if (act === "copy") { closeMenus(); copyText(p.embed.url); return; }
   if (act === "pick") { closeMenus(); startPick(p.id); return; }
@@ -4185,6 +4213,7 @@ function startEdit(p) {
   const card = document.querySelector(`#feed .post[data-id="${p.id}"]`) || document.querySelector(`#feed2 .post[data-id="${p.id}"]`); if (!card) return;
   card.querySelector(".post-text")?.remove();
   card.querySelector(".slot").insertAdjacentHTML("beforebegin", `<div class="edit-box"><textarea rows="3" maxlength="2000" aria-label="ツイートの文">${esc(p.text || "")}</textarea>
+    <label class="edit-cal">🗓 カレンダーの日付 <input type="date" value="${p.calDate || ""}" aria-label="カレンダーに載せる日（空なら載せない）"></label>
     <div class="edit-acts"><button type="button" class="btn-ghost sm" data-act="edit-cancel">やめる</button><button type="button" class="btn-accent" data-act="edit-save">保存</button></div></div>`);
   const ta = card.querySelector(".edit-box textarea"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
@@ -5253,6 +5282,61 @@ function upcoming() { const now = Date.now(); const a = [];
 function paintNotifN() { const n = upcoming().length + (backupDue() ? 1 : 0); ["#bNotifN", "#navNotifN"].forEach(sel => { const el = $(sel); if (!el) return; el.hidden = !n; el.textContent = n > 9 ? "9+" : n; }); }
 const whenTxt = at => new Date(at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
 const postTitle = p => (p.text || (p.embed && (p.embed.title || p.embed.url)) || (p.media && p.media.title) || "ツイート").split("\n")[0].slice(0, 60);
+/* ===== カレンダー（試作24）: 日付をつけたツイートを、1つの共通カレンダーに1行目で載せる ===== */
+let calView = "", calSel = "", calYM = null;
+const pad2 = n => String(n).padStart(2, "0");
+const isoDay = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const calMD = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const calTime = p => { const m = /^\s*(\d{1,2})[:：](\d{2})\s*/.exec(postTitle(p)); return m ? { h: pad2(m[1]) + ":" + m[2], rest: postTitle(p).slice(m[0].length) || postTitle(p) } : null; };
+const calLine = p => { const t = calTime(p); return t ? { tm: t.h, tx: t.rest } : { tm: "", tx: postTitle(p) }; };
+const calOrder = (a, b) => (a.calDate || "").localeCompare(b.calDate || "") || (calTime(a)?.h || "").localeCompare(calTime(b)?.h || "") || (a.at || 0) - (b.at || 0);
+const calPosts = pre => S.posts.filter(p => p.calDate && p.calDate.startsWith(pre) && visPost(p)).sort(calOrder);
+function calChip(p) { return p.calDate ? `<button type="button" class="rel-chip cal-chip" data-act="calgo" title="カレンダーで見る">🗓 ${calMD(p.calDate)}</button>` : ""; }
+function setCompCal(v) { const i = $("#compCal"); if (!i) return; i.value = v || ""; $("#calRow").hidden = !v; $("#calBtn").classList.toggle("on", !!v); $("#calBtn").setAttribute("aria-expanded", String(!!v)); }
+function calHTML() {
+  const [y, m] = calYM, today = isoDay(new Date()), pre = `${y}-${pad2(m + 1)}`, list = calPosts(pre), by = {};
+  list.forEach(p => (by[p.calDate] ||= []).push(p));
+  const f = new Date(y, m, 1), st = new Date(y, m, 1 - f.getDay()), weeks = Math.ceil((f.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  let cells = "";
+  for (let i = 0; i < weeks * 7; i++) { const d = new Date(st); d.setDate(st.getDate() + i); const iso = isoDay(d), ev = (by[iso] || (d.getMonth() !== m ? S.posts.filter(p => p.calDate === iso && visPost(p)).sort(calOrder) : []));
+    cells += `<button type="button" class="cal-cell ${d.getMonth() !== m ? "out" : ""} ${iso === today ? "today" : ""} ${iso === calSel ? "csel" : ""}" data-cday="${iso}" aria-label="${d.getMonth() + 1}月${d.getDate()}日${ev.length ? ` ${ev.length}件` : ""}"><span class="n">${d.getDate()}</span>${ev.slice(0, 2).map(p => { const l = calLine(p); return `<span class="cal-ev" style="background:${tlById(p.tl).color}" title="${l.tm ? l.tm + " " : ""}${esc(l.tx)}">${esc(l.tx)}</span>`; }).join("")}${ev.length > 2 ? `<span class="cal-more">+${ev.length - 2}</span>` : ""}</button>`; }
+  const sd = new Date(calSel + "T00:00"), day = S.posts.filter(p => p.calDate === calSel && visPost(p)).sort(calOrder), nN = upcoming().length + (backupDue() ? 1 : 0);
+  return `<div class="cal"><div class="cal-top"><b class="cal-ym"><small>${y}年</small>${m + 1}月</b><button type="button" class="cal-bell" data-cbell aria-label="お知らせ（予約・スヌーズ）" title="お知らせ">🔔${nN ? `<em>${nN > 9 ? "9+" : nN}</em>` : ""}</button><button type="button" data-cmv="-1" aria-label="前の月">‹</button><button type="button" class="cal-today" data-ctoday>今日</button><button type="button" data-cmv="1" aria-label="次の月">›</button></div>
+    <div class="cal-wk">${"日月火水木金土".split("").map(w => `<span>${w}</span>`).join("")}</div><div class="cal-grid">${cells}</div>
+    <div class="cal-day"><h3>${sd.getMonth() + 1}月${sd.getDate()}日（${"日月火水木金土"[sd.getDay()]}）${calSel === today ? " 今日" : ""}</h3>
+    ${day.length ? `<div class="hub-rows">${day.map(p => { const l = calLine(p); return `<div class="hub-row" data-copen="${p.id}" role="button" tabindex="0"><span class="tm">${l.tm || "終日"}</span><span class="tx"><b>${esc(l.tx)}</b><small>「${esc(tlById(p.tl).name)}」</small></span><span class="ic" style="background:${tlById(p.tl).color};width:8px;height:28px;border-radius:4px"></span></div>`; }).join("")}</div>` : `<div class="hub-empty" style="padding:14px">この日はまだ何もないよ</div>`}
+    <button type="button" class="cal-write" data-cwrite>＋ ${sd.getMonth() + 1}/${sd.getDate()} に書く</button></div>
+    <button type="button" class="cal-month" data-cmonth>${m + 1}月をタイムラインで見る（${list.length}件）</button></div>`;
+}
+function paintCal() { const c = $("#hubSheet .share-card"), sc = c.scrollTop; $("#hubBody").innerHTML = calHTML(); c.scrollTop = sc; }
+function openCal(date, focusId) {
+  const d = date || calSel || isoDay(new Date()); calSel = d; calYM = [+d.slice(0, 4), +d.slice(5, 7) - 1];
+  hub.open("カレンダー", calHTML());
+  if (focusId) setTimeout(() => { const r = document.querySelector(`#hubBody [data-copen="${focusId}"]`); r && r.scrollIntoView({ block: "nearest" }); }, 60);
+}
+/* カレンダーの中の操作（一度だけつなぐ。開くたびに足すと二重に動くため） */
+{ const b = $("#hubBody");
+    b.addEventListener("click", e => { if ($("#hubTitle").textContent !== "カレンダー") return; const t = e.target.closest("[data-cday],[data-cmv],[data-ctoday],[data-cbell],[data-copen],[data-cwrite],[data-cmonth]"); if (!t) return; const ds = t.dataset;
+      if (ds.cday) { calSel = ds.cday; const [yy, mm] = [+ds.cday.slice(0, 4), +ds.cday.slice(5, 7) - 1]; if (yy !== calYM[0] || mm !== calYM[1]) calYM = [yy, mm]; paintCal(); return; }
+      if (ds.cmv) { let [y, m] = calYM; m += +ds.cmv; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } calYM = [y, m]; paintCal(); return; }
+      if (ds.ctoday !== undefined) { calSel = isoDay(new Date()); calYM = [+calSel.slice(0, 4), +calSel.slice(5, 7) - 1]; paintCal(); return; }
+      if (ds.cbell !== undefined) { openNotif(); return; }
+      if (ds.copen) { const p = S.posts.find(x => x.id === ds.copen); if (p) { hub.close(); calJump(p); } return; }
+      if (ds.cwrite !== undefined) { const d = calSel; hub.close(); setTimeout(() => { openCompose(); setCompCal(d); }, 160); return; }
+      if (ds.cmonth !== undefined) { calView = `${calYM[0]}-${pad2(calYM[1] + 1)}`; hub.close(); if (query) { query = ""; $("#searchBox").value = ""; $("#searchX").hidden = true; } renderFeed(); scrollTo({ top: 0 }); } });
+    b.addEventListener("keydown", e => { if ($("#hubTitle").textContent !== "カレンダー") return; const r = e.target.closest?.("[data-copen]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); } }); }
+/* カレンダーで押したツイートの、元のタイムラインへ飛んで光らせる */
+function calJump(p) { calView = ""; if (p.tl !== S.active || mixOn()) setActive(p.tl); else renderFeed();
+  setTimeout(() => { const el = document.querySelector(`#feed .post[data-id="${p.id}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } else toast("このツイートは今は出てないよ（スヌーズ・予約中かも）"); }, 200); }
+/* 「○月のタイムライン」: 元のツイートを毎回集めて並べる（連動）。元を書き直す・消すと、ここにもそのまま反映される */
+function renderCalFeed(feed) {
+  const [y, m] = calView.split("-").map(Number), list = calPosts(calView);
+  feed.insertAdjacentHTML("beforeend", `<div class="cal-feed-head"><span>🗓 <b>${y}年${m}月</b>のカレンダー ${list.length} 件（すべてのタイムラインから）</span><button type="button" class="btn-ghost sm" id="calFeedBack">カレンダーに戻る</button><button type="button" class="btn-ghost sm" id="calFeedClose">閉じる</button></div>`);
+  if (!list.length) { feed.insertAdjacentHTML("beforeend", `<div class="empty"><h3>この月はまだ何もないよ</h3><p>書くときに🗓で日付をつけると、ここに集まるよ。</p></div>`); return; }
+  let last = ""; list.forEach(p => { if (p.calDate !== last) { last = p.calDate; const d = new Date(p.calDate + "T00:00"); feed.insertAdjacentHTML("beforeend", `<div class="stack-bar">${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）</div>`); } feed.append(postCard(p)); });
+  const end = document.createElement("div"); end.className = "feed-end"; end.textContent = `${m}月のカレンダーは以上 ${list.length} 件`; feed.append(end);
+}
+document.addEventListener("click", e => { if (e.target.closest("#calFeedClose")) { calView = ""; renderFeed(); scrollTo({ top: 0 }); } else if (e.target.closest("#calFeedBack")) { const v = calView; calView = ""; renderFeed(); openCal(calSel && calSel.startsWith(v) ? calSel : v + "-01"); } });
 function openNotif() {
   const L = upcoming(); const K = { sched: ["⏰", "#1d9bf0", "予約"], snooze: ["💤", "#7856ff", "スヌーズ"], rel: ["📅", "#ff7a00", "公開日"] };
   const bk = backupDue() ? `<div class="hub-row bk-row"><span class="ic" style="background:#f4212e">⛨</span><span class="tx"><b>データのバックアップをしよう</b><small>${S.lastExportAt ? `最後に保存してから ${Math.floor((Date.now() - S.lastExportAt) / 864e5)} 日たったよ` : "まだ一度もファイルに保存してないよ"}</small></span><button type="button" class="btn-accent sm" data-bk="1">保存する</button></div>` : "";
@@ -5270,6 +5354,10 @@ function openMarks() {
       else setTimeout(() => { const el = document.querySelector(`#feed .post[data-id="${p.id}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } }, 200); }));
 }
 const openFind = () => { scrollTo({ top: 0, behavior: "smooth" }); document.body.classList.remove("hd-hide"); const b = $("#searchBar"); b.classList.add("open"); setTimeout(() => $("#searchBox").focus(), 60); };
+$("#bCal").addEventListener("click", () => openCal()); $("#navCal").addEventListener("click", () => openCal());
+$("#calBtn").addEventListener("click", () => { const r = $("#calRow"); if (r.hidden) { setCompCal($("#compCal").value || isoDay(new Date())); } else setCompCal(""); });
+$("#calClear").addEventListener("click", () => setCompCal(""));
+$("#compCal").addEventListener("change", e => setCompCal(e.target.value));
 $("#bFind").addEventListener("click", openFind); $("#bWatch").addEventListener("click", openWatch); $("#bNotif").addEventListener("click", openNotif); $("#bMarks").addEventListener("click", openMarks);
 $("#navWatch").addEventListener("click", openWatch); $("#navNotif").addEventListener("click", openNotif); $("#navMarks").addEventListener("click", openMarks);
 /* ヘルプ: 使い方と注意をアプリの中に（電波がなくても読める）。注意書きの「くわしく」から、その節を開く */
@@ -5277,6 +5365,7 @@ const HELP = [
   ["start", "はじめかた", `<p>右下の ＋（PCは左の「ツイートする」）で、YouTube・X などのURLを貼って「ツイート」。カードになって並ぶよ。上のタブの右の ＋ でタイムラインを増やせるの。</p><p>ホーム画面に追加すると、アプリのように全画面で開けて、データも消えにくくなるよ。</p>`],
   ["screen", "画面の見方", `<ul><li><b>左上のアイコン</b>: アカウント画面（設定・ゴミ箱・データの守り方など）</li><li><b>タブ</b>: タイムラインの切り替え。左右にスワイプでも切り替わるよ</li><li><b>ツイートの右上の ⋯</b>: 並べ替え・編集・文をコピー・移動・あとでまた見る・ゴミ箱</li><li><b>ハートを長押し</b>: 絵文字でリアクション</li><li><b>動画</b>: 真ん中に来たものだけ再生。タップで一時停止、長押しで2倍速</li><li><b>本文を長押し</b>: 文字を選んでコピーできるよ</li><li><b>二本指でつまむ</b>: グリッド表示と切り替え。全画面の画像では拡大（ダブルタップでも）</li><li><b>下のバー</b>: ホーム・さがす・見る・お知らせ・しおり</li></ul>`],
   ["folder", "グループ", `<ul><li><b>一覧で編集</b>: タブのいちばん左の ☰ を押すと、タイムラインとグループが縦にならんだ一覧が出るよ。行の右の ≡ をつまんで上下に動かすと並べ替え、グループの行に重ねると中に入るの。… から「名前変更・グループへ移動・1つ上へ／下へ・削除」、上の「選ぶ」でまとめてグループ化・共有・削除もできるよ</li><li><b>メニュー</b>: タブ（PCは左の一覧も）を長押しして、動かさずに離すと「選んで選択・名前変更・シークレットモード・削除」が出るよ。PCは右クリックでも出るの</li><li><b>まとめる</b>: 長押しして持ち上げて、ほかのタブに重ねて離す。または「選んで選択」でいくつか選んで「グループ化」</li><li><b>グループの中にグループ</b>: グループのタブも長押しで持ち上げて、別のグループに重ねられるよ</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムライン（中のグループの分も）が新しい順にまざって並ぶよ</li><li><b>中を開く</b>: もう一度グループのタブを押すと、中のタブが並ぶの</li><li><b>出す</b>: 中のタブを長押しして、外（下）へ引っぱると1つ外側へ出るよ</li><li><b>空のグループ</b>: 管理の「グループを作る」で作れるよ</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
+  ["calendar", "カレンダー", `<ul><li><b>日付をつける</b>: 書くときに 🗓 を押して日付を選ぶと、どのタイムラインから書いても、1つのカレンダーのその日にツイートの1行目が載るよ。カレンダーの日を押して「この日に書く」でもOK</li><li><b>時刻</b>: 1行目の最初に「11:50」のように書くと、同じ日の中で時間順に並ぶよ</li><li><b>見る</b>: 下のバー（PCは左）の「カレンダー」。マスや下の一覧の行を押すと、元のツイートへ飛ぶよ</li><li><b>月のタイムライン</b>: 「○月をタイムラインで見る」で、その月に載ってるツイートだけを並べて見られるの。元のツイートを書き直したり消したりすると、ここにもそのまま反映されるよ</li><li><b>日付を変える・外す</b>: ツイートの ⋯ →「文を編集」で日付も変えられるよ。空にするとカレンダーから外れるの</li><li><b>お知らせ</b>: 予約・スヌーズのお知らせは、カレンダーの右上の 🔔 に入ったよ</li></ul>`],
   ["sort", "並び順", `<p>タイムラインの上の「並び」で、自分で並べた順・投稿日・更新日・いいね数・視聴回数から選べるよ。横のボタンで昇順と降順が入れ替わるの。並び方はタイムラインごとに覚えてるよ。</p>`],
   ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「ファイルで保存」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → データ →「ファイルで保存」。戻すときは「ファイルから読み込む」。1日1回の「自動の控え」からも戻せるよ。</p>`],
   ["secret", "シークレットとロック", `<div class="warn"><p><b>どちらも「目隠し」だよ。</b>データはブラウザの中に普通に保存されているから、詳しい人が調べれば見えるの。本当に守りたいものは、パスワードをかけて共有したファイルにしてね（本物の暗号化だよ）。</p></div><ul><li><b>シークレット</b>: 選んだタイムラインを、ふつうのホームのタブ・検索・今日の1本のどこにも出さないようにする。合言葉はタイムラインごとに、4桁の番号か好きな文字で決められるよ。合言葉を入れると「シークレットのホーム」に切り替わって、同じ合言葉のタイムラインだけが並ぶの</li><li><b>合言葉を忘れたら</b>: 取り出す方法はないの。シークレットのページの「合言葉を忘れたとき」から、開けないタイムラインを中身ごと消すことだけできるよ</li><li><b>かんたんロック</b>: 開くときに4桁の番号を聞く。忘れると開けなくなるから、先に共有しておいてね</li></ul>`],

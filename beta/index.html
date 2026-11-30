@@ -1808,7 +1808,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作28（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作28-2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2528,7 +2528,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作28";
+const DIAG_BUILD = "試作28-2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3172,7 +3172,7 @@ function updateDetect() {
   if (rt) { $("#compTl").value = rt.id; $("#detect").insertAdjacentHTML("beforeend", ` <span class="chip rule">自動で「${esc(rt.name)}」へ</span>`); }
 }
 let compTlTouched = false;
-document.addEventListener("click", e => { const b = e.target.closest("#detect [data-mu]"); if (!b) return; e.preventDefault(); S.opts.multiUrl = b.dataset.mu; save(); updateDetect(); haptic("tick"); });
+document.addEventListener("click", e => { const b = e.target.closest("#detect [data-mu], #shDetect [data-mu]"); if (!b) return; e.preventDefault(); S.opts.multiUrl = b.dataset.mu; save(); if (b.closest("#shDetect")) paintShareMu(); else updateDetect(); haptic("tick"); });
 $("#compTl").addEventListener("change", () => { compTlTouched = true; });
 let pendingFile = null, pendingFiles = [];
 const MAX_IMG = 20; let thumbUrls = [];
@@ -6262,14 +6262,20 @@ $("#ttScroll").addEventListener("click", e => { const b = e.target.closest("[dat
    ブックマークレットから ?url=…&text=…&title=…&tl=タイムライン名 で開かれる。
    どこでも: URL をコピーしてこの画面に貼り付ける（入力欄の外で Ctrl+V / 長押し→ペースト）と同じシートが開く */
 let shareData = null;
+function muSegHTML(n) { const one = S.opts.multiUrl === "one";
+  return `<span class="chip">URL ${n}個</span><span class="mu-seg" role="group" aria-label="複数のURLの投稿のしかた"><button type="button" data-mu="split" aria-pressed="${!one}">URLごとに分ける</button><button type="button" data-mu="one" aria-pressed="${one}">1つにまとめる</button></span><small class="mu-note">${one ? `${n}個のURLを、1つのツイートの中に上から順に並べるよ` : `${n}件のツイートに分けるよ（上のURLほど上に）`}</small>`; }
+function paintShareMu() { const n = shareData && shareData.urls ? shareData.urls.length : 0; if (n < 2) return; $("#shDetect").innerHTML = muSegHTML(n); }
 function openShare(d) {
+  const urls = urlsIn([d.url, d.text].filter(Boolean).join("\n"));
   const url = d.url || findUrl(d.text || "") || "";
   let text = [d.title, d.text].filter(Boolean).join("\n").replace(url, "").trim();
   if (d.title && d.text && d.text.includes(d.title)) text = d.text.replace(url, "").trim();
-  shareData = { url };
+  if (urls.length > 1) text = stripUrls(text);
+  shareData = { url, urls: urls.length > 1 ? urls : null };
   const r = url && parseUrl(url);
   $("#shDetect").innerHTML = r ? `<span class="chip">${KIND_LABEL[r.kind]}</span> として表示されます` : "";
-  $("#shUrl").textContent = url;
+  $("#shUrl").textContent = urls.length > 1 ? urls.join("\n") : url; $("#shUrl").style.whiteSpace = urls.length > 1 ? "pre-line" : "";
+  paintShareMu();
   $("#shText").value = text;
   { const dup = r && findDup(r); if (dup) $("#shDetect").insertAdjacentHTML("beforeend", dupHTML(dup, "share")); }
   if (HOSTED && !text && r && r.kind === "youtube") fetchTitle(url).then(t => { if (t && !$("#shText").value && shareData && shareData.url === url) $("#shText").value = t; });
@@ -6290,7 +6296,10 @@ $("#shForm").addEventListener("submit", e => {
   const text = $("#shText").value.trim(); const url = shareData.url;
   if (!url && !text) return closeShare();
   S.opts.lastShareTl = tl;
-  S.posts.push({ id: uid(), tl, at: Date.now(), likes: 0, liked: false, text, ...(url ? { embed: parseUrl(url) || { kind: "link", url, host: "" } } : {}) });
+  const us = shareData.urls;
+  if (us && S.opts.multiUrl !== "one") { const now = Date.now(); us.forEach((u, n) => S.posts.push({ id: uid(), tl, at: now - n * 1000, likes: 0, liked: false, text: n ? "" : text, embed: parseUrl(u) }));
+    S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」に${us.length}件のツイートに分けて追加したよ`); return; }
+  S.posts.push({ id: uid(), tl, at: Date.now(), likes: 0, liked: false, text, ...(us ? { embed: parseUrl(us[0]), embeds: us.slice(1).map(parseUrl) } : url ? { embed: parseUrl(url) || { kind: "link", url, host: "" } } : {}) });
   S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」にツイートしました`);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#share").hidden) closeShare(); });

@@ -82,7 +82,7 @@ a{color:var(--accent);text-decoration:none}
 .tab-add{flex:0 0 53px;min-width:53px;font-size:22px;color:var(--muted)}
 
 .composer{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;padding:0}
 .composer-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .composer textarea{width:100%;border:0;resize:none;background:transparent;font-size:19px;padding:8px 0;min-height:52px;outline:none}
 .composer textarea::placeholder{color:var(--muted)}
@@ -418,9 +418,9 @@ body.offline .embed-yt.live .yt-frame::after,body.offline .embed-x::after{conten
 body.offline .embed-x{position:relative}
 .st-name{margin:0;color:var(--muted);font-size:13px}
 .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.st-grid div{padding:8px 4px;border-radius:12px;background:var(--bg)}
+.st-grid div{padding:8px 2px;border-radius:12px;background:var(--bg);min-width:0}
 .st-grid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.st-grid span{font-size:11px;color:var(--muted)}
+.st-grid span{font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:-.02em}
 .st-cap{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .st-chart{width:100%;height:auto}
 .st-chart .st-v{font-size:10px;fill:var(--fg);font-weight:700}
@@ -588,9 +588,9 @@ body.tl-lifting,body.tl-lifting *{-webkit-user-select:none!important;user-select
 .ac-links{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .ac-link{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;color:var(--fg);font-size:15px}
 .ac-link:hover{background:var(--bg-hover)}.ac-link b{flex:1}.ac-link small{color:var(--muted)}
-.week{display:flex;gap:6px;justify-content:space-between;max-width:300px}
-.week div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
-.week svg{width:32px;height:32px}.week .today b{color:var(--fg)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:300px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);min-width:0}
+.week svg{width:100%;max-width:32px;height:auto;aspect-ratio:1}.week .today b{color:var(--fg)}
 .week-cap{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .sec-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sec-opt{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:14px;text-align:left;color:var(--fg)}
@@ -930,7 +930,8 @@ button.sec-pick{cursor:pointer;font:inherit;color:var(--fg)}
 .rings-box.big .rings-svg{width:200px;height:200px}
 .ring-arc{transition:stroke-dashoffset .7s cubic-bezier(.3,.8,.3,1)}
 .ring-arc.full{filter:drop-shadow(0 0 4px currentColor)}
-.rings-leg{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.rings-leg{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}.rings-leg>div{white-space:nowrap}
+#ringsSide{gap:10px}#ringsSide .rings-svg{width:92px;height:92px}
 .rings-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .rings-leg b{margin:0 2px 0 8px;font-variant-numeric:tabular-nums}
 .rings-leg input{width:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:12px;padding:1px 3px}
@@ -2274,6 +2275,8 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
+    /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
+    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open"))) { if (current) players.get(current)?.pause(); current = null; return; }
     if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
@@ -2436,7 +2439,7 @@ document.addEventListener("click", e => {
   else { if (pip && pip.w !== m) closePip(true); players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); AudioKit.get(); pl.userPaused = false; pl.play(); showMark(m, "play"); if (m.closest("#feed")) stickTo(m, pl); }
 });
 /* 再生する長さの終わりに来たとき: onEnd があれば任せる（全画面の「次の動画へ」など）。なければ頭からループ */
-function reachedEnd(pl, restart) { if (pl.pid) markSeen(pl.pid); if (pip && pip.pl === pl) { pl.pause(); closePip(true); toast("小窓の動画が最後まで行ったよ"); return; } if (pl.onEnd && pl.onEnd()) return; restart(); }
+function reachedEnd(pl, restart) { if (!pl) return; if (pl.pid) markSeen(pl.pid); if (pip && pip.pl === pl) { pl.pause(); closePip(true); toast("小窓の動画が最後まで行ったよ"); return; } if (pl.onEnd && pl.onEnd()) return; restart(); }
 /* K4 見たよチェック: 最後まで見た（画像は全画面で3秒）ツイートに印をつける */
 const seenChip = p => p.seenAt ? `<span class="seen" title="${new Date(p.seenAt).toLocaleString("ja-JP")} に見たよ"><svg class="i"><use href="#i-check"/></svg>見た</span>` : "";
 const unseenOf = id => postsOf(id).filter(p => hasViewable(p) && !p.seenAt).length;
@@ -2581,7 +2584,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.6.0";
+const DIAG_BUILD = "v1.6.1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3071,7 +3074,8 @@ function setQuery(q) {
 }
 function renderFeed() {
   if (pip) { pip.w.classList.remove("pip"); pip.ph.remove(); pip = null; } stick = null;
-  feedAP.reset(); players.clear();
+  /* v1.5.1: 全画面や縦スワイプを開いたままタイムラインを描き直しても、そちらの動画は消さない（消すと音声オフが届かなくなる） */
+  feedAP.reset(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#vStage, #tt")) return; const o = players.get(k); if (o && o.playing) o.pause(); players.delete(k); });
   const feed = $("#feed"); feed.innerHTML = "";
   const sq = !!query || qf.size > 0; paintQChips();
   document.body.classList.toggle("searching", sq);
@@ -3647,9 +3651,9 @@ function restoreTls(ids) {
 function askDelGroup(g) {
   const n = orderedTLsAll().filter(t => inGroup(t, g)).length;
   hub.open(`グループ「${g}」を削除`, `<div class="fd-box"><p style="margin:0">中にタイムラインが ${n} 個あるよ。どうする？</p>
-    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn-ghost" id="dgOnly">グループだけやめる（中身は外に出す）</button>${n ? `<button type="button" class="btn-accent danger-bg" id="dgAll">中のタイムラインごとゴミ箱へ</button>` : ""}<button type="button" class="btn-ghost sm" id="dgNo">やめる</button></div></div>`, b => {
+    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn-ghost" id="dgOnly">グループだけ削除（中身は外に出す）</button>${n ? `<button type="button" class="btn-accent danger-bg" id="dgAll">中のタイムラインごとゴミ箱へ</button>` : ""}<button type="button" class="btn-ghost sm" id="dgNo">やめる</button></div></div>`, b => {
     b.querySelector("#dgNo").addEventListener("click", () => hub.close());
-    b.querySelector("#dgOnly").addEventListener("click", () => { hub.close(); if (pickState) tlPickEnd(); renameFolder(g, ""); toast(`グループ「${g}」をやめて、中身を外に出したよ`); });
+    b.querySelector("#dgOnly").addEventListener("click", () => { hub.close(); if (pickState) tlPickEnd(); renameFolder(g, ""); toast(`グループ「${g}」を削除して、中身を外に出したよ`); });
     b.querySelector("#dgAll")?.addEventListener("click", () => { hub.close(); askTrashTls(orderedTLsAll().filter(t => inGroup(t, g)).map(t => t.id), [g]); }); });
 }
 /* --- 共有: 選んだタイムラインを1つのURLにまとめる（文字とURLのツイートだけ。手元の写真・動画は入らない） --- */
@@ -3940,8 +3944,14 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const NEWS = [
+  ["1.6.1", "2026-11-30", "音声オフと見た目の直し", [
+    "全画面を開いている間にリツイートなどをすると、全画面の動画に音声オフが効かなくなり、裏のタイムラインの動画まで音を出していたのを直したよ",
+    "設定の「記録」で、曜日のリングや「ツイート」「コメント」の文字が枠からはみ出していたのを直したよ",
+    "スマホの左上の自分のアイコン（写真）が、横からつぶれて見えていたのを直したよ",
+    "グループを消すときのボタンを「グループだけ削除（中身は外に出す）」に",
+  ]],
   ["1.6.0", "2026-11-30", "バックアップで、まるごと引き継げるように", [
     "設定 → データと安全 に「バックアップ」ができたよ。「バックアップを実行」で、タイムライン・ツイート・設定・下書き・ゴミ箱、手元から追加した画像や動画まで全部を1つのファイルにするの",
     "別のスマホやPC、別のブラウザで「バックアップを読み込み」すると、そっくりそのまま引き継げるよ（いまのデータは「自動の控え」に残るから戻せるの）",
@@ -4223,7 +4233,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && document.b
 
 /* ================= TikTok風 縦スワイプ ================= */
 function renderTT() {
-  ttAP?.stop(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#tt")) players.delete(k); });
+  ttAP?.stop(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#tt")) { const o = players.get(k); if (o && o.playing) o.pause(); players.delete(k); } });
   $("#ttTabs").innerHTML = orderedTLs().map(t => `<button class="${t.id === S.active ? "on" : ""}" data-tt="${t.id}">${esc(t.name)}</button>`).join("");
   const sc = $("#ttScroll"); sc.innerHTML = ""; sc.scrollTop = 0;
   ttAP = createAutoplay(sc);
@@ -4990,7 +5000,7 @@ function askFolder(g, isNew) {
     b => { const go = () => { const v = $("#fdName").value.trim().slice(0, 12); if (!v) return toast("名前を入れてね"); if (v !== g && gInfo(v)) return toast("その名前のグループはもうあるよ");
         if (v !== g) renameFolder(g, v); hub.close(); toast(`グループ「${v}」にしたよ`); };
       b.querySelector("#fdOk").addEventListener("click", go); b.querySelector("#fdName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
-      b.querySelector("#fdUndo")?.addEventListener("click", () => { renameFolder(g, ""); hub.close(); toast(`グループ「${g}」をやめて、中身を外に出したよ`); });
+      b.querySelector("#fdUndo")?.addEventListener("click", () => { renameFolder(g, ""); hub.close(); toast(`グループ「${g}」を削除して、中身を外に出したよ`); });
       if (isNew) setTimeout(() => { const i = $("#fdName"); i?.focus(); i?.select(); }, 80); });
 }
 function folderDrop(srcId, d) {

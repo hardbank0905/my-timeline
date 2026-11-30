@@ -316,7 +316,7 @@ body.sheet-open .toast{z-index:9990;width:max-content;top:calc(14px + env(safe-a
 :root[data-skin] .main{background:transparent}
 :root[data-skin] .btn-primary,:root[data-skin] .btn-accent,:root[data-skin] .fab{background:var(--metal);color:var(--onmetal);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
 :root[data-skin] .tab.on::after{background:var(--metal)}
-:root[data-skin] .tl-av{box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.18)}
+:root[data-skin] .tl-av:not(.ring-solid):not(.ring-glow){box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.18)}
 /* ミッドナイト: 金/プラチナの細い縁のすりガラス */
 :root[data-fam="glass"] .post.focus,:root[data-fam="gem"] .post.focus{border-color:var(--glass-line);background:linear-gradient(160deg,color-mix(in srgb,var(--fg) 7%,transparent),color-mix(in srgb,var(--fg) 2%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 18px 40px -16px rgba(0,0,0,.55)}
 :root[data-fam="glass"] .post-actions .act,:root[data-fam="gem"] .post-actions .act{background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--glass-line) 70%,transparent)}
@@ -374,7 +374,7 @@ body.sheet-open .toast{z-index:9990;width:max-content;top:calc(14px + env(safe-a
 :root[data-fam="cyber"] .btn-primary,:root[data-fam="cyber"] .btn-accent{border-radius:2px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);letter-spacing:.06em}
 :root[data-fam="cyber"] .fab{border-radius:6px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);width:62px}
 :root[data-fam="cyber"] .tab.on::after{border-radius:0;box-shadow:0 0 10px var(--glow)}
-:root[data-fam="cyber"] .tl-av{border-radius:10px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+:root[data-fam="cyber"] .tl-av.ring-none:not(.head-avatar){border-radius:10px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 :root[data-fam="cyber"] .brand .label,:root[data-fam="cyber"] .tab.on{text-shadow:0 0 8px var(--glow)}
 :root[data-fam="cyber"] .card{border-radius:4px;border:1px solid var(--glass-line);box-shadow:inset 0 0 24px -12px var(--glow)}
 :root[data-fam="cyber"] .media{border-radius:4px;border-color:var(--glass-line)}
@@ -1390,6 +1390,22 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 @media (pointer:coarse){.v-nav{display:none}}
 .viewer .v-stage .play-state{display:none}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* ---- 試作27: 上のバー（ステータスバーとのすき間・ヘッダー画像・アイコンの縁） ---- */
+.ring-solid{--ro:calc(2px + var(--rw))}.ring-dash{--ro:calc(var(--rw) + 3px)}.ring-glow{--ro:var(--rw)}.ring-rainbow{--ro:calc(var(--rw) + 2px)}
+#mManage::before{inset:calc(-4px - var(--ro,0px))}
+#mManage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tab-list{background:color-mix(in srgb,var(--bg) 82%,var(--page,var(--bg)));box-shadow:none}
+.tab-list::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:14px;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 82%,var(--page,var(--bg))),transparent)}
+@media (max-width:640px){
+  body:not(.onehand) .head-top{padding:14px 16px 10px}
+  .head-top::after{display:none}
+  body.hd-img .head-top{background-size:cover;background-repeat:no-repeat}
+  body.hd-img:not(.onehand) .head-top{padding:22px 16px 16px}
+  body.hd-img .head-top::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.25))}
+  body.hd-img .head-top > *{position:relative}
+  body.hd-img #mManage.ring-none{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.3)}
+  body.hd-img-tl .tl-banner{display:none!important}
+}
 </style>
 
 <div class="app" id="app">
@@ -1412,7 +1428,6 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
     <div class="head">
       <div class="head-top">
         <button class="avatar head-avatar" id="mManage" aria-label="自分のメニュー">私</button>
-        <div class="brand-mark" aria-hidden="true">TL</div>
         <span style="display:flex;gap:2px"><button class="icon-btn" id="mPick" aria-label="今日の1本" style="color:var(--fg)"><svg class="i" style="width:22px;height:22px"><use href="#i-dice"/></svg></button><button class="icon-btn" id="mSearch" aria-label="検索" style="color:var(--fg)"><svg class="i" style="width:22px;height:22px"><use href="#i-search"/></svg></button>
         <button class="icon-btn" id="mTT" aria-label="縦スワイプで見る" style="color:var(--fg)"><svg class="i" style="width:22px;height:22px"><use href="#i-film"/></svg></button><button class="icon-btn" id="mTrash" aria-label="ゴミ箱" style="color:var(--fg)"><svg class="i" style="width:22px;height:22px"><use href="#i-trash"/></svg></button></span>
       </div>
@@ -1785,7 +1800,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作26（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作27（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2499,7 +2514,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作26";
+const DIAG_BUILD = "試作27";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3798,8 +3813,16 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.4.0";
 const NEWS = [
+  ["1.4.0", "2026-11-30", "カレンダーができたよ", [
+    "下のバーに「カレンダー」。書くときに🗓で日付をつけると、どのタイムラインから書いても1つのカレンダーのその日に1行目が載るよ。押すと元のツイートへ",
+    "「11:50 美容院予定」みたいに先頭に時刻を書くと、同じ日の中で時間順に並ぶの。「○月をタイムラインで見る」でその月のツイートだけを並べられるよ",
+    "お知らせ（予約・スヌーズ）は、カレンダーの右上の🔔に引っ越したよ",
+    "タブの左はしの ☰ で、タイムラインを一覧で編集できるように（並べ替え・グループに入れる・まとめて操作）",
+    "YouTubeの字幕はタイムラインではいつも消して、全画面のCCボタンでだけ出すように",
+    "YouTubeが止まる・動くをくり返すことがあったのを直したよ。端末が自動再生を止めているときは、理由を伝えてタップで再生にするの",
+  ]],
   ["1.3.1", "2026-11-29", "iPhoneの直しとグループをしまう", [
     "iPhoneで動画が自動再生されないことがあったのを直したよ。止められたときは、画面をさわると動くの",
     "Xの動画の残り時間が正しく出るように",
@@ -4971,17 +4994,25 @@ function openTrash() { renderTrash(); $("#trashSheet").hidden = false; document.
 /* D1 ヘッダー画像: タイムラインごと・自分のメニュー */
 function loadWide(file) { return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 1200 / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", .78)); }; img.onerror = () => { URL.revokeObjectURL(u); rej(); }; img.src = u; }); }
 function paintBanner() {
+  paintHeadImg();
   const t = tlById(S.active), b = $("#tlBanner"); if (!b) return;
   if (!t || !t.headerImg || query) { b.hidden = true; return; }
   b.hidden = false; b.style.backgroundImage = `url(${t.headerImg})`; b.style.backgroundPosition = `50% ${t.headerPos ?? 50}%`;
   b.innerHTML = `<div class="bn-in">${tlAvatar(t, "bn-av")}<b>${esc(t.name)}</b><span>${S.posts.filter(p => p.tl === t.id).length}件</span></div>`;
+}
+/* 上のバー（左上のアイコンの段）の背景: 開いているタイムラインのヘッダー画像 → なければ自分のヘッダー画像 */
+function paintHeadImg() {
+  const ht = $(".head-top"); if (!ht) return;
+  const t = tlById(S.active), me = S.me || {}, src = t && t.headerImg ? t : me.headerImg ? me : null;
+  document.body.classList.toggle("hd-img", !!src); document.body.classList.toggle("hd-img-tl", src === t && !!src);
+  ht.style.backgroundImage = src ? `url(${src.headerImg})` : ""; ht.style.backgroundPosition = src ? `50% ${src.headerPos ?? 50}%` : "";
 }
 function paintHdrSec(t) {
   const isMe = lkId === "me", pv = lk("lkHdrPrev");
   pv.style.backgroundImage = t.headerImg ? `url(${t.headerImg})` : `linear-gradient(135deg,${t.color},${t.fill2 || "#7856ff"})`; pv.style.backgroundPosition = `50% ${t.headerPos ?? 50}%`;
   pv.textContent = t.headerImg ? "" : "画像なし（色のグラデーション）";
   lk("lkHdrClear").hidden = !t.headerImg; lk("lkHdrPosRow").hidden = !t.headerImg; lk("lkHdrPos").value = t.headerPos ?? 50;
-  lk("lkHdrHint").textContent = isMe ? "自分のメニュー（左上のアイコン）の上に出るよ" : "このタイムラインを開いたとき、いちばん上に出るよ。スクロールすると上に流れていくの";
+  lk("lkHdrHint").textContent = isMe ? "スマホでは上のバー（左上のアイコンのうしろ）に出るよ。自分のメニューの上にも出るの。タイムラインに別のヘッダーを決めていたら、そっちが優先だよ" : "このタイムラインを開いているあいだ、スマホでは上のバーのうしろに出るよ。PCではいちばん上に出て、スクロールすると流れていくの";
 }
 lk("lkHdrImg").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const t = lookTarget(lkId); t.headerImg = await loadWide(f); t.headerPos = 50; if (!save()) { delete t.headerImg; return; } paintHdrSec(t); paintBanner(); if (!$("#acctSheet").hidden) paintAcct(); toast("ヘッダーにしたよ。位置はスライダーで動かせるよ"); } catch { toast("この画像は読み込めなかったよ"); } });
 lk("lkHdrClear").addEventListener("click", () => { const t = lookTarget(lkId); delete t.headerImg; save(); paintHdrSec(t); paintBanner(); });
@@ -5489,8 +5520,7 @@ function switchFx() {
   if (mode === "drop" && tab) { const hr = h.getBoundingClientRect(), tr = tab.getBoundingClientRect(), d = document.createElement("i"); d.className = "sw-drop"; d.style.cssText += `left:${tr.left - hr.left + tr.width / 2 - 260}px;top:${tr.top - hr.top + tr.height / 2 - 260}px;width:520px;height:520px;background:radial-gradient(circle,color-mix(in srgb,${c} 22%,transparent) 0,color-mix(in srgb,${c} 8%,transparent) 40%,transparent 70%)`; h.append(d);
     d.animate([{ transform: "scale(0)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }], { duration: 900, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).onfinish = () => d.remove(); }
   if (mode === "depth") { const f = $("#feed"); f.animate([{ transform: "scale(.95) translateY(10px)", opacity: 0, filter: "blur(3px)" }, { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 560, easing: "cubic-bezier(.22,1,.36,1)" }); }
-  if (mode === "icon") { const bm = $(".head .brand-mark"); if (bm) { bm.textContent = (t.icon || t.name || "?")[0]; bm.style.background = c; bm.style.color = "#fff"; bm.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(90deg) scale(.85)", offset: .4 }, { transform: "rotateY(0) scale(1.1)", offset: .75 }, { transform: "none" }], { duration: 620, easing: "ease-out" }); } }
-  else { const bm = $(".head .brand-mark"); if (bm) { bm.textContent = "TL"; bm.style.background = ""; bm.style.color = ""; } }
+  if (mode === "icon") { const bm = innerWidth <= 640 ? $("#mManage") : $("#tabs .tab.on"); if (bm) { bm.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(90deg) scale(.85)", offset: .4 }, { transform: "rotateY(0) scale(1.1)", offset: .75 }, { transform: "none" }], { duration: 620, easing: "ease-out" }); } }
 }
 /* D3 季節の演出（アプリを開いたときだけ）: 光・風の帯・さらさら散る */
 const SEASON_C = () => { const m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3; };
@@ -5799,12 +5829,12 @@ function renderSecretUI() {
 }
 $("#secretBtns").addEventListener("click", e => { const k = e.target.closest("[data-sc]")?.dataset.sc; if (!k) return;
   if (k === "page") { if (innerWidth <= 960) closeSide(); openSecret(); } if (k === "hide") setSecretOn(false); });
-$("#optStealth").addEventListener("change", e => { S.opts.secretStealth = e.target.checked; save(); toast(S.opts.secretStealth ? "設定とメニューから消したよ。左上のロゴを長押しすると開けるよ" : "設定に出すようにしたよ"); });
-// ロゴ（PCは左上の自分のアイコン、スマホは真ん中のTL）を長押しでシークレットを開く／隠す
+$("#optStealth").addEventListener("change", e => { S.opts.secretStealth = e.target.checked; save(); toast(S.opts.secretStealth ? "設定とメニューから消したよ。左上の自分のアイコンを長押しすると開けるよ" : "設定に出すようにしたよ"); });
+// 左上の自分のアイコン（PCは #brandMe、スマホは #mManage）を長押しでシークレットを開く／隠す
 (() => { let t = 0, fired = false;
   const start = () => { fired = false; clearTimeout(t); t = setTimeout(() => { fired = true; buzz(15); secretOn ? setSecretOn(false) : openSecret(); }, 900); };
   const stop = () => clearTimeout(t);
-  [".brand-mark", "#brandMe"].forEach(sel => { const el = $(sel); el.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, stop));
+  ["#mManage", "#brandMe"].forEach(sel => { const el = $(sel); if (!el) return; el.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, stop));
     el.addEventListener("click", e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true); el.addEventListener("contextmenu", e => e.preventDefault()); });
 })();
 /* K36 使い方ガイド */

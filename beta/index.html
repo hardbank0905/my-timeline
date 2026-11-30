@@ -386,6 +386,17 @@ body.sheet-open .toast{z-index:9990;width:max-content;top:calc(14px + env(safe-a
 .rp.pin{color:var(--accent)}
 .edited{color:var(--muted);font-size:13px}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.edit-head{display:none}
+body.editing .edit-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--accent)}
+body.editing .edit-head .grow{flex:1}
+body.editing #compSample,body.editing #draftRow,body.editing #draftNote{display:none!important}
+.ct video{width:100%;height:100%;object-fit:cover;display:block;background:#000}.ct .vbadge{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 7px;line-height:20px}
+.ct.keep{display:grid;place-items:center;background:var(--bg-soft);font-size:12px;font-weight:700;text-align:center;padding:4px;color:var(--muted)}
+@media (min-width:641px){
+  body.editing .composer{position:fixed;left:50%;top:6vh;transform:translateX(-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;z-index:86;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  body.editing .compose-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.4)}
+}
+@media (max-width:640px){ body.editing .composer{max-height:100dvh;overflow:auto;overscroll-behavior:contain} }
 .edit-box{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
 .edit-box textarea{width:100%;border:1px solid var(--accent);border-radius:12px;padding:8px 10px;background:var(--bg);color:var(--fg);font:inherit;resize:vertical}
 .edit-acts{display:flex;justify-content:flex-end;gap:8px}
@@ -1483,6 +1494,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
     <form class="composer" id="composer" autocomplete="off">
       <div class="avatar" id="compAvatar">私</div>
       <div class="composer-body">
+        <div class="edit-head" id="editHead"><svg class="i"><use href="#i-edit"/></svg>ツイートを編集中<span class="grow"></span><button type="button" class="btn-ghost sm" id="editCancel">やめる</button></div>
         <textarea id="compText" rows="2" placeholder="URLを貼る、またはひとこと（例: https://youtu.be/...）"></textarea>
         <div class="detect" id="detect"></div>
         <div class="comp-thumbs" id="compThumbs" hidden></div>
@@ -1844,7 +1856,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作29（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作30（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2463,7 +2475,7 @@ function buildMedia(p, mode = "feed") {
   }
   if (m.kind === "file-gallery") {
     // 全画面では1枚ずつ（vSub 番目）、タイムラインではXと同じ並べ方
-    if (mode === "full") { const w = document.createElement("div"); w.className = "media"; const img = new Image(); img.alt = p.text || "画像"; img.src = fileUrls.get(`${p.id}~${vSub}`) || ""; w.append(img); return { el: w, playable: false }; }
+    if (mode === "full") { const w = document.createElement("div"); w.className = "media"; const img = new Image(); img.alt = p.text || "画像"; img.src = fileUrls.get(`${fileBase(p)}~${vSub}`) || ""; w.append(img); return { el: w, playable: false }; }
     if (mode === "feed") return carousel(Array.from({ length: m.n }, (_, i) => ({ src: fileUrls.get(`${fileBase(p)}~${i}`) || "", gif: (m.gifs || []).includes(i) })));
     const w = document.createElement("div"); w.className = `media gallery g${Math.min(4, m.n)}`;
     for (let i = 0; i < Math.min(4, m.n); i++) { const img = new Image(); img.alt = `${i + 1}枚目`; img.loading = "lazy"; img.src = fileUrls.get(`${fileBase(p)}~${i}`) || ""; img.dataset.gi = i; w.append(img); if ((m.gifs || []).includes(i)) gifify(img, w); }
@@ -2564,7 +2576,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作29";
+const DIAG_BUILD = "試作30";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3197,30 +3209,34 @@ const compText = $("#compText");
 function updateDetect() {
   const v = compText.value.trim(); const url = findUrl(v); const r = url && parseUrl(url);
   paintThumbs();
-  $("#detect").innerHTML = r ? `<span class="chip">${KIND_LABEL[r.kind]}</span> として表示されます` : pendingFiles.length > 1 ? `<span class="chip">画像 ${pendingFiles.length} / ${MAX_IMG} 枚</span> 1つのツイートにまとめるよ。矢印で並べ替え、× で外せるよ` : (pendingFile ? `<span class="chip">${pendingFile.type.startsWith("video") ? "動画ファイル" : "画像ファイル"}</span> ${esc(pendingFile.name)}` : "");
-  $("#compPost").disabled = !v && !pendingFile;
+  $("#detect").innerHTML = r && (pendingFile || (editing && editing.keep)) ? `<span class="chip">URLはリンク</span> 写真・動画があるので、URLは文の中のリンクとして残るよ` : r ? `<span class="chip">${KIND_LABEL[r.kind]}</span> として表示されます` : pendingFiles.length > 1 ? `<span class="chip">画像 ${pendingFiles.length} / ${MAX_IMG} 枚</span> 1つのツイートにまとめるよ。矢印で並べ替え、× で外せるよ` : (pendingFile ? `<span class="chip">${pendingFile.type.startsWith("video") ? "動画ファイル" : "画像ファイル"}</span> ${esc(pendingFile.name)}` : editing && editing.keep ? `<span class="chip">今の${editing.keep.kind.endsWith("video") ? "動画" : "画像"}はそのまま</span> 写真・動画を足すと入れ替わるよ` : "");
+  $("#compPost").disabled = editLoading || (!v && !pendingFile && !(editing && editing.keep));
   const dup = r && findDup(r); if (dup) $("#detect").insertAdjacentHTML("beforeend", dupHTML(dup, "comp"));
   const urls = urlsIn(v), btn = $("#compPost");
   if (urls.length > 1 && !pendingFile) { const one = S.opts.multiUrl === "one";
     $("#detect").innerHTML = `<span class="chip">URL ${urls.length}個</span>${(v.match(POST_URL_RE) || []).length > urls.length ? `<span class="chip">同じURLは1つにしたよ</span>` : ""}<span class="mu-seg" role="group" aria-label="複数のURLの投稿のしかた"><button type="button" data-mu="split" aria-pressed="${!one}">URLごとに分ける</button><button type="button" data-mu="one" aria-pressed="${one}">1つにまとめる</button></span><small class="mu-note">${one ? `${urls.length}個のURLを、1つのツイートの中に上から順に並べるよ` : `${urls.length}件のツイートに分けるよ（上のURLほど上に）。URLの前に書いた文は、そのURLのツイートに入るよ`}</small>`;
     btn.setAttribute("aria-label", one ? "1つにまとめてツイート" : `${urls.length}件に分けてツイート`); } else btn.removeAttribute("aria-label");
+  if (editing) { const n = urlsIn(v).length, sp = n > 1 && !pendingFile && !editing.keep && S.opts.multiUrl !== "one"; btn.textContent = sp ? `保存（${n}件に分ける）` : "保存"; btn.removeAttribute("aria-label"); } else btn.textContent = "ツイート";
   const rt = !compTlTouched && r && ruleFor(r, v);
   if (rt) { $("#compTl").value = rt.id; $("#detect").insertAdjacentHTML("beforeend", ` <span class="chip rule">自動で「${esc(rt.name)}」へ</span>`); }
 }
-let compTlTouched = false;
+let compTlTouched = false, editing = null, editLoading = false;
 document.addEventListener("click", e => { const b = e.target.closest("#detect [data-mu], #shDetect [data-mu]"); if (!b) return; e.preventDefault(); S.opts.multiUrl = b.dataset.mu; save(); if (b.closest("#shDetect")) paintShareMu(); else updateDetect(); haptic("tick"); });
 $("#compTl").addEventListener("change", () => { compTlTouched = true; });
 let pendingFile = null, pendingFiles = [];
 const MAX_IMG = 20; let thumbUrls = [];
 function paintThumbs() {
   const box = $("#compThumbs"); if (!box) return; thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls = [];
-  const L = pendingFiles.length > 1 ? pendingFiles : pendingFile && pendingFile.type.startsWith("image") ? [pendingFile] : [];
-  box.hidden = !L.length; if (!L.length) { box.innerHTML = ""; return; }
-  box.innerHTML = L.map((f, i) => { const u = URL.createObjectURL(f); thumbUrls.push(u); return `<div class="ct"><img src="${u}" alt="${i + 1}枚目"><span class="n">${i + 1}</span><button type="button" class="x" data-ct="x" data-i="${i}" aria-label="${i + 1}枚目を外す">×</button>${L.length > 1 ? `<button type="button" class="l" data-ct="l" data-i="${i}" aria-label="${i + 1}枚目を前へ" ${i ? "" : "disabled"}>‹</button><button type="button" class="r" data-ct="r" data-i="${i}" aria-label="${i + 1}枚目を後ろへ" ${i < L.length - 1 ? "" : "disabled"}>›</button>` : ""}</div>`; }).join("")
-    + (L.length < MAX_IMG ? `<button type="button" class="ct-add" data-ct="add"><b>＋</b>画像を足す<small>あと${MAX_IMG - L.length}枚</small></button>` : "");
+  const L = pendingFiles.length > 1 ? pendingFiles : pendingFile ? [pendingFile] : [];
+  const keep = editing && editing.keep && !L.length ? `<div class="ct keep">${editing.keep.kind.endsWith("video") ? "🎬 今の動画" : "🖼 今の画像"}<br>そのまま<button type="button" class="x" data-ct="keepx" aria-label="今の画像・動画を外す">×</button></div>` : "";
+  if (editLoading) { box.hidden = false; box.innerHTML = `<div class="ct keep">読み込み中…</div>`; return; }
+  box.hidden = !L.length && !keep; if (!L.length) { box.innerHTML = keep ? keep + `<button type="button" class="ct-add" data-ct="add"><b>＋</b>写真・動画</button>` : ""; return; }
+  box.innerHTML = L.map((f, i) => { const u = URL.createObjectURL(f); thumbUrls.push(u); return `<div class="ct">${f.type.startsWith("video") ? `<video src="${u}#t=0.1" muted playsinline preload="metadata" aria-label="動画"></video><span class="vbadge">動画</span>` : `<img src="${u}" alt="${i + 1}枚目">`}${L.length > 1 ? `<span class="n">${i + 1}</span>` : ""}<button type="button" class="x" data-ct="x" data-i="${i}" aria-label="${i + 1}枚目を外す">×</button>${L.length > 1 ? `<button type="button" class="l" data-ct="l" data-i="${i}" aria-label="${i + 1}枚目を前へ" ${i ? "" : "disabled"}>‹</button><button type="button" class="r" data-ct="r" data-i="${i}" aria-label="${i + 1}枚目を後ろへ" ${i < L.length - 1 ? "" : "disabled"}>›</button>` : ""}</div>`; }).join("")
+    + (L.length < MAX_IMG && !(L[0] && L[0].type.startsWith("video")) ? `<button type="button" class="ct-add" data-ct="add"><b>＋</b>画像を足す<small>あと${MAX_IMG - L.length}枚</small></button>` : "");
 }
 document.addEventListener("click", e => { const b = e.target.closest("#compThumbs [data-ct]"); if (!b) return; e.preventDefault();
   const k = b.dataset.ct, i = +b.dataset.i; if (k === "add") { $("#compFile").click(); return; }
+  if (k === "keepx") { editing.keep = null; updateDetect(); return; }
   let L = pendingFiles.length > 1 ? pendingFiles.slice() : [pendingFile];
   if (k === "x") L.splice(i, 1); else { const j = k === "l" ? i - 1 : i + 1; [L[i], L[j]] = [L[j], L[i]]; }
   pendingFiles = L.length > 1 ? L : []; pendingFile = L[0] || null; updateDetect(); });
@@ -3230,7 +3246,7 @@ compText.addEventListener("input", () => { compText.style.height = "auto"; compT
 const DRAFT_MAX = 3; let curDraft = null;
 const getDrafts = () => { try { return JSON.parse(localStorage.getItem("mytl-beta-drafts") || "[]"); } catch { return []; } };
 const putDrafts = d => { try { localStorage.setItem("mytl-beta-drafts", JSON.stringify(d)); } catch {} };
-function saveDraft() { let d = getDrafts(); const v = compText.value;
+function saveDraft() { if (editing) return; let d = getDrafts(); const v = compText.value;
   if (!v.trim()) { if (curDraft) d = d.filter(x => x.id !== curDraft); curDraft = null; }
   else { if (!curDraft) curDraft = uid(); const o = d.find(x => x.id === curDraft); if (o) { o.text = v; o.at = Date.now(); } else d.push({ id: curDraft, text: v, at: Date.now() }); if (d.length > DRAFT_MAX) d = d.sort((a, b) => b.at - a.at).filter((x, i) => i < DRAFT_MAX || x.id === curDraft).slice(0, DRAFT_MAX); }
   putDrafts(d); paintDrafts(); }
@@ -3250,7 +3266,7 @@ $("#composer").addEventListener("dragleave", e => { if (!e.currentTarget.contain
 $("#composer").addEventListener("drop", e => { const fs = [...(e.dataTransfer?.files || [])].filter(f => /^(image|video)\//.test(f.type)); $("#composer").classList.remove("drop-here"); if (!fs.length) return; e.preventDefault(); addCompFiles(fs); });
 function addCompFiles(fs) {
   const imgs = fs.filter(f => f.type.startsWith("image"));
-  if (!fs.length) return; const big = fs.find(f => f.type === "image/gif" && f.size > 10e6); if (big) toast(`大きいGIF（${(big.size / 1e6).toFixed(0)}MB）だよ。重いときは短いGIFか動画にしてね`);
+  if (!fs.length) return; if (editing) editing.keep = null; const big = fs.find(f => f.type === "image/gif" && f.size > 10e6); if (big) toast(`大きいGIF（${(big.size / 1e6).toFixed(0)}MB）だよ。重いときは短いGIFか動画にしてね`);
   /* 画像だけなら、前に選んだ画像に足していく（1ツイート 20 枚まで） */
   const had = pendingFiles.length ? pendingFiles : pendingFile && pendingFile.type.startsWith("image") ? [pendingFile] : [];
   if (imgs.length === fs.length && had.length + imgs.length > 1) { const all = had.concat(imgs); pendingFiles = all.slice(0, MAX_IMG); pendingFile = pendingFiles[0]; if (all.length > MAX_IMG) toast(`画像は1つのツイートに${MAX_IMG}枚までだよ。先頭の${MAX_IMG}枚にしたよ`); }
@@ -3262,7 +3278,7 @@ $("#compSample").addEventListener("click", () => {
   compText.value = ""; updateDetect();
 });
 $("#composer").addEventListener("submit", e => {
-  e.preventDefault(); const raw = compText.value.trim(); const url = findUrl(raw);
+  e.preventDefault(); if (editing) { saveEdit(); return; } const raw = compText.value.trim(); const url = findUrl(raw);
   const many = urlsIn(raw), oneMode = S.opts.multiUrl === "one";
   if (many.length > 1 && !pendingFile && !oneMode) { const n = addMany(raw, compStamp()); if (!n) return; closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; updateDetect(); return; }
   /* 画像・動画をつけたときは、URLは文の中のリンクとして残す（前は消えていた） */
@@ -3288,12 +3304,14 @@ function compStamp() { const o = {};
   const rel = $("#compRel").value; if (rel) { const at = new Date(rel + "T00:00").getTime(); if (at > Date.now()) o.releaseAt = at; $("#compRel").value = ""; }
   const cd = $("#compCal").value; if (cd) o.calDate = cd; setCompCal(""); return o; }
 /* URLごとに分けて追加: 上のURLほど上に。URLの前に書いた文はそのURLのツイートへ、最後の文は最後のツイートへ */
-function addMany(raw, stamp = {}) {
-  const tl = $("#compTl").value || S.active, now = Date.now(), seen = new Set(), out = []; let pend = [];
+function splitUrls(raw) { const seen = new Set(), out = []; let pend = [];
   raw.split("\n").forEach(line => { const us = (line.match(POST_URL_RE) || []).filter(u => !seen.has(u) && parseUrl(u)); const rest = stripUrls(line);
     if (!us.length) { if (rest) pend.push(rest); return; }
     us.forEach((u, k) => { seen.add(u); const text = k ? "" : pend.concat(rest ? [rest] : []).join("\n"); if (!k) pend = []; out.push({ text, embed: parseUrl(u) }); }); });
-  if (!out.length) return 0; if (pend.length) out[out.length - 1].text = [out[out.length - 1].text, ...pend].filter(Boolean).join("\n");
+  if (out.length && pend.length) out[out.length - 1].text = [out[out.length - 1].text, ...pend].filter(Boolean).join("\n"); return out; }
+function addMany(raw, stamp = {}) {
+  const tl = $("#compTl").value || S.active, now = Date.now(), out = splitUrls(raw);
+  if (!out.length) return 0;
   out.forEach((o, n) => S.posts.push({ id: uid(), tl, at: now - n * 1000, likes: 0, liked: false, ...o, ...stamp }));
   if (tl !== S.active && !isHiddenTl(tlById(tl))) S.active = tl; renderAll(); scrollTo({ top: 0 }); sfx("post"); haptic("tick");
   toast(stamp.sched ? `${out.length}件を予約したよ` : `${out.length}件のツイートに分けて追加したよ`, () => { const ids = new Set(); S.posts.slice(-out.length).forEach(p => ids.add(p.id)); S.posts = S.posts.filter(p => !ids.has(p.id)); save(); renderAll(); });
@@ -3347,7 +3365,7 @@ function feedClick(e) {
       <button data-act="bottom" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-bottom"/></svg>一番下へ</button>
       <hr>
       <button data-act="pin" role="menuitem"><svg class="i"><use href="#i-pin"/></svg>${p.pinned ? "固定を外す" : "一番上に固定"}</button>
-      <button data-act="edit" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文を編集</button>
+      <button data-act="edit" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>編集</button>
       ${p.text ? `<button data-act="copytext" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文をコピー</button>` : ""}
       ${p.embed && p.embed.url ? `<button data-act="copy" role="menuitem"><svg class="i"><use href="#i-copy"/></svg>リンクをコピー</button>` : ""}
       <button data-act="pick" role="menuitem"><svg class="i"><use href="#i-select"/></svg>まとめて選ぶ</button>
@@ -3378,7 +3396,6 @@ function feedClick(e) {
   if (act === "pin") { closeMenus(); p.pinned = !p.pinned; save(); renderFeed(); scrollTo({ top: p.pinned ? 0 : scrollY }); toast(p.pinned ? "一番上に固定したよ" : "固定を外したよ", () => { p.pinned = !p.pinned; save(); renderFeedKeepScroll(); }); return; }
   if (act === "edit") { closeMenus(); startEdit(p); return; }
   if (act === "copytext") { closeMenus(); copyText(p.text || "", "文をコピーしたよ"); return; }
-  if (act === "edit-save") { const box = btn.closest(".post").querySelector(".edit-box"), ta = box.querySelector("textarea"), ci = box.querySelector(".edit-cal input"); const old = p.text, oldCal = p.calDate; p.text = ta.value.trim(); if (ci) { if (ci.value) p.calDate = ci.value; else delete p.calDate; } if (p.text !== old || p.calDate !== oldCal) p.editedAt = Date.now(); save(); renderFeedKeepScroll(); toast("編集したよ", () => { p.text = old; if (oldCal) p.calDate = oldCal; else delete p.calDate; save(); renderFeedKeepScroll(); }); return; }
   if (act === "calgo") { closeMenus(); openCal(p.calDate, p.id); return; }
   if (act === "edit-cancel") { renderFeedKeepScroll(); return; }
   if (act === "copy") { closeMenus(); copyText(p.embed.url); return; }
@@ -3923,8 +3940,16 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const NEWS = [
+  ["1.5.0", "2026-11-30", "タイムラインの編集が、ホーム画面みたいに", [
+    "タブの左はしの「✎ 編集」を押すと、タイムラインがアイコンになって並ぶよ。少し押さえて動かすと並べ替え、ほかのアイコンに重ねるとグループ、グループに重ねると中に入るの",
+    "アイコンを押すと、名前・グループ・アイコンと色・シークレット・ゴミ箱をまとめて直せるよ。最後の「＋」で追加",
+    "タブを長押ししたまま左右に動かすと並べ替え。はしに持っていくと、奥のタブまで流れるように直したよ",
+    "URLが2つ以上あるとき「URLごとに分ける / 1つにまとめる」を選べるように（共有メニューからでもOK）",
+    "分けたときにURLの前の文が消えていたのと、画像をつけたときに本文のURLが消えていたのを直したよ",
+    "狭いスマホでツイートボタンがはみ出していたのと、上のバーのすき間・アイコンの縁の崩れを直したよ。スマホの上のバーには、開いているタイムライン（なければ自分）のヘッダー画像が出るの",
+  ]],
   ["1.4.0", "2026-11-30", "カレンダーができたよ", [
     "下のバーに「カレンダー」。書くときに🗓で日付をつけると、どのタイムラインから書いても1つのカレンダーのその日に1行目が載るよ。押すと元のツイートへ",
     "「11:50 美容院予定」みたいに先頭に時刻を書くと、同じ日の中で時間順に並ぶの。「○月をタイムラインで見る」でその月のツイートだけを並べられるよ",
@@ -4082,10 +4107,10 @@ function openCompose() {
   else scrollTo({ top: 0, behavior: "smooth" });
   setTimeout(() => compText.focus(), 50);
 }
-function closeCompose() { document.body.classList.remove("composing"); $("#composeBackdrop").hidden = true; }
+function closeCompose() { if (editing) return endEdit(); document.body.classList.remove("composing"); $("#composeBackdrop").hidden = true; }
 $("#fab").addEventListener("click", openCompose); $("#navPost").addEventListener("click", openCompose);
 $("#composeBackdrop").addEventListener("click", closeCompose);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("composing")) closeCompose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (document.body.classList.contains("composing") || editing)) closeCompose(); });
 /* スマホ: 下へスクロールするとヘッダーと下のバーが隠れ、上へ戻すと出てくる（X と同じ） */
 (() => { let last = scrollY, raf = 0;
   addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
@@ -4347,13 +4372,85 @@ $("#optFont").addEventListener("change", e => { S.opts.fontSize = e.target.value
 $("#optOneHand").addEventListener("change", e => { S.opts.oneHand = e.target.checked; save(); applyOpts(); toast(S.opts.oneHand ? "よく使うボタンを下に寄せたよ" : "片手モードをやめたよ"); });
 
 /* K13 編集 */
+/* 試作30 ツイートの再編集: 投稿欄をそのまま使う（写真・動画の追加/削除・並べ替え、URL、予約・公開日・カレンダー、送り先、分ける/まとめる） */
 function startEdit(p) {
-  const card = document.querySelector(`#feed .post[data-id="${p.id}"]`) || document.querySelector(`#feed2 .post[data-id="${p.id}"]`); if (!card) return;
-  card.querySelector(".post-text")?.remove();
-  card.querySelector(".slot").insertAdjacentHTML("beforebegin", `<div class="edit-box"><textarea rows="3" maxlength="2000" aria-label="ツイートの文">${esc(p.text || "")}</textarea>
-    <label class="edit-cal">🗓 カレンダーの日付 <input type="date" value="${p.calDate || ""}" aria-label="カレンダーに載せる日（空なら載せない）"></label>
-    <div class="edit-acts"><button type="button" class="btn-ghost sm" data-act="edit-cancel">やめる</button><button type="button" class="btn-accent" data-act="edit-save">保存</button></div></div>`);
-  const ta = card.querySelector(".edit-box textarea"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  if (editing) endEdit();
+  editing = { id: p.id, keep: null, keepEmbed: p.embed && !p.embed.url ? p.embed : null, files0: null,
+    stash: { text: compText.value, file: pendingFile, files: pendingFiles, sched: $("#compSched").value, schedOpen: !$("#schedRow").hidden, rel: $("#compRel").value, cal: $("#compCal").value, tl: $("#compTl").value, touched: compTlTouched, draft: curDraft } };
+  curDraft = null; pendingFile = null; pendingFiles = [];
+  const txt = p.text || "", urls = [p.embed, ...(p.embeds || [])].filter(e => e && e.url).map(e => e.url).filter(u => !txt.includes(u));
+  compText.value = [txt, ...urls].filter(Boolean).join("\n");
+  setCompCal(p.calDate || "");
+  const sch = p.sched && p.snoozeUntil > Date.now() ? toLocalInput(new Date(p.snoozeUntil)) : "";
+  $("#compSched").value = sch; $("#schedRow").hidden = !sch; $("#schedBtn").setAttribute("aria-expanded", String(!!sch));
+  $("#compRel").value = editing.rel0 = p.releaseAt ? isoDay(new Date(p.releaseAt)) : "";
+  $("#compTl").value = p.tl; compTlTouched = true;
+  document.body.classList.add("editing");
+  if (innerWidth > 640) { const c = $("#composer"); c.insertAdjacentHTML("beforebegin", `<div id="compSpacer" style="height:${c.offsetHeight}px"></div>`); }
+  else document.body.classList.add("composing");
+  $("#composeBackdrop").hidden = false; $("#composer").scrollTop = 0;
+  if (isFilePost(p)) {
+    editLoading = true; const keys = fileKeys(p), id = p.id;
+    Promise.all(keys.map((k, i) => { const u = fileUrls.get(k); if (!u) throw new Error("nofile");
+      return fetch(u).then(r => r.blob()).then(b => new File([b], p.media.kind === "file-gallery" ? `画像${i + 1}` : (p.media.title || "ファイル"), { type: b.type || (p.media.kind === "file-video" ? "video/mp4" : "image/jpeg") })); }))
+      .then(fs => { if (!editing || editing.id !== id) return; editing.files0 = fs; pendingFiles = fs.length > 1 ? fs.slice() : []; pendingFile = fs[0] || null; })
+      .catch(() => { if (editing && editing.id === id) { editing.keep = p.media; toast("画像・動画を読み込めなかったよ。今のまま残すね"); } })
+      .finally(() => { editLoading = false; if (editing && editing.id === id) updateDetect(); });
+  } else if (p.media) editing.keep = p.media;
+  compText.style.height = "auto"; compText.style.height = compText.scrollHeight + "px"; updateDetect();
+  setTimeout(() => { if (!editing) return; compText.focus({ preventScroll: true }); compText.setSelectionRange(compText.value.length, compText.value.length); }, 60);
+}
+function endEdit() {
+  if (!editing) return; const st = editing.stash; editing = null; editLoading = false;
+  document.body.classList.remove("editing", "composing"); $("#composeBackdrop").hidden = true; $("#compSpacer")?.remove();
+  compText.value = st.text; pendingFile = st.file; pendingFiles = st.files; $("#compSched").value = st.sched; $("#schedRow").hidden = !st.schedOpen; $("#schedBtn").setAttribute("aria-expanded", String(st.schedOpen));
+  $("#compRel").value = st.rel; setCompCal(st.cal); $("#compTl").value = st.tl; compTlTouched = st.touched; curDraft = st.draft;
+  compText.style.height = "auto"; compText.style.height = compText.value ? compText.scrollHeight + "px" : ""; updateDetect(); compText.blur();
+}
+$("#editCancel").addEventListener("click", () => endEdit());
+/* ほかのツイート（ゴミ箱・消したタイムラインの中も）が使っていないファイルだけ消す */
+function dropFiles(keys) { const used = new Set([...S.posts, ...(S.trash || []).map(x => x.p), ...(S.trashTl || []).flatMap(x => x.posts || [])].filter(q => q && isFilePost(q)).flatMap(fileKeys));
+  keys.filter(k => !used.has(k)).forEach(k => { idb.del(k); const u = fileUrls.get(k); if (u) URL.revokeObjectURL(u); fileUrls.delete(k); }); }
+function saveEdit() {
+  if (editLoading) return; const p = S.posts.find(x => x.id === editing.id); if (!p) { endEdit(); toast("このツイートが見つからなかったよ"); return; }
+  const before = JSON.stringify(p), snap = JSON.parse(before), y = scrollY;
+  const raw = compText.value.trim(), url = findUrl(raw), many = urlsIn(raw), oneMode = S.opts.multiUrl === "one";
+  const files = pendingFiles.length > 1 ? pendingFiles : pendingFile ? [pendingFile] : [], hasMedia = files.length || editing.keep;
+  if (!raw && !hasMedia) return;
+  const olds = [p.embed, ...(p.embeds || [])].filter(Boolean), reuse = u => olds.find(e => e.url === u) || parseUrl(u);
+  let extra = []; delete p.embeds; delete p.embed;
+  if (many.length > 1 && !hasMedia && !oneMode) { extra = splitUrls(raw); const first = extra.shift(); p.text = first.text; p.embed = reuse(first.embed.url); }
+  else { p.text = hasMedia ? raw : url ? stripUrls(raw) : raw;
+    if (!hasMedia && many.length > 1) { p.embed = reuse(many[0]); p.embeds = many.slice(1).map(reuse); }
+    else if (!hasMedia && url) p.embed = reuse(url); }
+  if (!p.embed && !url && !hasMedia && editing.keepEmbed) p.embed = editing.keepEmbed;
+  if (!p.embed) delete p.embed; if (JSON.stringify(p.embed) !== JSON.stringify(snap.embed)) delete p.dead;
+  /* 写真・動画: 変わったときだけ新しい名前で保存（切り抜きツイートが元のファイルを使っていても壊さない） */
+  const f0 = editing.files0, same = f0 && files.length === f0.length && files.every((f, i) => f === f0[i]), newKeys = [], oldKeys = isFilePost(snap) ? fileKeys(snap) : [];
+  const putF = (k, f) => { newKeys.push(k); fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); };
+  if (files.length && !same) { const fid = uid(); p.fileId = fid;
+    if (files.length > 1) { p.media = { kind: "file-gallery", n: files.length, title: `画像 ${files.length} 枚` }; const gifs = files.map((f, i) => f.type === "image/gif" ? i : -1).filter(i => i >= 0); if (gifs.length) p.media.gifs = gifs; files.forEach((f, i) => putF(`${fid}~${i}`, f)); }
+    else { const f = files[0]; putF(fid, f); p.media = { kind: f.type.startsWith("video") ? "file-video" : "file-image", title: f.name }; if (f.type === "image/gif") p.media.gif = true; } }
+  else if (!files.length) { if (editing.keep) p.media = editing.keep; else { delete p.media; delete p.fileId; } }
+  /* 予約・公開日・カレンダー・送り先 */
+  const sch = $("#compSched").value, pending = p.sched && p.snoozeUntil > Date.now();
+  if (sch) { const at = new Date(sch).getTime(); if (at > Date.now() + 30e3) { p.snoozeUntil = at; p.sched = true; } else if (pending) { delete p.snoozeUntil; delete p.sched; } }
+  else if (pending) { delete p.snoozeUntil; delete p.sched; }
+  const rel = $("#compRel").value; if (rel !== editing.rel0) { const at = rel ? new Date(rel + "T00:00").getTime() : 0; if (at > Date.now()) p.releaseAt = at; else delete p.releaseAt; }
+  const cd = $("#compCal").value; if (cd) p.calDate = cd; else delete p.calDate;
+  const tl = $("#compTl").value || p.tl, moved = tl !== snap.tl; p.tl = tl;
+  const stamp = {}; ["calDate", "releaseAt", "sched", "snoozeUntil"].forEach(k => { if (p[k] != null) stamp[k] = p[k]; });
+  const added = extra.map((o, n) => ({ id: uid(), tl, at: p.at - (n + 1) * 1000, likes: 0, liked: false, ...o, ...stamp, ...(p.sortAt != null ? { sortAt: p.sortAt - (n + 1) } : {}) }));
+  S.posts.push(...added);
+  const changed = JSON.stringify(p) !== before || added.length; if (changed) p.editedAt = Date.now();
+  endEdit(); renderAll(); scrollTo(0, y); sfx("post"); haptic("tick");
+  if (!changed) { toast("変わったところはなかったよ"); return; }
+  setTimeout(() => dropFiles(oldKeys), 6500);
+  const card = document.querySelector(`#feed .post[data-id="${p.id}"]`); if (card && !reduceMotion()) card.animate([{ background: "color-mix(in srgb, var(--accent) 18%, transparent)" }, { background: "transparent" }], { duration: 1200, easing: "ease-out" });
+  const tname = tlById(tl)?.name || "";
+  toast(added.length ? `編集して、${added.length + 1}件のツイートに分けたよ` : moved ? `編集して「${tname}」へ移したよ` : p.sched && !snap.sched ? "編集して、予約にしたよ" : "編集したよ", () => {
+    const ids = new Set(added.map(a => a.id)); S.posts = S.posts.filter(x => !ids.has(x.id)); const i = S.posts.findIndex(x => x.id === snap.id); if (i >= 0) S.posts[i] = snap;
+    dropFiles(newKeys); save(); renderAll(); scrollTo(0, y); });
 }
 /* K22 リンクをコピー */
 function copyText(t, msg = "リンクをコピーしたよ") {

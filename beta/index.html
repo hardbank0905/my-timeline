@@ -518,6 +518,14 @@ body.tl-lifting,body.tl-lifting *{-webkit-user-select:none!important;user-select
 .snooze-note .i{width:16px;height:16px}
 .post.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%,30%{box-shadow:inset 0 0 0 3px var(--accent)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.mu-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mu-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:5px 11px;cursor:pointer;min-height:30px}
+.mu-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.mu-note{flex-basis:100%;font-size:12px;line-height:1.5}
+.more-embed{margin-top:12px}
+/* 狭い画面で「ツイート」ボタンが右にはみ出していたので、入りきらないときは次の行の右はしに回す */
+.composer-bar{flex-wrap:wrap;row-gap:8px}.composer-bar #compPost{margin-left:auto;flex-shrink:0}.composer-bar .grow{display:none}
+.mu-count{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px 2px}
 .chip.rule{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .rule{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:12px;background:var(--bg-hover)}
@@ -1800,7 +1808,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作27（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作28（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2001,7 +2009,13 @@ function parseUrl(raw) {
 const STREAMS = [["Netflix", /(^|\.)netflix\.com$/, "#e50914"], ["Prime Video", /(^|\.)(primevideo\.com|amazon\.co\.jp|amazon\.com|amzn\.to|amzn\.asia|watch\.amazon\.co\.jp)$/, "#1a98ff"], ["Disney+", /(^|\.)disneyplus\.com$/, "#113ccf"], ["U-NEXT", /(^|\.)(unext\.jp|video\.unext\.jp)$/, "#111111"], ["Hulu", /(^|\.)hulu\.(jp|com)$/, "#1ce783"], ["ABEMA", /(^|\.)abema\.tv$/, "#2a2a2a"], ["Apple TV", /^tv\.apple\.com$/, "#000000"], ["dアニメストア", /animestore\.docomo\.ne\.jp$/, "#ff6f00"], ["Lemino", /lemino\.docomo\.ne\.jp$/, "#6e2bd9"], ["TVer", /(^|\.)tver\.jp$/, "#22aee5"]];
 function streamOf(host, path) { for (const [n, re, c] of STREAMS) if (re.test(host)) { if (/amazon|amzn/.test(host) && !/watch\.amazon/.test(host) && !/\/(gp\/video|dp|video)\b|^\/d\//.test(path) && !/amzn/.test(host)) return null; return { name: n, color: c }; } return null; }
 const KIND_LABEL = { stream: "作品ページのカード", youtube: "YouTube 埋め込み", x: "X 投稿 埋め込み", tiktok: "TikTok 埋め込み", "image-url": "画像", "video-url": "動画", link: "リンクカード" };
-const findUrl = t => (t.match(/https?:\/\/[^\s]+/) || [null])[0];
+const POST_URL_RE = /https?:\/\/[^\s<>"'）」』】、。！？]+/g;
+const URL_TAIL_RE = new RegExp(POST_URL_RE.source + "[。、！？!?]*", "g");
+const findUrl = t => (String(t).match(POST_URL_RE) || [null])[0];
+/* 複数URL: 本文のURLを順番に（同じURLは1回だけ）。読めないURLは外す */
+const urlsIn = t => [...new Set(String(t).match(POST_URL_RE) || [])].filter(u => parseUrl(u));
+/* URLを抜いた残りの文（空行はつめる） */
+const stripUrls = t => String(t).split("\n").map(l => { const had = POST_URL_RE.test(l); POST_URL_RE.lastIndex = 0; const r = l.replace(URL_TAIL_RE, "").replace(/[ \t\u3000]+/g, " ").trim(); return had && /^[。、，,.．！!？?・…\s]*$/.test(r) ? null : r; }).filter(l => l !== null).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 
 /* ================= サンプル画像・動画（canvasで生成） ================= */
 const PALETTES = [["#1d9bf0","#7856ff"],["#f91880","#ff7a00"],["#00ba7c","#1d9bf0"],["#ffd400","#f91880"],["#7856ff","#00ba7c"],["#ff7a00","#ffd400"]];
@@ -2514,7 +2528,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作27";
+const DIAG_BUILD = "試作28";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2625,9 +2639,9 @@ async function xFetch(user, id) {
   return null;
 }
 const xQueue = new Set(); let xTimer = 0;
-function xFetchLater(p) { if (xQueue.has(p.id)) return; xQueue.add(p.id);
-  setTimeout(async () => { const q = S.posts.find(x => x.id === p.id); if (!q || !q.embed || q.embed.xm) return; const xm = await xFetch(q.embed.user, q.embed.id); q.embed.xTried = Date.now();
-    if (xm && (xm.text || xm.photos.length || xm.videos.length)) { q.embed.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
+function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
+  setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
+    if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
 /* 文の中のURLを押せるリンクにする（http(s) だけ） */
 function linkify(t) { return withLinks(t, esc); }
 function buildEmbed(p, mode = "feed") {
@@ -2968,6 +2982,11 @@ function postCard(p, ap = feedAP) {
     const box = built.playEl || built.el;
     if (hasViewable(p) && box.classList.contains("media")) box.insertAdjacentHTML("beforeend", `<button class="fs-btn" data-act="full" aria-label="全画面で見る" title="全画面で見る"><svg class="i"><use href="#i-expand"/></svg></button>`);
   }
+  if (!p.media && p.embed && p.embeds && p.embeds.length) { const all = p.embeds.length + 1; art.querySelector(".slot").classList.add("multi");
+    art.querySelector(".slot").insertAdjacentHTML("afterbegin", `<span class="mu-count">1 / ${all}</span>`);
+    p.embeds.forEach((e2, i) => { if (!e2) return; let b; try { b = buildEmbed({ ...p, embed: e2, _ei: i }); } catch { return; }
+      const d = document.createElement("div"); d.className = "more-embed"; d.innerHTML = `<span class="mu-count">${i + 2} / ${all}</span>`; d.append(b.el); art.querySelector(".slot").append(d);
+      if (b.playable) { const el = b.playEl || b.el; ap.observe(el); const pl = players.get(el); if (pl) pl.pid = p.id; } }); }
   return art;
 }
 
@@ -2989,7 +3008,7 @@ document.addEventListener("click", e => { const a = e.target.closest("a.ulink");
 function textWithTags0(text) { return esc(text).replace(/(^|\s)#([^\s#、。,.!?！？&<]+)/g, (_, a, t) => `${a}<button type="button" class="tag" data-tag="${t}">#${t}</button>`); }
 function matchPost(p, q) {
   if (q.startsWith("#")) { const t = q.slice(1).toLowerCase(); return tagsOf(p.text).includes(t) || (p.comments || []).some(c => tagsOf(c.text).includes(t)); }
-  const hay = [p.text, p.embed && p.embed.url, p.embed && p.embed.title, p.media && p.media.title, ...(p.comments || []).map(c => c.text)].filter(Boolean).join("\n").toLowerCase();
+  const hay = [p.text, p.embed && p.embed.url, p.embed && p.embed.title, ...(p.embeds || []).map(x => x && x.url), p.media && p.media.title, ...(p.comments || []).map(c => c.text)].filter(Boolean).join("\n").toLowerCase();
   return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
 }
 function setQuery(q) {
@@ -3145,11 +3164,15 @@ function updateDetect() {
   $("#detect").innerHTML = r ? `<span class="chip">${KIND_LABEL[r.kind]}</span> として表示されます` : pendingFiles.length > 1 ? `<span class="chip">画像 ${pendingFiles.length} / ${MAX_IMG} 枚</span> 1つのツイートにまとめるよ。矢印で並べ替え、× で外せるよ` : (pendingFile ? `<span class="chip">${pendingFile.type.startsWith("video") ? "動画ファイル" : "画像ファイル"}</span> ${esc(pendingFile.name)}` : "");
   $("#compPost").disabled = !v && !pendingFile;
   const dup = r && findDup(r); if (dup) $("#detect").insertAdjacentHTML("beforeend", dupHTML(dup, "comp"));
-  const urls = v.match(/https?:\/\/[^\s]+/g) || []; if (urls.length > 1 && !pendingFile) $("#detect").innerHTML = `<span class="chip">URL ${urls.length}個</span> 1つずつのツイートにして、まとめて追加するよ`;
+  const urls = urlsIn(v), btn = $("#compPost");
+  if (urls.length > 1 && !pendingFile) { const one = S.opts.multiUrl === "one";
+    $("#detect").innerHTML = `<span class="chip">URL ${urls.length}個</span>${(v.match(POST_URL_RE) || []).length > urls.length ? `<span class="chip">同じURLは1つにしたよ</span>` : ""}<span class="mu-seg" role="group" aria-label="複数のURLの投稿のしかた"><button type="button" data-mu="split" aria-pressed="${!one}">URLごとに分ける</button><button type="button" data-mu="one" aria-pressed="${one}">1つにまとめる</button></span><small class="mu-note">${one ? `${urls.length}個のURLを、1つのツイートの中に上から順に並べるよ` : `${urls.length}件のツイートに分けるよ（上のURLほど上に）。URLの前に書いた文は、そのURLのツイートに入るよ`}</small>`;
+    btn.setAttribute("aria-label", one ? "1つにまとめてツイート" : `${urls.length}件に分けてツイート`); } else btn.removeAttribute("aria-label");
   const rt = !compTlTouched && r && ruleFor(r, v);
   if (rt) { $("#compTl").value = rt.id; $("#detect").insertAdjacentHTML("beforeend", ` <span class="chip rule">自動で「${esc(rt.name)}」へ</span>`); }
 }
 let compTlTouched = false;
+document.addEventListener("click", e => { const b = e.target.closest("#detect [data-mu]"); if (!b) return; e.preventDefault(); S.opts.multiUrl = b.dataset.mu; save(); updateDetect(); haptic("tick"); });
 $("#compTl").addEventListener("change", () => { compTlTouched = true; });
 let pendingFile = null, pendingFiles = [];
 const MAX_IMG = 20; let thumbUrls = [];
@@ -3204,16 +3227,18 @@ $("#compSample").addEventListener("click", () => {
 });
 $("#composer").addEventListener("submit", e => {
   e.preventDefault(); const raw = compText.value.trim(); const url = findUrl(raw);
-  const many = raw.match(/https?:\/\/[^\s]+/g) || [];
-  if (many.length > 1 && !pendingFile) { addMany(raw); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; updateDetect(); return; }
-  const p = { text: url ? raw.replace(url, "").trim() : raw };
+  const many = urlsIn(raw), oneMode = S.opts.multiUrl === "one";
+  if (many.length > 1 && !pendingFile && !oneMode) { const n = addMany(raw, compStamp()); if (!n) return; closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; updateDetect(); return; }
+  /* 画像・動画をつけたときは、URLは文の中のリンクとして残す（前は消えていた） */
+  const p = { text: pendingFile ? raw : url ? stripUrls(raw) : raw };
+  if (many.length > 1 && !pendingFile) { p.embed = parseUrl(many[0]); p.embeds = many.slice(1).map(parseUrl); }
   if (pendingFiles.length > 1) {
     const id = uid(); p.id = id; p.media = { kind: "file-gallery", n: pendingFiles.length, title: `画像 ${pendingFiles.length} 枚` }; const gifs = pendingFiles.map((f, i) => f.type === "image/gif" ? i : -1).filter(i => i >= 0); if (gifs.length) p.media.gifs = gifs;
     pendingFiles.forEach((f, i) => { const k = `${id}~${i}`; fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); });
   } else if (pendingFile) {
     const id = uid(); fileUrls.set(id, URL.createObjectURL(pendingFile)); idb.put(id, pendingFile).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう"));
     p.id = id; p.media = { kind: pendingFile.type.startsWith("video") ? "file-video" : "file-image", title: pendingFile.name }; if (pendingFile.type === "image/gif") p.media.gif = true;
-  } else if (url) p.embed = parseUrl(url);
+  } else if (url && !p.embed) p.embed = parseUrl(url);
   if (!p.text && !p.media && !p.embed) return;
   const sch = $("#compSched").value; if (sch) { const at = new Date(sch).getTime(); if (at > Date.now() + 30e3) { p.snoozeUntil = at; p.sched = true; } $("#compSched").value = ""; $("#schedRow").hidden = true; } compText.placeholder = "URLを貼る、またはひとこと（例: https://youtu.be/...）";
   const rel = $("#compRel").value; if (rel) { const at = new Date(rel + "T00:00").getTime(); if (at > Date.now()) p.releaseAt = at; $("#compRel").value = ""; }
@@ -3221,10 +3246,22 @@ $("#composer").addEventListener("submit", e => {
   addPost(p); if (cd) toast(`カレンダーの${calMD(cd)}に載せたよ`); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; pendingFile = null; pendingFiles = []; $("#compFile").value = ""; updateDetect();
 });
 /* A4 URLをまとめて追加: 行ごとに1つのツイートにする（上の行ほど上に） */
-function addMany(raw) {
-  const tl = $("#compTl").value || S.active, now = Date.now(); let n = 0;
-  raw.split(/\n+/).forEach(line => { (line.match(/https?:\/\/[^\s]+/g) || []).forEach((u, k, arr) => { const r = parseUrl(u); if (!r) return; const text = arr.length === 1 ? line.replace(u, "").trim() : ""; S.posts.push({ id: uid(), tl, at: now - n * 1000, likes: 0, text, embed: r }); n++; }); });
-  if (tl !== S.active && !isHiddenTl(tlById(tl))) S.active = tl; renderAll(); scrollTo({ top: 0 }); sfx("post"); toast(`${n}件のツイートをまとめて追加したよ`);
+/* 予約・発売日・カレンダーの欄を読んで、空にもどす（分けて投稿するときは全部のツイートにつける） */
+function compStamp() { const o = {};
+  const sch = $("#compSched").value; if (sch) { const at = new Date(sch).getTime(); if (at > Date.now() + 30e3) { o.snoozeUntil = at; o.sched = true; } $("#compSched").value = ""; $("#schedRow").hidden = true; }
+  const rel = $("#compRel").value; if (rel) { const at = new Date(rel + "T00:00").getTime(); if (at > Date.now()) o.releaseAt = at; $("#compRel").value = ""; }
+  const cd = $("#compCal").value; if (cd) o.calDate = cd; setCompCal(""); return o; }
+/* URLごとに分けて追加: 上のURLほど上に。URLの前に書いた文はそのURLのツイートへ、最後の文は最後のツイートへ */
+function addMany(raw, stamp = {}) {
+  const tl = $("#compTl").value || S.active, now = Date.now(), seen = new Set(), out = []; let pend = [];
+  raw.split("\n").forEach(line => { const us = (line.match(POST_URL_RE) || []).filter(u => !seen.has(u) && parseUrl(u)); const rest = stripUrls(line);
+    if (!us.length) { if (rest) pend.push(rest); return; }
+    us.forEach((u, k) => { seen.add(u); const text = k ? "" : pend.concat(rest ? [rest] : []).join("\n"); if (!k) pend = []; out.push({ text, embed: parseUrl(u) }); }); });
+  if (!out.length) return 0; if (pend.length) out[out.length - 1].text = [out[out.length - 1].text, ...pend].filter(Boolean).join("\n");
+  out.forEach((o, n) => S.posts.push({ id: uid(), tl, at: now - n * 1000, likes: 0, liked: false, ...o, ...stamp }));
+  if (tl !== S.active && !isHiddenTl(tlById(tl))) S.active = tl; renderAll(); scrollTo({ top: 0 }); sfx("post"); haptic("tick");
+  toast(stamp.sched ? `${out.length}件を予約したよ` : `${out.length}件のツイートに分けて追加したよ`, () => { const ids = new Set(); S.posts.slice(-out.length).forEach(p => ids.add(p.id)); S.posts = S.posts.filter(p => !ids.has(p.id)); save(); renderAll(); });
+  return out.length;
 }
 function addPost(p) {
   const tl = $("#compTl").value || S.active;
@@ -3249,6 +3286,7 @@ function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove
 document.addEventListener("click", e => { if (!e.target.closest(".order-wrap")) closeMenus(); });
 function feedClick(e) {
   if (e.target.closest(".ftools")) return;
+  if (e.target.matches(".media img") && e.target.closest(".more-embed")) return;
   if (e.target.matches(".media img")) { openViewer(e.target.closest(".post").dataset.id); return; }
   const btn = e.target.closest("[data-act]"); if (!btn || !btn.closest(".post")) return; const id = btn.closest(".post").dataset.id; const p = S.posts.find(x => x.id === id);
   const act = btn.dataset.act;

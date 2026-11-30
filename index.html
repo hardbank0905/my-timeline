@@ -241,6 +241,8 @@ html,body{touch-action:pan-x pan-y}.v-stage,.v-stage *{touch-action:none}
 /* ---- 下部バー（モバイル） ---- */
 .bottombar{display:none}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:calc(100% - 32px)}
+/* 下から出る画面（共有など）が開いているときも見えるように、いちばん手前の上側に出す */
+body.sheet-open .toast{z-index:9990;width:max-content;top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%) translateY(-20px)}body.sheet-open .toast.show{transform:translateX(-50%) translateY(0)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .sheet-backdrop{display:none}
 
@@ -705,6 +707,25 @@ body.no-select,body.no-select *{user-select:none!important;-webkit-user-select:n
 .rel-lab{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:17px}
 .rel-lab input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .rel-chip{font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:1px 8px;margin-left:4px}
+.cal-chip{cursor:pointer;border:0;font:inherit;font-size:11px}
+.composer-bar .cal-btn{color:var(--accent)}.composer-bar .cal-btn.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}.composer-bar .cal-btn .i{width:20px;height:20px}
+.edit-cal{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:6px 0}.edit-cal input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg)}
+.cal{display:flex;flex-direction:column;gap:6px}
+.cal-top{display:flex;align-items:center;gap:4px}.cal-ym{font-size:24px;font-weight:800;margin-right:auto;font-variant-numeric:tabular-nums}.cal-ym small{font-size:14px;color:#ff3b30;margin-right:4px}
+.cal-top button{border:0;background:none;color:#ff3b30;font:inherit;font-size:20px;min-width:36px;height:36px;border-radius:10px;cursor:pointer;position:relative}.cal-top button:hover{background:var(--bg-hover)}
+.cal-top .cal-today{font-size:14px;font-weight:700}.cal-top .cal-bell{color:var(--fg);font-size:18px}.cal-bell em{position:absolute;top:2px;right:0;font-style:normal;font-size:10px;font-weight:800;background:#f4212e;color:#fff;border-radius:9px;min-width:16px;padding:0 4px;line-height:16px}
+.cal-wk,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wk span{text-align:center;font-size:11px;color:var(--muted)}.cal-wk span:first-child{color:#ff3b30}
+.cal-cell{border:0;border-top:1px solid var(--line);background:none;color:var(--fg);font:inherit;min-width:0;min-height:68px;padding:3px 1px 2px;display:flex;flex-direction:column;align-items:stretch;gap:2px;cursor:pointer;text-align:left}
+.cal-cell .n{width:24px;height:24px;margin:0 auto;display:grid;place-items:center;border-radius:50%;font-size:13px;font-variant-numeric:tabular-nums}
+.cal-cell.out .n{opacity:.35}.cal-cell.today .n{background:#ff3b30;color:#fff;font-weight:800}.cal-cell.csel:not(.today) .n{background:var(--fg);color:var(--bg);font-weight:800}
+.cal-ev{display:block;font-size:10px;line-height:1.4;padding:0 3px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden}
+.cal-more{font-size:10px;color:var(--muted);padding-left:3px}
+.cal-day h3{font-size:14px;margin:10px 2px 6px}
+.cal-day .hub-row .tm{font-size:12px;color:var(--muted);width:40px;flex:none;font-variant-numeric:tabular-nums}
+.cal-write{border:1.5px dashed var(--accent);background:none;color:var(--accent);font:inherit;font-weight:700;border-radius:12px;padding:9px;cursor:pointer;margin-top:8px;width:100%}
+.cal-month{border:0;background:var(--bg-hover);color:var(--fg);font:inherit;font-weight:700;border-radius:12px;padding:11px;cursor:pointer;margin-top:4px}
+.cal-feed-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.cal-feed-head span{margin-right:auto}
 .rel-chip.now{color:#c25e00;background:color-mix(in srgb,#ffd400 30%,transparent)}
 .st-mhead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .st-tog{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -1193,6 +1214,8 @@ body.sheet-open{overflow:hidden}
 .embed-yt .fs-btn{bottom:58px}
 .embed-yt.live .fs-btn{bottom:24px}
 .tap-layer{position:absolute;inset:0;z-index:1;cursor:pointer}
+.yt-manual .tap-layer,.yt-manual .yt-thumb{display:none}.yt-manual .badge,.yt-manual .seek{display:none!important}
+.yt-err{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:rgba(15,15,20,.94);color:#fff}.yt-err b{font-size:16px}.yt-err small{font-size:13px;opacity:.8}.yt-err a{margin-top:6px;padding:8px 16px;border-radius:999px;background:#fff;color:#111;font-weight:800;font-size:14px;text-decoration:none}
 .no-seek .seek,.no-seek .badge{display:none}
 .seek{position:absolute;left:0;right:0;bottom:0;height:20px;z-index:3;cursor:pointer;display:flex;align-items:flex-end;touch-action:none}
 .seek-track{width:100%;height:4px;background:rgba(255,255,255,.28);transition:height .15s}
@@ -1252,6 +1275,7 @@ body.sheet-open{overflow:hidden}
 .vc{position:relative;width:42px;height:42px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.vc:hover{background:rgba(255,255,255,.1)}.vc .i{width:24px;height:24px}
 .vc-rate{font:800 17px/1 system-ui,sans-serif;width:auto;min-width:42px;padding:0 6px}.vc-time{border:0;background:none;color:#8b98a5;font:500 15px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:8px 6px;cursor:pointer}
 .vc-plus{position:absolute;right:5px;top:5px;font-size:12px;line-height:1}.vc#vcLoop:not(.on){opacity:.45}
+.v-pill .cc-mark{font:800 11px system-ui,sans-serif;border:2px solid currentColor;border-radius:5px;padding:0 4px;line-height:16px}#vCC{padding:0 14px;opacity:.75;flex:none}#vCount{white-space:nowrap;flex:none}@media (max-width:480px){#vCC>span:last-child{display:none}#vCC{padding:0 12px}}#vCC.on{opacity:1;background:rgba(29,155,240,.9)}
 .v-pill{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:99px;border:0;background:rgba(40,40,40,.75);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;margin-left:auto;margin-right:8px}.v-pill[hidden]{display:none}.v-pill .i{width:20px;height:20px}.v-pill.on{background:#1d9bf0}
 .viewer .v-top{gap:0}.viewer #vCount{flex:1}
 
@@ -1265,6 +1289,31 @@ body.sheet-open{overflow:hidden}
 .pk-chk{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);margin-right:6px;vertical-align:-3px;flex:none}.pk-chk.on{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
 body.tl-picking #fab{display:none}
 body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav-item.picked,body.tl-picking .nav-group.picked{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tab-list{flex:0 0 48px;min-width:48px;padding:0;position:sticky;left:0;z-index:3;background:var(--bg);color:var(--fg);display:grid;place-items:center;box-shadow:6px 0 8px -6px rgba(0,0,0,.18)}
+.tab-list svg{width:22px;height:22px}
+.nav-label{display:flex;align-items:center;justify-content:space-between;gap:6px}.nav-edit{color:var(--accent);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.nav-edit:hover{background:var(--bg-soft)}
+.tlm-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.tlm-bar .btn-ghost{padding:6px 11px;white-space:nowrap;flex:none}#hubSheet .share-card:has(.tlm-list){min-height:min(72dvh,640px)}.tlm-bar .btn-ghost{display:inline-flex;align-items:center;gap:4px}.tlm-bar .btn-ghost.on{border-color:var(--accent);color:var(--accent)}
+.tlm-hint{margin:0}
+.tlm-list{display:flex;flex-direction:column;gap:2px}
+.tlm-row{display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 2px 4px calc(8px + var(--d,0) * 22px);border-radius:14px;position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tlm-row:hover{background:var(--bg-soft)}.tlm-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tlm-row.cur{background:var(--bg-soft)}.tlm-row.cur .tlm-nm{color:var(--accent);font-weight:700}
+.tlm-row .mini-av{flex:none}.tlm-fd{width:22px;height:22px;color:var(--muted);flex:none}
+.tlm-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.tlm-nm small{color:var(--muted);margin-left:6px;font-size:12px;font-weight:400}.tlm-nm em{font-style:normal;color:var(--muted);font-size:11px;margin-left:6px;border:1px solid var(--line);border-radius:99px;padding:0 6px}
+.tlm-nm .sec-mark{width:14px;height:14px;margin-left:4px;vertical-align:-2px}
+.tlm-more,.tlm-grip{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.tlm-more:hover,.tlm-grip:hover{background:var(--bg-soft);color:var(--fg)}
+.tlm-grip{cursor:grab;touch-action:none}
+.tlm-row.dragging{z-index:3;background:var(--bg);box-shadow:0 10px 26px rgba(0,0,0,.22);pointer-events:none;cursor:grabbing}
+.tlm-row.drop-in{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tlm-row.drop-before::before,.tlm-row.drop-after::after{content:"";position:absolute;left:calc(8px + var(--d,0) * 22px);right:8px;height:3px;border-radius:3px;background:var(--accent)}
+.tlm-row.drop-before::before{top:-2px}.tlm-row.drop-after::after{bottom:-2px}
+.tlm-row.picked{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tlm-row .pk-chk{width:20px;height:20px;margin:0}
+.tlm-act{flex-wrap:nowrap!important;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.tlm-act .pk-n{font-size:13px;color:var(--muted);margin-right:auto;white-space:nowrap}
+.tlm-act button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-strong);border-radius:999px;padding:8px 10px;white-space:nowrap;font-weight:700;color:var(--fg)}
+.tlm-act button.danger{color:var(--danger)}.tlm-act button:disabled{opacity:.4}
 .pick-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:4px;background:var(--bg);color:var(--fg);border:1px solid var(--line-strong);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.22);padding:6px;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
 .pick-bar .pk-n{padding:0 8px;font-size:13px;white-space:nowrap}.pick-bar .pk-n small{color:var(--muted);margin-left:4px}
 .pick-bar button{display:flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:700 14px system-ui,sans-serif;padding:9px 11px;border-radius:12px;cursor:pointer}.pick-bar button:hover{background:rgba(127,127,127,.1)}.pick-bar button .i{width:18px;height:18px}.pick-bar .danger{color:#f4212e}.pick-bar .pk-x{color:var(--muted)}
@@ -1345,10 +1394,11 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 <div class="app" id="app">
   <nav class="nav" aria-label="メイン">
     <div class="brand"><button class="avatar brand-me" id="brandMe" aria-label="自分のメニュー">私</button><span class="label">マイタイムライン</span></div>
-    <div class="nav-label">タイムライン</div>
+    <div class="nav-label">タイムライン<button type="button" class="nav-edit" id="navTlList">一覧で編集</button></div>
     <div id="navList"></div>
     <div class="nav-spacer"></div>
     <button class="nav-item" id="navWatch"><svg class="i"><use href="#i-watch"/></svg><span class="label">見る</span></button>
+    <button class="nav-item" id="navCal"><svg class="i"><use href="#i-cal"/></svg><span class="label">カレンダー</span></button>
     <button class="nav-item" id="navNotif"><svg class="i"><use href="#i-bell"/></svg><span class="label">お知らせ</span><em class="bdot" id="navNotifN" hidden></em></button>
     <button class="nav-item" id="navMarks"><svg class="i"><use href="#i-bookmark"/></svg><span class="label">しおり</span></button>
     <button class="nav-item" id="navManage"><svg class="i"><use href="#i-sliders"/></svg><span class="label">設定とタイムライン</span></button>
@@ -1386,11 +1436,16 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
             <button type="button" data-sx="night">🌙 今夜の寝る前に見る動画 → 今日 22:30</button>
           </div>
         </div>
+        <div class="sched-row" id="calRow" hidden>
+          <label>🗓 カレンダーのこの日に載せる <input type="date" id="compCal"></label><button type="button" class="mini" id="calClear" aria-label="カレンダーの日付を外す">×</button>
+          <div class="sched-ex"><span>どのタイムラインから書いても、1つのカレンダーのこの日に1行目が載るよ（例: 11:50 美容院予定）</span></div>
+        </div>
         <div class="composer-bar">
           <label class="icon-btn" title="画像・動画ファイルを追加" for="compFile"><svg class="i"><use href="#i-image"/></svg></label>
           <input type="file" id="compFile" accept="image/*,video/*" multiple hidden>
           <span class="draft-note" id="draftNote" hidden>下書きを戻したよ</span>
           <button type="button" class="icon-btn" id="compSample" title="サンプル動画を追加"><svg class="i"><use href="#i-film"/></svg></button>
+          <button type="button" class="rel-lab cal-btn" id="calBtn" title="カレンダーに載せる日" aria-label="カレンダーに載せる日" aria-expanded="false"><svg class="i"><use href="#i-cal"/></svg></button>
           <button type="button" class="rel-lab" id="schedBtn" title="予約（この日時にタイムラインに出す）" aria-label="予約" aria-expanded="false">⏰</button>
           <label class="rel-lab" title="公開日（まだ公開されてない作品のとき）">📅<input type="date" id="compRel" aria-label="公開日（まだ公開されてない作品のとき）"></label>
           <select id="compTl" aria-label="送り先のタイムライン"></select>
@@ -1414,7 +1469,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <h2>タイムライン管理</h2>
       <p>名前はその場で書き換え。左のつまみをドラッグか ↑↓ で並べ替え。</p>
       <ul class="tl-list" id="tlList"></ul><datalist id="grpList"></datalist>
-      <p class="note" style="margin:0">タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られるよ。名前の横の ▸（中が右に並んでいる印）を押すと、中のタブをしまえる（▾ でまた出せる）の。PCの左の一覧は ▾ / ▸ だよ</p>
+      <p class="note" style="margin:0">タブのいちばん左の ☰（PCは左の「一覧で編集」）で一覧を開くと、並べ替え・グループへの出し入れ・名前変更・削除がまとめてできるよ。タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られるよ。名前の横の ▸（中が右に並んでいる印）を押すと、中のタブをしまえる（▾ でまた出せる）の。PCの左の一覧は ▾ / ▸ だよ</p>
       <form class="add-row" id="addForm">
         <input id="addName" placeholder="新しいタイムライン名" maxlength="20">
         <button class="btn-accent" id="addBtn">追加</button>
@@ -1599,7 +1654,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <button id="bHome" aria-label="ホーム"><svg class="i"><use href="#i-home"/></svg>ホーム</button>
   <button id="bFind" aria-label="さがす"><svg class="i"><use href="#i-search"/></svg>さがす</button>
   <button id="bWatch" aria-label="見る（縦スワイプ・連続再生など）"><svg class="i"><use href="#i-watch"/></svg>見る</button>
-  <button id="bNotif" aria-label="お知らせ（予約・スヌーズ）"><svg class="i"><use href="#i-bell"/></svg>お知らせ<em class="bdot" id="bNotifN" hidden></em></button>
+  <button id="bCal" aria-label="カレンダー（お知らせもここ）"><svg class="i"><use href="#i-cal"/></svg>カレンダー<em class="bdot" id="bNotifN" hidden></em></button><button id="bNotif" hidden></button>
   <button id="bMarks" aria-label="しおり"><svg class="i"><use href="#i-bookmark"/></svg>しおり</button>
   <button id="bTT" hidden>縦スワイプ</button><button id="bManage" hidden>管理</button>
 </nav>
@@ -1607,6 +1662,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 
 <div class="viewer" id="viewer" hidden aria-label="全画面表示">
   <div class="v-top"><button class="v-btn v-round" id="vClose" aria-label="閉じる"><svg class="i"><use href="#i-left"/></svg></button><span id="vCount"></span><div class="v-timer" id="vTimer" hidden><i></i></div>
+    <button type="button" class="v-pill" id="vCC" hidden aria-pressed="false" aria-label="字幕（全画面のときだけ）" title="字幕（全画面のときだけ）"><span class="cc-mark" aria-hidden="true">CC</span><span>字幕</span></button>
     <button type="button" class="v-pill" id="vAB" hidden><svg class="i"><use href="#i-scissors"/></svg><span>区間リピート</span></button>
     <span class="v-more-wrap"><button class="v-btn v-round" id="vMore" aria-label="そのほか" aria-expanded="false"><svg class="i"><use href="#i-more"/></svg></button>
       <div class="v-menu" id="vMenu" hidden role="menu"><button class="v-chip" id="vSlideBtn" title="画像の自動送り" hidden role="menuitem"></button><button class="v-chip" id="vEnd" title="見終わったときの動き" role="menuitem"></button><button class="v-chip" id="vFull" role="menuitem">ブラウザの全画面</button><button class="v-chip" id="vGoPost" role="menuitem">タイムラインのこのツイートへ</button><button class="v-chip" id="vMarkList" role="menuitem" hidden>印と区間の一覧</button><label class="v-chip v-volrow" id="vVolRow" hidden>音量<input type="range" min="0" max="100" step="5" data-vol aria-label="音量"></label></div></span></div>
@@ -2108,13 +2164,26 @@ const ago = at => { const s = (Date.now() - at) / 1000; if (s < 60) return "今"
 let apRetry = null, apToldAt = 0, apLastErr = "";
 function apBlocked(w, retry, err) {
   apRetry = retry; apLastErr = (err?.name || "?") + " " + new Date().toLocaleTimeString();
-  if (Date.now() - apToldAt > 6e5) { apToldAt = Date.now(); toast(err?.name === "NotAllowedError" ? "この端末が自動再生を止めてるみたい（省電力モードなど）。画面をさわると動くよ" : "動画を読み込めなかったよ。電波を確かめてね"); }
+  if (err?.name === "NotAllowedError") return markApBlocked(err.name);
+  if (Date.now() - apToldAt > 6e5) { apToldAt = Date.now(); toast("動画を読み込めなかったよ。電波を確かめてね"); }
 }
+/* 端末が自動再生を止めているとき（iPhoneの「低電力モード」や、設定＞アクセシビリティ＞動作＞「ビデオプレビューを自動再生」がオフなど）。
+   アプリからは変えられないので、「タップで再生」に切り替えて、理由を1回だけ伝える */
+let apDeviceBlocked = false;
+function markApBlocked(why) {
+  apLastErr = why + " " + new Date().toLocaleTimeString();
+  if (apDeviceBlocked) return; apDeviceBlocked = true; document.body.classList.add("ap-blocked");
+  toast("この端末の設定で、動画の自動再生が止められているよ。動画をタップすると再生するね（低電力モードや「ビデオプレビューを自動再生」がオフのとき）");
+  setTimeout(() => { try { renderFeedKeepScroll(); } catch {} }, 600); // YouTube を「タップで再生」の形にし直す
+}
+/* 起動したら、音なしの小さな動画で「自動再生できる端末か」を一度だけ確かめる */
+setTimeout(() => { try { const v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.playsInline = true; v.setAttribute("playsinline", "");
+  v.src = "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMPbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAjl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAGxbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABXG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAARxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMACDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAABQwAAAUMAAAABhzdHRzAAAAAAAAAAEAAAABAABAAAAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAUc3RzegAAAAAAAAKGAAAAAQAAABRzdGNvAAAAAAAAAAEAAAM/AAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAo5tZGF0AAACcAYF//9s3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDExMSBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAA5liIQFf///D0UAAULfgA=="; const p = v.play(); if (p) p.then(() => v.pause()).catch(e => { if (e?.name === "NotAllowedError") markApBlocked("NotAllowedError(確認)"); }); } catch {} }, 300);
 ["touchend", "click", "keydown"].forEach(ev => addEventListener(ev, () => { const r = apRetry; apRetry = null; if (r) r(); }, { capture: true, passive: true }));
 function createAutoplay(root) {
   const candidates = new Set(); let current = null; let raf = 0;
   const io = new IntersectionObserver(es => {
-    es.forEach(e => e.isIntersecting ? candidates.add(e.target) : candidates.delete(e.target));
+    es.forEach(e => { if (e.isIntersecting) candidates.add(e.target); else { candidates.delete(e.target); const m = players.get(e.target); if (m?.manual && m.userOn) m.stopUser(); } });
     schedule();
   }, { root, rootMargin: "-35% 0px -35% 0px", threshold: 0 });
   function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(pick); }
@@ -2122,7 +2191,7 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
-    if (canAutoplay()) candidates.forEach(el => { const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
+    if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
   (root || window).addEventListener("scroll", schedule, { passive: true });
@@ -2136,7 +2205,7 @@ requestAnimationFrame(loop);
 const HOSTED = !!window.MYTL_HOSTED; // 公開版(PWA)ではビルド時に true。アーティファクト内では外部埋め込みが使えないので代替表示
 const previewLimit = () => (S.opts.preview > 0 ? S.opts.preview : Infinity); // 全画面表示も同じ長さまで
 const fmtLim = s => s < 60 ? `${s}秒` : s % 60 === 0 ? `${s / 60}分` : `${Math.floor(s / 60)}分${s % 60}秒`;
-const volHooks = new Set(), toneGains = new Set();
+const volHooks = new Set(), toneGains = new Set(), capHooks = new Set();
 const AudioKit = { ctx: null, get() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { this.ctx = null; } } if (this.ctx?.state === "suspended") this.ctx.resume().catch(() => {}); return this.ctx; } };
 let soundHintShown = false;
 function soundHint() { if (soundHintShown) return; soundHintShown = true; toast("音が出ないときはスピーカーボタンを1回押してね"); }
@@ -2151,7 +2220,7 @@ document.addEventListener("change", e => { if (e.target.closest?.("[data-vol]"))
 ["click", "pointerdown", "touchstart", "dblclick"].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest?.(".vol")) e.stopPropagation(); }, { capture: true, passive: true }));
 function sndBtn() { return volBar() + `<button class="snd-btn" data-snd aria-label="${S.opts.sound ? "音声をオフ" : "音声をオン"}" title="${S.opts.sound ? "音声をオフ" : "音声をオン"}"><svg class="i"><use href="${sndIcon()}"/></svg></button>`; }
 function setSoundAll(on) {
-  S.opts.sound = on; save();
+  S.opts.sound = on; save(); if (on) ytMuteOnly = false;
   document.querySelectorAll(".vol").forEach(v => v.classList.toggle("off", !on));
   document.querySelectorAll(".snd-btn").forEach(b => { b.querySelector("use").setAttribute("href", sndIcon()); b.setAttribute("aria-label", on ? "音声をオフ" : "音声をオン"); b.title = b.getAttribute("aria-label"); });
   players.forEach(p => p.setSound?.(on));
@@ -2427,24 +2496,36 @@ function updateNetNote() {
 try { (navigator.connection || {}).addEventListener?.("change", () => { updateNetNote(); feedAP.refresh(); ttAP?.refresh(); }); } catch {}
 
 const ytByWin = new Map();
+/* 自動再生の診断用（URLの最後に #diag） */
+const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
+const DIAG_BUILD = "v1.4.0";
+/* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
+let ytMuteOnly = false;
 addEventListener("message", ev => {
-  const c = ytByWin.get(ev.source); if (!c) return;
+  const c = ytByWin.get(ev.source); if (!c) return; ytStat.msg++;
   let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch { return; }
   if (d && typeof d === "object") c.onMsg(d);
 });
 let ytSeq = 0;
-function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
+function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr = () => {}) {
   // 確実に再生するために:
   //  ・まず「音なし」で再生を始める（ブラウザは音ありの自動再生を止めることがあるため）
   //  ・再生が始まったのを確かめてから、音声オンの設定なら音を出す
-  //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る（最大数回）
-  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0;
+  //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る。それでもだめなら「この端末は自動再生を止めている」とみなす
+  const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, errored = false, soundAt = 0, everPlayed = false, nudges = [];
   const send = (func, args = []) => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
-  const sendSound = () => { send(canSound() ? "unMute" : "mute"); send("setVolume", [S.opts.volume]); };
+  const sendSound = () => { const on = canSound(); if (on) soundAt = Date.now(); send(on ? "unMute" : "mute"); send("setVolume", [S.opts.volume]); };
   volHooks.add(() => { if (ready && ifr.isConnected) send("setVolume", [S.opts.volume]); });
   const listen = () => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "*"); } catch {} };
-  const canSound = () => S.opts.sound && (!navigator.userActivation || navigator.userActivation.hasBeenActive);
+  const canSound = () => S.opts.sound && !ytMuteOnly && (!navigator.userActivation || navigator.userActivation.hasBeenActive);
   const playing = () => info.playerState === 1;
+  /* 字幕を消す: 音なしで再生すると、YouTube が自動で字幕を出すことがある。字幕の部品ごと外す */
+  /* タイムラインでは字幕はいつも消す。全画面（#vStage の中）だけ、字幕ボタンがオンなら出す */
+  const capsWanted = () => !!S.opts.vCaps && !!ifr.closest("#vStage");
+  let capsLast = 0;
+  const noCaps = () => { capsLast = Date.now(); if (capsWanted()) { send("loadModule", ["captions"]); send("setOption", ["captions", "reload", true]); send("setOption", ["captions", "track", { languageCode: "ja" }]); return; }
+    send("setOption", ["captions", "track", {}]); send("unloadModule", ["captions"]); send("unloadModule", ["cc"]); };
+  capHooks.add(() => { if (ready && ifr.isConnected) noCaps(); });
   function apply() {
     if (!ready) return;
     clearTimeout(guard);
@@ -2453,7 +2534,8 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
     send("setPlaybackRate", [rate]);
     send("playVideo");
     if (playing()) sendSound();
-    guard = setTimeout(() => { if (!wantPlay || playing()) return; if (tries++ < 4) apply(); else if (ifr.isConnected) apBlocked(null, () => { if (wantPlay && !playing()) { tries = 0; apply(); } }, { name: "NotAllowedError" }); }, 1500);
+    /* 一度でも再生できた動画は「端末が止めている」とはみなさない（広告の間などは再生中と返ってこないため） */
+    guard = setTimeout(() => { if (!wantPlay || playing() || errored || !ifr.isConnected) return; if (tries++ < 2) apply(); else if (!everPlayed) markApBlocked("NotAllowedError(YouTube)"); }, 1500);
   }
   function loopToStart() {
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
@@ -2468,11 +2550,25 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false) {
   });
   const c = {
     onMsg(d) {
-      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; apply(); }
+      /* YouTube 側のエラー（100=見つからない・101/150=埋め込み禁止 など）: 再生をあきらめて、そう伝える */
+      if (d.event === "onError") { errored = true; clearTimeout(guard); onErr(d.info); return; }
+      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; ytStat.ready++; noCaps(); apply(); }
       const prev = info.playerState;
       if (d.info && typeof d.info === "object") { Object.assign(info, d.info); onInfo(info); }
       if (d.event === "onStateChange" && typeof d.info === "number") info.playerState = d.info;
+      if (wantPlay) { ytStat.st = info.playerState ?? "-"; ytStat.t = Math.round((info.currentTime || 0) * 10) / 10; }
+      if (prev !== 1 && info.playerState === 1) { noCaps(); setTimeout(noCaps, 800); }
+      if (!capsWanted() && (d.event === "onApiChange" || (playing() && Date.now() - capsLast > 3000))) noCaps();
+      if (info.playerState === 1) everPlayed = true;
       if (wantPlay && prev !== 1 && info.playerState === 1) { tries = 0; sendSound(); }
+      if (!wantPlay && prev !== 1 && info.playerState === 1) c.onUserPlay?.(); // YouTube の画面を直接タップして再生された
+      /* 再生してほしいのに止まった（音を出した直後なら iPhone の仕業）→ 音なしでもう一度 */
+      if (wantPlay && prev === 1 && (info.playerState === 2 || info.playerState === -1 || info.playerState === 5)) {
+        if (Date.now() - soundAt < 4000) { ytMuteOnly = true; ytStat.muted++; soundHint(); }
+        /* 止まるたびに「再生して」を送り続けると、YouTube 側（広告など）と取り合いになって、止まる・動くをくり返す。
+           30秒に2回まで送って、それ以上は YouTube にまかせる */
+        const now = Date.now(); nudges = nudges.filter(t => now - t < 30e3);
+        if (nudges.length < 2) { nudges.push(now); setTimeout(() => { if (wantPlay && !playing()) { send("mute"); send("playVideo"); } }, 250); } else ytStat.yield = (ytStat.yield || 0) + 1; }
       // 再生する長さの終わり、または動画の最後まで来たら → ループ（全画面の「次へ」設定ならそちら）
       if (wantPlay && ((isFinite(lim) && info.currentTime >= lim - 0.25) || info.playerState === 0)) loopToStart();
     },
@@ -2528,7 +2624,7 @@ function buildEmbed(p, mode = "feed") {
       const isTT = e.kind === "tiktok";
       const src = isTT
         ? `https://www.tiktok.com/player/v1/${encodeURIComponent(e.id)}?autoplay=0&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`
-        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.id)}?enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
+        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.id)}?enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
       const thumb = isTT ? "" : `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">`;
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
       w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div></div>${chromeHTML()}`;
@@ -2540,14 +2636,20 @@ function buildEmbed(p, mode = "feed") {
       if (mode === "full") load(); else whenNear(w, load, unload);
       let upd = () => {};
       let pl = null;
-      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()));
+      const ytErr = code => { if (w.querySelector(".yt-err")) return; if (pl) { pl.broken = true; pl.pause(); } feedAP.refresh();
+        w.querySelector(".yt-frame").insertAdjacentHTML("beforeend", `<div class="yt-err"><b>この動画はここでは再生できないよ</b><small>${code === 100 ? "動画が消されたか、非公開になっているみたい" : "投稿した人が、ほかのサイトでの再生を止めているみたい"}</small><a href="${esc(e.url)}" target="_blank" rel="noopener">YouTubeで開く ↗</a></div>`); };
+      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
+      /* 端末が自動再生を止めているときは、YouTube を「タップで再生」にする: 透明な板を外して、YouTube の再生ボタンを直接押せるようにする */
+      const manual = apDeviceBlocked && !isTT;
+      if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
       if (!isTT) {
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));
       }
       pl = {
-        playing: false, rate: 1,
-        play() { this.playing = true; w.classList.add("is-playing"); ctl.want(true); upd(); },
+        playing: false, rate: 1, manual,
+        stopUser() { this.userOn = false; w.classList.remove("is-playing"); ctl.want(false); },
+        play() { if (manual) return; this.playing = true; w.classList.add("is-playing"); ctl.want(true); upd(); },
         pause() { this.playing = false; w.classList.remove("is-playing"); ctl.want(false); upd(); },
         setSound(on) { ctl.sound(on); },
         ...(isTT ? {} : { maxRate: 2, setRate(r) { this.rate = r; ctl.rate(r); }, seek(sec) { ctl.seek(sec); } })
@@ -2719,7 +2821,7 @@ function ttHeart(p) {
 const feedAP = createAutoplay(null);
 /* 自動再生の診断（URLの最後に #diag を付けて開くと、画面の上に小さく出る） */
 if (location.hash === "#diag") setTimeout(() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:6px;bottom:90px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.append(d);
-  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
+  setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\nYouTube 返事:${ytStat.msg} 準備OK:${ytStat.ready} 音なしに:${ytStat.muted} 取り合い回避:${ytStat.yield || 0} 端末が止めてる:${apDeviceBlocked}\nYouTube 状態:${ytStat.st} 時間:${ytStat.t} 版:v${APP_VERSION} ${DIAG_BUILD}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
 let ttAP = null;
 
 /* F1 タブの線: 切り替えるとびよんと伸びて、次のタブでぴたっと縮む */
@@ -2751,7 +2853,7 @@ function renderTabs() {
   walk("", 0); TL.forEach(t => { if (!items.some(x => x.t === t) && !grpOf(t)) items.push({ t, d: 0 }); });
   const isOn = t => t.id === S.active && !mx;
   const un = t => { const n = unseenOf(t.id); return n ? `<span class="unseen" data-un="${t.id}" aria-label="まだ見てない ${n} 件">${n > 99 ? "99+" : n}</span>` : `<span class="unseen" data-un="${t.id}" hidden></span>`; };
-  $("#tabs").innerHTML = items.map(({ t, g, d }) => g ? grpHead(g, d, "tab") : `<button class="tab ${isOn(t) ? "on" : ""} ${d ? "in-grp d" + Math.min(d, 3) : ""}${pkT(t.id)}" role="tab" aria-selected="${isOn(t)}" data-tl="${t.id}">${chk(pk && pk.tl.has(t.id))}${esc(t.name)}${lockMark(t)}${un(t)}</button>`).join("") + `<button class="tab tab-add" id="tabAdd" aria-label="タイムラインを追加">＋</button>`;
+  $("#tabs").innerHTML = `<button class="tab tab-list" id="tabList" aria-label="タイムラインの一覧と編集" title="一覧で並べ替え・グループ・名前・削除"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>` + items.map(({ t, g, d }) => g ? grpHead(g, d, "tab") : `<button class="tab ${isOn(t) ? "on" : ""} ${d ? "in-grp d" + Math.min(d, 3) : ""}${pkT(t.id)}" role="tab" aria-selected="${isOn(t)}" data-tl="${t.id}">${chk(pk && pk.tl.has(t.id))}${esc(t.name)}${lockMark(t)}${un(t)}</button>`).join("") + `<button class="tab tab-add" id="tabAdd" aria-label="タイムラインを追加">＋</button>`;
   $("#navList").innerHTML = items.map(({ t, g, d }) => g ? grpHead(g, d, "nav") : `<button class="nav-item ${isOn(t) ? "on" : ""} ${d ? "in-grp" : ""}${pkT(t.id)}" data-tl="${t.id}" title="${esc(t.name)}" style="--d:${d}">${chk(pk && pk.tl.has(t.id))}${tlAvatar(t, "mini-av")}<span class="label">${esc(t.name)}${lockMark(t)}</span>${un(t)}<span class="count">${postsOf(t.id).length}</span></button>`).join("");
   $("#compTl").innerHTML = TL.map(t => `<option value="${t.id}" ${t.id === S.active ? "selected" : ""}>送り先: ${esc(t.name)}</option>`).join("");
   paintMe(); applyTlTheme(); renderStats(); renderScope(); requestAnimationFrame(() => placeInk(from));
@@ -2831,7 +2933,7 @@ function postCard(p, ap = feedAP) {
       ${p.pinned ? `<div class="rp pin"><svg class="i"><use href="#i-pin"/></svg>固定されたツイート</div>` : ""}
       ${p.woke && !p.pinned && Date.now() - p.sortAt < 3 * 864e5 ? `<div class="rp woke"><svg class="i"><use href="#i-snooze"/></svg>${p.sched ? "⏰ 予約していたツイート" : "スヌーズから戻ってきたよ"}</div>` : p.reposted && !p.pinned ? `<div class="rp"><svg class="i"><use href="#i-repost"/></svg>リツイートしました · ${ago(p.sortAt)}</div>` : ""}
       <span class="order-wrap more-wrap"><button class="act more-btn" data-act="order" title="ほかの操作" aria-label="ほかの操作" aria-haspopup="true"><svg class="i"><use href="#i-more"/></svg></button></span>
-      <div class="post-meta">${p.label ? `<i class="lbl" style="background:${LABEL_C[p.label]}" title="${LABEL_N[p.label]}ラベル"></i>` : ""}<b>${esc(t.name)}</b><span>@me</span><span>·</span><span>${ago(p.at)}</span>${p.editedAt ? `<span class="edited" title="${new Date(p.editedAt).toLocaleString("ja-JP")} に編集">· 編集済み</span>` : ""}${seenChip(p)}${relChip(p)}${p.dead ? `<span class="dead-chip" title="元のページが消えたか、非公開になったかも">⚠ 見られないかも</span>` : ""}</div>
+      <div class="post-meta">${p.label ? `<i class="lbl" style="background:${LABEL_C[p.label]}" title="${LABEL_N[p.label]}ラベル"></i>` : ""}<b>${esc(t.name)}</b><span>@me</span><span>·</span><span>${ago(p.at)}</span>${p.editedAt ? `<span class="edited" title="${new Date(p.editedAt).toLocaleString("ja-JP")} に編集">· 編集済み</span>` : ""}${seenChip(p)}${relChip(p)}${calChip(p)}${p.dead ? `<span class="dead-chip" title="元のページが消えたか、非公開になったかも">⚠ 見られないかも</span>` : ""}</div>
       ${p.text ? `<div class="post-text">${textWithTags(p.text)}</div>` : ""}
       ${p.quote ? quoteCard(S.posts.find(x => x.id === p.quote)) : ""}
       <div class="slot"></div>
@@ -2885,6 +2987,7 @@ function renderFeed() {
   const feed = $("#feed"); feed.innerHTML = "";
   const sq = !!query || qf.size > 0; paintQChips();
   document.body.classList.toggle("searching", sq);
+  if (calView && !sq) { renderCalFeed(feed); renderSplit(); feedAP.refresh(); return; }
   const all = sq ? S.posts.filter(p => visPost(p) && (!query || matchPost(p, query)) && qfOk(p)).sort((a, b) => keyOf(b) - keyOf(a)) : curPosts();
   const list = labelFilter ? all.filter(p => p.label === labelFilter) : all;
   if (!sq && all.length) feed.insertAdjacentHTML("beforeend", feedTools(all) + sortBar());
@@ -2963,7 +3066,7 @@ function tlMotion(dir) {
 function setActive(id, dir = 0) {
   if (query) { query = ""; $("#searchBox").value = ""; $("#searchX").hidden = true; }
   const sk0 = document.documentElement.dataset.skin || "";
-  rememberPos(); S.active = id; delete S.mixGrp; labelFilter = ""; applySkin(); renderTabs(); renderFeed(); save(); restorePos();
+  rememberPos(); S.active = id; delete S.mixGrp; labelFilter = ""; calView = ""; applySkin(); renderTabs(); renderFeed(); save(); restorePos();
   if ((document.documentElement.dataset.skin || "") !== sk0 && !reduceMotion()) document.body.animate?.([{ opacity: .55 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
   document.querySelector(".tab.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   tlMotion(dir); updateFocus(); switchFx();
@@ -3014,8 +3117,9 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-grp]"); if (g) { const k = g.dataset.grp; if (!orderedTLs().some(t => inGroup(t, k))) { toast(`グループ「${k}」はまだ空っぽだよ。タブを長押しして、このグループに重ねると入るよ`); return; } if (mixOn() !== k) openMix(k); else { S.opts.collapsed[k] = !S.opts.collapsed[k]; save(); renderTabs(); } return; }
   const tab = e.target.closest("[data-tl].tab, .nav-item[data-tl]"); if (tab) return setActive(tab.dataset.tl);
 });
+$("#navTlList").addEventListener("click", () => openTlList());
 $("#addGrpBtn").addEventListener("click", () => { migGroups(); const v = $("#addName").value.trim().slice(0, 12); if (v && gInfo(v)) return toast("その名前のグループはもうあるよ"); const name = v || newGroupName(); S.groups.push({ name, parent: "" }); $("#addName").value = ""; save(); renderAll(); if (v) toast(`グループ「${name}」を作ったよ。タブを長押しして重ねると入るよ`); else askFolder(name, true); });
-$("#tabs").addEventListener("click", e => { if (e.target.closest("#tabAdd")) { openSide(); setTimeout(() => $("#addName").focus(), 260); } });
+$("#tabs").addEventListener("click", e => { if (e.target.closest("#tabList")) return openTlList(); if (e.target.closest("#tabAdd")) { openSide(); setTimeout(() => $("#addName").focus(), 260); } });
 
 /* 投稿 */
 const compText = $("#compText");
@@ -3097,7 +3201,8 @@ $("#composer").addEventListener("submit", e => {
   if (!p.text && !p.media && !p.embed) return;
   const sch = $("#compSched").value; if (sch) { const at = new Date(sch).getTime(); if (at > Date.now() + 30e3) { p.snoozeUntil = at; p.sched = true; } $("#compSched").value = ""; $("#schedRow").hidden = true; } compText.placeholder = "URLを貼る、またはひとこと（例: https://youtu.be/...）";
   const rel = $("#compRel").value; if (rel) { const at = new Date(rel + "T00:00").getTime(); if (at > Date.now()) p.releaseAt = at; $("#compRel").value = ""; }
-  addPost(p); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; pendingFile = null; pendingFiles = []; $("#compFile").value = ""; updateDetect();
+  const cd = $("#compCal").value; if (cd) p.calDate = cd; setCompCal("");
+  addPost(p); if (cd) toast(`カレンダーの${calMD(cd)}に載せたよ`); closeCompose(); compText.value = ""; compTlTouched = false; saveDraft(); $("#draftNote").hidden = true; compText.style.height = ""; pendingFile = null; pendingFiles = []; $("#compFile").value = ""; updateDetect();
 });
 /* A4 URLをまとめて追加: 行ごとに1つのツイートにする（上の行ほど上に） */
 function addMany(raw) {
@@ -3183,7 +3288,8 @@ function feedClick(e) {
   if (act === "pin") { closeMenus(); p.pinned = !p.pinned; save(); renderFeed(); scrollTo({ top: p.pinned ? 0 : scrollY }); toast(p.pinned ? "一番上に固定したよ" : "固定を外したよ", () => { p.pinned = !p.pinned; save(); renderFeedKeepScroll(); }); return; }
   if (act === "edit") { closeMenus(); startEdit(p); return; }
   if (act === "copytext") { closeMenus(); copyText(p.text || "", "文をコピーしたよ"); return; }
-  if (act === "edit-save") { const ta = btn.closest(".post").querySelector(".edit-box textarea"); const old = p.text; p.text = ta.value.trim(); if (p.text !== old) p.editedAt = Date.now(); save(); renderFeedKeepScroll(); toast("編集したよ", () => { p.text = old; save(); renderFeedKeepScroll(); }); return; }
+  if (act === "edit-save") { const box = btn.closest(".post").querySelector(".edit-box"), ta = box.querySelector("textarea"), ci = box.querySelector(".edit-cal input"); const old = p.text, oldCal = p.calDate; p.text = ta.value.trim(); if (ci) { if (ci.value) p.calDate = ci.value; else delete p.calDate; } if (p.text !== old || p.calDate !== oldCal) p.editedAt = Date.now(); save(); renderFeedKeepScroll(); toast("編集したよ", () => { p.text = old; if (oldCal) p.calDate = oldCal; else delete p.calDate; save(); renderFeedKeepScroll(); }); return; }
+  if (act === "calgo") { closeMenus(); openCal(p.calDate, p.id); return; }
   if (act === "edit-cancel") { renderFeedKeepScroll(); return; }
   if (act === "copy") { closeMenus(); copyText(p.embed.url); return; }
   if (act === "pick") { closeMenus(); startPick(p.id); return; }
@@ -3216,11 +3322,12 @@ function popMenu(anchor, title, items, done) {
 }
 function tabMenu(el) {
   if (!el) return; const isG = !!el.dataset.grp, id = isG ? el.dataset.grp : el.dataset.tl, t = !isG && tlById(id); if (!isG && !t) return;
-  const items = [["pick", "選んで選択", "i-select"], ["rename", "名前変更", "i-edit"]];
+  const items = [["list", "一覧で編集", "i-sliders"], ["pick", "選んで選択", "i-select"], ["rename", "名前変更", "i-edit"]];
   if (isG) items.push(["fold", S.opts.collapsed[id] ? "中を出す" : "中をしまう", "i-folder"]);
   if (!isG) items.push(["secret", t.secret ? "シークレットをやめる" : "シークレットモード", "i-hide"]);
   items.push(["del", "削除", "i-trash", "danger"]);
   popMenu(el, isG ? `📁 ${esc(id)}` : esc(t.name), items, k => {
+    if (k === "list") return openTlList();
     if (k === "pick") return tlPickStart(isG ? { grp: id } : { tl: id });
     if (k === "rename") return isG ? askFolder(id) : renameTl(t);
     if (k === "secret") return secretFromMenu(t);
@@ -3238,6 +3345,108 @@ function secretFromMenu(t) {
   if (orderedTLsAll().filter(x => !x.secret).length <= 1) return toast("ふつうのタイムラインを1つは残してね");
   secMake = { id: t.id }; openSecret();
 }
+/* --- タイムラインの一覧（案B）: タブのはしの ☰ で縦の一覧を出して、並べ替え・グループの出し入れ・名前・削除をまとめてできる --- */
+let tlmOpen = false;
+function tlmRows() {
+  const TL = orderedTLs(), rows = [], walked = new Set();
+  const gHidden = g => { const all = S.timelines.filter(t => inGroup(t, g)); return all.length && !all.some(t => !isHiddenTl(t)); };
+  const walk = (g, d) => { if (walked.has(g)) return; walked.add(g); TL.filter(t => grpOf(t) === g).forEach(t => rows.push({ t, d })); gKids(g).forEach(k => { if (gHidden(k.name)) return; rows.push({ g: k.name, d }); walk(k.name, d + 1); }); };
+  walk("", 0); TL.forEach(t => { if (!rows.some(x => x.t === t)) rows.push({ t, d: 0 }); }); return rows;
+}
+function tlmHTML() {
+  const pk = pickState, TL = orderedTLs(), mx = mixOn();
+  const rows = tlmRows().map(({ t, g, d }) => {
+    const id = g ? "g:" + g : t.id, on = pk && (g ? pk.grp.has(g) : pk.tl.has(t.id)), cur = g ? mx === g : t.id === S.active && !mx;
+    const head = g ? `<svg class="i tlm-fd"><use href="#i-folder"/></svg><span class="tlm-nm"><b>${esc(g)}</b><small>${TL.filter(x => inGroup(x, g)).length}</small>${S.opts.collapsed[g] ? `<em>タブではしまってる</em>` : ""}</span>`
+      : `${tlAvatar(t, "mini-av")}<span class="tlm-nm">${esc(t.name)}${t.secret ? `<svg class="i sec-mark" aria-label="シークレット"><use href="#i-hide"/></svg>` : ""}<small>${postsOf(t.id).length}</small></span>`;
+    return `<div class="tlm-row${g ? " g" : ""}${cur ? " cur" : ""}${on ? " picked" : ""}" data-tlm="${esc(id)}" style="--d:${d}" role="${pk ? "checkbox" : "button"}"${pk ? ` aria-checked="${!!on}"` : ""} tabindex="0">${pk ? `<i class="pk-chk${on ? " on" : ""}" aria-hidden="true"></i>` : ""}${head}${pk ? "" : `<button type="button" class="tlm-more" data-tlm-more="${esc(id)}" aria-label="${esc(g || t.name)}のメニュー"><svg class="i"><use href="#i-more"/></svg></button><span class="tlm-grip" data-tlm-grip="${esc(id)}" aria-label="つまんで動かす" title="つまんで上下に動かす"><svg class="i"><use href="#i-grip"/></svg></span>`}</div>`;
+  }).join("");
+  const n = pk ? pk.tl.size + pk.grp.size : 0;
+  return `<div class="tlm-bar"><button type="button" class="btn-ghost sm" id="tlmNewG"><svg class="i"><use href="#i-folder"/></svg>グループを作る</button><button type="button" class="btn-ghost sm" id="tlmAdd"><svg class="i"><use href="#i-plus"/></svg>追加</button><button type="button" class="btn-ghost sm${pk ? " on" : ""}" id="tlmPick"><svg class="i"><use href="#i-select"/></svg>${pk ? "やめる" : "選ぶ"}</button></div>
+  <p class="note tlm-hint">${pk ? "押して選んでね（いくつでも）。グループを選ぶと中身ごとだよ" : "行を押すとそのタイムラインへ。右の ≡ をつまんで上下に動かすと並べ替え、グループの行に重ねると中に入るよ。… でほかの操作"}</p>
+  <div class="tlm-list" id="tlmList">${rows}</div>
+  ${pk ? `<div class="tlm-act"><span class="pk-n"><b>${n}</b>個</span><button type="button" data-tlm-act="grp" ${n ? "" : "disabled"}><svg class="i"><use href="#i-folder"/></svg>グループ化</button><button type="button" data-tlm-act="share" ${n ? "" : "disabled"}><svg class="i"><use href="#i-share"/></svg>共有</button><button type="button" class="danger" data-tlm-act="del" ${n ? "" : "disabled"}><svg class="i"><use href="#i-trash"/></svg>削除</button></div>` : ""}`;
+}
+function openTlList() { $("#rtPop")?.remove(); hub.open("タイムラインの一覧", tlmHTML()); tlmOpen = true; }
+function paintTlm() { if (!tlmOpen || $("#hubSheet").hidden) return; const c = $("#hubSheet .share-card"), sc = c.scrollTop; $("#hubBody").innerHTML = tlmHTML(); c.scrollTop = sc; }
+const tlmName = id => id.startsWith("g:") ? `グループ「${id.slice(2)}」` : `「${tlById(id)?.name || ""}」`;
+/* 同じ入れ物の中で1つ上・下へ */
+function tlmShift(id, dir) {
+  migGroups(); let arr, me, sib;
+  if (id.startsWith("g:")) { me = gInfo(id.slice(2)); arr = S.groups; sib = arr.filter(g => (g.parent || "") === (me.parent || "")); }
+  else { me = tlById(id); arr = S.timelines; sib = arr.filter(t => grpOf(t) === grpOf(me) && !isHiddenTl(t)); }
+  const j = sib.indexOf(me) + dir; if (j < 0 || j >= sib.length) return toast(dir < 0 ? "これより上には動かせないよ" : "これより下には動かせないよ");
+  const a = arr.indexOf(me), b = arr.indexOf(sib[j]); [arr[a], arr[b]] = [arr[b], arr[a]]; save(); renderAll(); paintTlm(); haptic("tick");
+}
+/* src を tgt の「中へ(into)」「前へ(before)」「後ろへ(after)」 */
+function tlmDrop(src, tgt, how) {
+  migGroups(); const isG = src.startsWith("g:"), G = isG ? src.slice(2) : "", a = !isG && tlById(src), tg = tgt.startsWith("g:") ? tgt.slice(2) : "", b = !tg && tlById(tgt);
+  const dest = tg ? (how === "into" ? tg : gParent(tg)) : grpOf(b);
+  if (isG && gAncestors(dest).includes(G)) return toast("グループを、自分の中には入れられないよ");
+  const was = isG ? gParent(G) : grpOf(a);
+  if (isG) { const me = gInfo(G); me.parent = dest; S.groups.splice(S.groups.indexOf(me), 1);
+    if (tg && how !== "into") S.groups.splice(S.groups.indexOf(gInfo(tg)) + (how === "after" ? 1 : 0), 0, me); else S.groups.push(me); }
+  else { if (dest) a.group = dest; else delete a.group; S.timelines.splice(S.timelines.indexOf(a), 1);
+    if (b) S.timelines.splice(S.timelines.indexOf(b) + (how === "after" ? 1 : 0), 0, a); else S.timelines.push(a); }
+  save(); renderAll(); paintTlm(); haptic("success");
+  toast(was === dest ? "並べ替えたよ" : dest ? `${tlmName(src)}を「${dest}」に入れたよ` : `${tlmName(src)}をグループの外に出したよ`);
+}
+function tlmMove(anchor, id) {
+  migGroups(); const isG = id.startsWith("g:"), G = isG ? id.slice(2) : "", cur = isG ? gParent(G) : grpOf(tlById(id));
+  const opts = [["", "いちばん外（グループに入れない）"], ...(S.groups || []).filter(g => !(isG && gAncestors(g.name).includes(G))).map(g => [g.name, "📁 " + gAncestors(g.name).reverse().join(" › ")])].filter(([v]) => v !== cur);
+  if (!opts.length) return toast("ほかに入れられるグループがないよ。「新しいグループ」で作れるよ");
+  popMenu(anchor, `${esc(tlmName(id))}をどこに入れる？`, opts.map(([v, l], i) => ["m" + i, esc(l), v ? "i-folder" : "i-home"]), k => { const [v] = opts[+k.slice(1)];
+    if (isG) { gInfo(G).parent = v; const me = gInfo(G); S.groups.splice(S.groups.indexOf(me), 1); S.groups.push(me); } else { const t = tlById(id); if (v) t.group = v; else delete t.group; S.timelines.splice(S.timelines.indexOf(t), 1); S.timelines.push(t); }
+    if (v) S.opts.collapsed[v] = false; save(); renderAll(); paintTlm(); haptic("success"); toast(v ? `${tlmName(id)}を「${v}」に入れたよ` : `${tlmName(id)}をグループの外に出したよ`); });
+}
+function tlmMenu(anchor, id) {
+  const isG = id.startsWith("g:"), G = isG ? id.slice(2) : "", t = !isG && tlById(id); if (isG ? !gInfo(G) : !t) return;
+  const items = [["rename", "名前変更", "i-edit"], ["move", "グループへ移動…", "i-folder"], ["up", "1つ上へ", "i-up"], ["down", "1つ下へ", "i-down"]];
+  if (isG) items.push(["fold", S.opts.collapsed[G] ? "タブで中を出す" : "タブで中をしまう", "i-folder"]); else items.push(["secret", t.secret ? "シークレットをやめる" : "シークレットモード", "i-hide"]);
+  items.push(["del", "削除", "i-trash", "danger"]);
+  popMenu(anchor, isG ? `📁 ${esc(G)}` : esc(t.name), items, k => {
+    if (k === "rename") { hub.back = openTlList; return isG ? askFolder(G) : renameTl(t); }
+    if (k === "move") return setTimeout(() => tlmMove(anchor, id), 30);
+    if (k === "up" || k === "down") return tlmShift(id, k === "up" ? -1 : 1);
+    if (k === "fold") { foldGrp(G); return paintTlm(); }
+    if (k === "secret") { if (t.secret) { secretFromMenu(t); return paintTlm(); } hub.close(); return secretFromMenu(t); }
+    if (k === "del") { hub.back = openTlList; return isG ? askDelGroup(G) : askTrashTls([t.id]); }
+  });
+}
+$("#hubBody").addEventListener("click", e => {
+  if (!tlmOpen) return; const T = e.target;
+  if (T.closest("#tlmNewG")) { migGroups(); const name = newGroupName(); S.groups.push({ name, parent: "" }); S.opts.collapsed[name] = false; save(); renderAll(); hub.back = openTlList; return askFolder(name, true); }
+  if (T.closest("#tlmAdd")) { hub.close(); openSide(); return setTimeout(() => $("#addName")?.focus(), 300); }
+  if (T.closest("#tlmPick")) { pickState = pickState ? null : { tl: new Set(), grp: new Set() }; haptic("tick"); return paintTlm(); }
+  const act = T.closest("[data-tlm-act]"); if (act && pickState) { const k = act.dataset.tlmAct, ids = pickedTls().map(t => t.id);
+    if (k === "grp") { hub.back = openTlList; return pickGroup(); }
+    if (k === "share") { if (!ids.length) return toast("選んだグループの中にタイムラインがないよ"); return shareTls(ids); }
+    if (k === "del") { const { gs } = pickTops(); hub.back = openTlList; if (!ids.length && gs.length) return askDelGroup(gs[0]); return askTrashTls(ids, gs); } }
+  const more = T.closest("[data-tlm-more]"); if (more) return tlmMenu(more, more.dataset.tlmMore);
+  if (T.closest("[data-tlm-grip]")) return;
+  const row = T.closest(".tlm-row"); if (!row) return; const id = row.dataset.tlm, isG = id.startsWith("g:"), G = id.slice(2);
+  if (pickState) { const set = isG ? pickState.grp : pickState.tl, k = isG ? G : id; set.has(k) ? set.delete(k) : set.add(k); haptic("tick"); return paintTlm(); }
+  if (isG && !orderedTLs().some(t => inGroup(t, G))) return toast(`グループ「${G}」はまだ空っぽだよ。≡ でタイムラインをつまんで、この行に重ねると入るよ`);
+  hub.close(); if (isG) openMix(G); else if (id !== S.active || mixOn()) setActive(id);
+});
+$("#hubBody").addEventListener("keydown", e => { if (!tlmOpen || (e.key !== "Enter" && e.key !== " ")) return; const r = e.target.closest?.(".tlm-row"); if (r && e.target === r) { e.preventDefault(); r.click(); } });
+/* ≡ をつまんで上下に動かす。グループの行のまんなかに重ねると中へ、行のふちだとその前・後ろへ */
+(() => { let d = null, raf = 0;
+  const card = () => $("#hubSheet .share-card"), clear = () => document.querySelectorAll(".tlm-row.drop-in,.tlm-row.drop-before,.tlm-row.drop-after").forEach(r => r.classList.remove("drop-in", "drop-before", "drop-after"));
+  const look = () => { if (!d) return; clear(); d.tgt = null; const c = card(); d.row.style.transform = `translateY(${(d.y - d.y0) / d.z + (c.scrollTop - d.s0)}px)`;
+    const el = document.elementFromPoint(d.x, d.y)?.closest?.(".tlm-row"); if (!el || el === d.row) return;
+    const r = el.getBoundingClientRect(), f = (d.y - r.top) / r.height, isG = el.classList.contains("g"), how = isG ? (f < .28 ? "before" : f > .72 && d.id.startsWith("g:") ? "after" : "into") : (f < .5 ? "before" : "after");
+    if (d.id.startsWith("g:") && el.dataset.tlm === d.id) return; d.tgt = { id: el.dataset.tlm, how }; el.classList.add(how === "into" ? "drop-in" : "drop-" + how); };
+  const tick = () => { raf = 0; if (!d) return; const c = card(), r = c.getBoundingClientRect(), v = d.y < r.top + 70 ? -8 : d.y > r.bottom - 70 ? 8 : 0; if (v) { const b4 = c.scrollTop; c.scrollTop += v; if (c.scrollTop !== b4) look(); raf = requestAnimationFrame(tick); } };
+  $("#hubBody").addEventListener("pointerdown", e => { const g = e.target.closest("[data-tlm-grip]"); if (!g || !tlmOpen || e.button > 0) return; e.preventDefault();
+    const row = g.closest(".tlm-row"); d = { id: g.dataset.tlmGrip, row, x: e.clientX, y: e.clientY, y0: e.clientY, s0: card().scrollTop, z: row.currentCSSZoom || 1, moved: 0 };
+    row.classList.add("dragging"); document.body.classList.add("tl-lifting"); try { g.setPointerCapture(e.pointerId); } catch {} haptic("tick"); });
+  addEventListener("pointermove", e => { if (!d) return; d.x = e.clientX; d.y = e.clientY; if (Math.abs(d.y - d.y0) > 6) d.moved = 1; look(); if (!raf) raf = requestAnimationFrame(tick); }, true);
+  const end = cancel => { if (!d) return; const x = d; d = null; cancelAnimationFrame(raf); raf = 0; clear(); x.row.classList.remove("dragging"); x.row.style.transform = ""; document.body.classList.remove("tl-lifting");
+    if (!cancel && x.tgt) tlmDrop(x.id, x.tgt.id, x.tgt.how); else if (!x.moved) toast("≡ をつまんだまま上下に動かしてね"); };
+  addEventListener("pointerup", () => end(false), true); addEventListener("pointercancel", () => end(true), true);
+  document.addEventListener("touchmove", e => { if (d) e.preventDefault(); }, { passive: false });
+})();
 /* --- 選んで選択 --- */
 function tlPickStart(first) { pickState = { tl: new Set(first.tl ? [first.tl] : []), grp: new Set(first.grp ? [first.grp] : []) }; document.body.classList.add("tl-picking"); renderTabs(); paintPickBar(); haptic("tick"); }
 function tlPickEnd() { pickState = null; document.body.classList.remove("tl-picking"); $("#pickBar")?.remove(); renderTabs(); }
@@ -3316,7 +3525,7 @@ async function shareTls(ids) {
     <div style="display:flex;gap:8px;flex-wrap:wrap">${navigator.share ? `<button type="button" class="btn-accent" id="shGo">共有する（LINE・メールなど）</button>` : ""}<button type="button" class="${navigator.share ? "btn-ghost sm" : "btn-accent"}" id="shCopy">URLをコピー</button>${url.length <= 2200 ? `<button type="button" class="btn-ghost sm" id="shQR">QRコード</button>` : ""}</div>
     <p class="note" style="margin:0">URLの長さ: ${url.length.toLocaleString()}文字</p></div>`, b => {
     b.querySelector("#shGo")?.addEventListener("click", () => navigator.share({ title: "タイムラインを共有", url }).catch(() => {}));
-    b.querySelector("#shCopy").addEventListener("click", () => copyText(url));
+    b.querySelector("#shCopy").addEventListener("click", () => copyText(url, "URLをコピーしたよ"));
     b.querySelector("#shQR")?.addEventListener("click", async () => { hub.close(); $("#qrSheet").hidden = false; document.body.classList.add("sheet-open"); $("#qrBox").innerHTML = ""; qrUrl = url;
       try { const QR = await loadQR(); new QR($("#qrBox"), { text: url, width: 260, height: 260, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QR.CorrectLevel.L }); $("#qrInfo").innerHTML = `${tls.map(t => `「${esc(t.name)}」`).join("")}の <b>${sent}件</b>`; } catch { $("#qrBox").innerHTML = `<p class="lk-hint">QRを作る道具を読み込めなかったよ</p>`; } }); });
 }
@@ -3588,8 +3797,16 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.4.0";
 const NEWS = [
+  ["1.4.0", "2026-11-30", "カレンダーができたよ", [
+    "下のバーに「カレンダー」。書くときに🗓で日付をつけると、どのタイムラインから書いても1つのカレンダーのその日に1行目が載るよ。押すと元のツイートへ",
+    "「11:50 美容院予定」みたいに先頭に時刻を書くと、同じ日の中で時間順に並ぶの。「○月をタイムラインで見る」でその月のツイートだけを並べられるよ",
+    "お知らせ（予約・スヌーズ）は、カレンダーの右上の🔔に引っ越したよ",
+    "タブの左はしの ☰ で、タイムラインを一覧で編集できるように（並べ替え・グループに入れる・まとめて操作）",
+    "YouTubeの字幕はタイムラインではいつも消して、全画面のCCボタンでだけ出すように",
+    "YouTubeが止まる・動くをくり返すことがあったのを直したよ。端末が自動再生を止めているときは、理由を伝えてタップで再生にするの",
+  ]],
   ["1.3.1", "2026-11-29", "iPhoneの直しとグループをしまう", [
     "iPhoneで動画が自動再生されないことがあったのを直したよ。止められたときは、画面をさわると動くの",
     "Xの動画の残り時間が正しく出るように",
@@ -4008,6 +4225,7 @@ function startEdit(p) {
   const card = document.querySelector(`#feed .post[data-id="${p.id}"]`) || document.querySelector(`#feed2 .post[data-id="${p.id}"]`); if (!card) return;
   card.querySelector(".post-text")?.remove();
   card.querySelector(".slot").insertAdjacentHTML("beforebegin", `<div class="edit-box"><textarea rows="3" maxlength="2000" aria-label="ツイートの文">${esc(p.text || "")}</textarea>
+    <label class="edit-cal">🗓 カレンダーの日付 <input type="date" value="${p.calDate || ""}" aria-label="カレンダーに載せる日（空なら載せない）"></label>
     <div class="edit-acts"><button type="button" class="btn-ghost sm" data-act="edit-cancel">やめる</button><button type="button" class="btn-accent" data-act="edit-save">保存</button></div></div>`);
   const ta = card.querySelector(".edit-box textarea"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
@@ -4869,7 +5087,7 @@ async function makeQR() {
 }
 $("#qrMake").addEventListener("click", makeQR);
 const closeQR = () => { $("#qrSheet").hidden = true; document.body.classList.remove("sheet-open"); };
-$("#qrClose").addEventListener("click", closeQR); $("#qrDone").addEventListener("click", closeQR); $("#qrCopy").addEventListener("click", () => qrUrl && copyText(qrUrl));
+$("#qrClose").addEventListener("click", closeQR); $("#qrDone").addEventListener("click", closeQR); $("#qrCopy").addEventListener("click", () => qrUrl && copyText(qrUrl, "URLをコピーしたよ"));
 async function readQRLink(pasted) {
   const h = pasted || location.hash; if (!h.startsWith("#imp=")) return;
   if (!pasted) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
@@ -5041,9 +5259,9 @@ const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 (() => { const orig = Element.prototype.animate; const BOUNCY = e => typeof e === "string" && (/^linear\(/.test(e) && /1\.[0-9]/.test(e) || (/cubic-bezier\(([^)]*)\)/.test(e) && e.match(/cubic-bezier\(([^)]*)\)/)[1].split(",").map(Number).some((v, i) => (i === 1 || i === 3) && v > 1.05)));
   const SUB = { soft: ["linear(0,.011,.045 2.5%,.18,.39 9%,.68 15.5%,.88 21%,1.002 27%,1.04 32%,1.05 36%,1.045 40%,1.02 48%,1.004 58%,.998 70%,1)", 1.1], snap: ["cubic-bezier(.22,1,.36,1)", .9], float: ["cubic-bezier(.16,1,.3,1)", 1.35], kyu: ["linear(0,.06,.25 6%,.6 13%,.9 20%,1.03 26%,1.025 31%,.995 40%,1)", .75] };
   Element.prototype.animate = function (kf, o) { try { const m = S && S.opts && S.opts.bounce || "soft"; if (m !== "now" && o && typeof o === "object" && BOUNCY(o.easing)) { const [ez, k] = SUB[m]; o = { ...o, easing: ez, duration: (o.duration || 300) * k }; } } catch {} return orig.call(this, kf, o); }; })();
-const hub = { open(title, html, wire) { $("#hubTitle").textContent = title; $("#hubBody").innerHTML = html; $("#hubSheet").hidden = false; document.body.classList.add("sheet-open");
+const hub = { back: null, open(title, html, wire) { tlmOpen = false; $("#hubTitle").textContent = title; $("#hubBody").innerHTML = html; $("#hubSheet").hidden = false; document.body.classList.add("sheet-open");
     const c = $("#hubSheet .share-card"), sp = { fast: .6, normal: 1, slow: 1.7 }[S.opts.popSpeed || "normal"]; if (!reduceMotion()) c.animate([{ transform: "translateY(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420 * sp, easing: "cubic-bezier(.2,.8,.3,1)" }); wire && wire($("#hubBody")); },
-  close() { popClose($("#hubSheet"), () => { $("#hubSheet").hidden = true; document.body.classList.remove("sheet-open"); }); } };
+  close() { if (tlmOpen) { tlmOpen = false; if (pickState) tlPickEnd(); } popClose($("#hubSheet"), () => { $("#hubSheet").hidden = true; document.body.classList.remove("sheet-open"); const f = hub.back; hub.back = null; if (f) f(); }); } };
 /* ポップアップの閉じ方と速さ（設定で選べる） */
 function popClose(sheet, done) {
   const card = sheet.querySelector(".share-card"); if (!card || reduceMotion() || sheet._closing) return done();
@@ -5076,6 +5294,61 @@ function upcoming() { const now = Date.now(); const a = [];
 function paintNotifN() { const n = upcoming().length + (backupDue() ? 1 : 0); ["#bNotifN", "#navNotifN"].forEach(sel => { const el = $(sel); if (!el) return; el.hidden = !n; el.textContent = n > 9 ? "9+" : n; }); }
 const whenTxt = at => new Date(at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
 const postTitle = p => (p.text || (p.embed && (p.embed.title || p.embed.url)) || (p.media && p.media.title) || "ツイート").split("\n")[0].slice(0, 60);
+/* ===== カレンダー（試作24）: 日付をつけたツイートを、1つの共通カレンダーに1行目で載せる ===== */
+let calView = "", calSel = "", calYM = null;
+const pad2 = n => String(n).padStart(2, "0");
+const isoDay = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const calMD = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const calTime = p => { const m = /^\s*(\d{1,2})[:：](\d{2})\s*/.exec(postTitle(p)); return m ? { h: pad2(m[1]) + ":" + m[2], rest: postTitle(p).slice(m[0].length) || postTitle(p) } : null; };
+const calLine = p => { const t = calTime(p); return t ? { tm: t.h, tx: t.rest } : { tm: "", tx: postTitle(p) }; };
+const calOrder = (a, b) => (a.calDate || "").localeCompare(b.calDate || "") || (calTime(a)?.h || "").localeCompare(calTime(b)?.h || "") || (a.at || 0) - (b.at || 0);
+const calPosts = pre => S.posts.filter(p => p.calDate && p.calDate.startsWith(pre) && visPost(p)).sort(calOrder);
+function calChip(p) { return p.calDate ? `<button type="button" class="rel-chip cal-chip" data-act="calgo" title="カレンダーで見る">🗓 ${calMD(p.calDate)}</button>` : ""; }
+function setCompCal(v) { const i = $("#compCal"); if (!i) return; i.value = v || ""; $("#calRow").hidden = !v; $("#calBtn").classList.toggle("on", !!v); $("#calBtn").setAttribute("aria-expanded", String(!!v)); }
+function calHTML() {
+  const [y, m] = calYM, today = isoDay(new Date()), pre = `${y}-${pad2(m + 1)}`, list = calPosts(pre), by = {};
+  list.forEach(p => (by[p.calDate] ||= []).push(p));
+  const f = new Date(y, m, 1), st = new Date(y, m, 1 - f.getDay()), weeks = Math.ceil((f.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  let cells = "";
+  for (let i = 0; i < weeks * 7; i++) { const d = new Date(st); d.setDate(st.getDate() + i); const iso = isoDay(d), ev = (by[iso] || (d.getMonth() !== m ? S.posts.filter(p => p.calDate === iso && visPost(p)).sort(calOrder) : []));
+    cells += `<button type="button" class="cal-cell ${d.getMonth() !== m ? "out" : ""} ${iso === today ? "today" : ""} ${iso === calSel ? "csel" : ""}" data-cday="${iso}" aria-label="${d.getMonth() + 1}月${d.getDate()}日${ev.length ? ` ${ev.length}件` : ""}"><span class="n">${d.getDate()}</span>${ev.slice(0, 2).map(p => { const l = calLine(p); return `<span class="cal-ev" style="background:${tlById(p.tl).color}" title="${l.tm ? l.tm + " " : ""}${esc(l.tx)}">${esc(l.tx)}</span>`; }).join("")}${ev.length > 2 ? `<span class="cal-more">+${ev.length - 2}</span>` : ""}</button>`; }
+  const sd = new Date(calSel + "T00:00"), day = S.posts.filter(p => p.calDate === calSel && visPost(p)).sort(calOrder), nN = upcoming().length + (backupDue() ? 1 : 0);
+  return `<div class="cal"><div class="cal-top"><b class="cal-ym"><small>${y}年</small>${m + 1}月</b><button type="button" class="cal-bell" data-cbell aria-label="お知らせ（予約・スヌーズ）" title="お知らせ">🔔${nN ? `<em>${nN > 9 ? "9+" : nN}</em>` : ""}</button><button type="button" data-cmv="-1" aria-label="前の月">‹</button><button type="button" class="cal-today" data-ctoday>今日</button><button type="button" data-cmv="1" aria-label="次の月">›</button></div>
+    <div class="cal-wk">${"日月火水木金土".split("").map(w => `<span>${w}</span>`).join("")}</div><div class="cal-grid">${cells}</div>
+    <div class="cal-day"><h3>${sd.getMonth() + 1}月${sd.getDate()}日（${"日月火水木金土"[sd.getDay()]}）${calSel === today ? " 今日" : ""}</h3>
+    ${day.length ? `<div class="hub-rows">${day.map(p => { const l = calLine(p); return `<div class="hub-row" data-copen="${p.id}" role="button" tabindex="0"><span class="tm">${l.tm || "終日"}</span><span class="tx"><b>${esc(l.tx)}</b><small>「${esc(tlById(p.tl).name)}」</small></span><span class="ic" style="background:${tlById(p.tl).color};width:8px;height:28px;border-radius:4px"></span></div>`; }).join("")}</div>` : `<div class="hub-empty" style="padding:14px">この日はまだ何もないよ</div>`}
+    <button type="button" class="cal-write" data-cwrite>＋ ${sd.getMonth() + 1}/${sd.getDate()} に書く</button></div>
+    <button type="button" class="cal-month" data-cmonth>${m + 1}月をタイムラインで見る（${list.length}件）</button></div>`;
+}
+function paintCal() { const c = $("#hubSheet .share-card"), sc = c.scrollTop; $("#hubBody").innerHTML = calHTML(); c.scrollTop = sc; }
+function openCal(date, focusId) {
+  const d = date || calSel || isoDay(new Date()); calSel = d; calYM = [+d.slice(0, 4), +d.slice(5, 7) - 1];
+  hub.open("カレンダー", calHTML());
+  if (focusId) setTimeout(() => { const r = document.querySelector(`#hubBody [data-copen="${focusId}"]`); r && r.scrollIntoView({ block: "nearest" }); }, 60);
+}
+/* カレンダーの中の操作（一度だけつなぐ。開くたびに足すと二重に動くため） */
+{ const b = $("#hubBody");
+    b.addEventListener("click", e => { if ($("#hubTitle").textContent !== "カレンダー") return; const t = e.target.closest("[data-cday],[data-cmv],[data-ctoday],[data-cbell],[data-copen],[data-cwrite],[data-cmonth]"); if (!t) return; const ds = t.dataset;
+      if (ds.cday) { calSel = ds.cday; const [yy, mm] = [+ds.cday.slice(0, 4), +ds.cday.slice(5, 7) - 1]; if (yy !== calYM[0] || mm !== calYM[1]) calYM = [yy, mm]; paintCal(); return; }
+      if (ds.cmv) { let [y, m] = calYM; m += +ds.cmv; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } calYM = [y, m]; paintCal(); return; }
+      if (ds.ctoday !== undefined) { calSel = isoDay(new Date()); calYM = [+calSel.slice(0, 4), +calSel.slice(5, 7) - 1]; paintCal(); return; }
+      if (ds.cbell !== undefined) { openNotif(); return; }
+      if (ds.copen) { const p = S.posts.find(x => x.id === ds.copen); if (p) { hub.close(); calJump(p); } return; }
+      if (ds.cwrite !== undefined) { const d = calSel; hub.close(); setTimeout(() => { openCompose(); setCompCal(d); }, 160); return; }
+      if (ds.cmonth !== undefined) { calView = `${calYM[0]}-${pad2(calYM[1] + 1)}`; hub.close(); if (query) { query = ""; $("#searchBox").value = ""; $("#searchX").hidden = true; } renderFeed(); scrollTo({ top: 0 }); } });
+    b.addEventListener("keydown", e => { if ($("#hubTitle").textContent !== "カレンダー") return; const r = e.target.closest?.("[data-copen]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); } }); }
+/* カレンダーで押したツイートの、元のタイムラインへ飛んで光らせる */
+function calJump(p) { calView = ""; if (p.tl !== S.active || mixOn()) setActive(p.tl); else renderFeed();
+  setTimeout(() => { const el = document.querySelector(`#feed .post[data-id="${p.id}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } else toast("このツイートは今は出てないよ（スヌーズ・予約中かも）"); }, 200); }
+/* 「○月のタイムライン」: 元のツイートを毎回集めて並べる（連動）。元を書き直す・消すと、ここにもそのまま反映される */
+function renderCalFeed(feed) {
+  const [y, m] = calView.split("-").map(Number), list = calPosts(calView);
+  feed.insertAdjacentHTML("beforeend", `<div class="cal-feed-head"><span>🗓 <b>${y}年${m}月</b>のカレンダー ${list.length} 件（すべてのタイムラインから）</span><button type="button" class="btn-ghost sm" id="calFeedBack">カレンダーに戻る</button><button type="button" class="btn-ghost sm" id="calFeedClose">閉じる</button></div>`);
+  if (!list.length) { feed.insertAdjacentHTML("beforeend", `<div class="empty"><h3>この月はまだ何もないよ</h3><p>書くときに🗓で日付をつけると、ここに集まるよ。</p></div>`); return; }
+  let last = ""; list.forEach(p => { if (p.calDate !== last) { last = p.calDate; const d = new Date(p.calDate + "T00:00"); feed.insertAdjacentHTML("beforeend", `<div class="stack-bar">${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）</div>`); } feed.append(postCard(p)); });
+  const end = document.createElement("div"); end.className = "feed-end"; end.textContent = `${m}月のカレンダーは以上 ${list.length} 件`; feed.append(end);
+}
+document.addEventListener("click", e => { if (e.target.closest("#calFeedClose")) { calView = ""; renderFeed(); scrollTo({ top: 0 }); } else if (e.target.closest("#calFeedBack")) { const v = calView; calView = ""; renderFeed(); openCal(calSel && calSel.startsWith(v) ? calSel : v + "-01"); } });
 function openNotif() {
   const L = upcoming(); const K = { sched: ["⏰", "#1d9bf0", "予約"], snooze: ["💤", "#7856ff", "スヌーズ"], rel: ["📅", "#ff7a00", "公開日"] };
   const bk = backupDue() ? `<div class="hub-row bk-row"><span class="ic" style="background:#f4212e">⛨</span><span class="tx"><b>データのバックアップをしよう</b><small>${S.lastExportAt ? `最後に保存してから ${Math.floor((Date.now() - S.lastExportAt) / 864e5)} 日たったよ` : "まだ一度もファイルに保存してないよ"}</small></span><button type="button" class="btn-accent sm" data-bk="1">保存する</button></div>` : "";
@@ -5093,13 +5366,18 @@ function openMarks() {
       else setTimeout(() => { const el = document.querySelector(`#feed .post[data-id="${p.id}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } }, 200); }));
 }
 const openFind = () => { scrollTo({ top: 0, behavior: "smooth" }); document.body.classList.remove("hd-hide"); const b = $("#searchBar"); b.classList.add("open"); setTimeout(() => $("#searchBox").focus(), 60); };
+$("#bCal").addEventListener("click", () => openCal()); $("#navCal").addEventListener("click", () => openCal());
+$("#calBtn").addEventListener("click", () => { const r = $("#calRow"); if (r.hidden) { setCompCal($("#compCal").value || isoDay(new Date())); } else setCompCal(""); });
+$("#calClear").addEventListener("click", () => setCompCal(""));
+$("#compCal").addEventListener("change", e => setCompCal(e.target.value));
 $("#bFind").addEventListener("click", openFind); $("#bWatch").addEventListener("click", openWatch); $("#bNotif").addEventListener("click", openNotif); $("#bMarks").addEventListener("click", openMarks);
 $("#navWatch").addEventListener("click", openWatch); $("#navNotif").addEventListener("click", openNotif); $("#navMarks").addEventListener("click", openMarks);
 /* ヘルプ: 使い方と注意をアプリの中に（電波がなくても読める）。注意書きの「くわしく」から、その節を開く */
 const HELP = [
   ["start", "はじめかた", `<p>右下の ＋（PCは左の「ツイートする」）で、YouTube・X などのURLを貼って「ツイート」。カードになって並ぶよ。上のタブの右の ＋ でタイムラインを増やせるの。</p><p>ホーム画面に追加すると、アプリのように全画面で開けて、データも消えにくくなるよ。</p>`],
   ["screen", "画面の見方", `<ul><li><b>左上のアイコン</b>: アカウント画面（設定・ゴミ箱・データの守り方など）</li><li><b>タブ</b>: タイムラインの切り替え。左右にスワイプでも切り替わるよ</li><li><b>ツイートの右上の ⋯</b>: 並べ替え・編集・文をコピー・移動・あとでまた見る・ゴミ箱</li><li><b>ハートを長押し</b>: 絵文字でリアクション</li><li><b>動画</b>: 真ん中に来たものだけ再生。タップで一時停止、長押しで2倍速</li><li><b>本文を長押し</b>: 文字を選んでコピーできるよ</li><li><b>二本指でつまむ</b>: グリッド表示と切り替え。全画面の画像では拡大（ダブルタップでも）</li><li><b>下のバー</b>: ホーム・さがす・見る・お知らせ・しおり</li></ul>`],
-  ["folder", "グループ", `<ul><li><b>メニュー</b>: タブ（PCは左の一覧も）を長押しして、動かさずに離すと「選んで選択・名前変更・シークレットモード・削除」が出るよ。PCは右クリックでも出るの</li><li><b>まとめる</b>: 長押しして持ち上げて、ほかのタブに重ねて離す。または「選んで選択」でいくつか選んで「グループ化」</li><li><b>グループの中にグループ</b>: グループのタブも長押しで持ち上げて、別のグループに重ねられるよ</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムライン（中のグループの分も）が新しい順にまざって並ぶよ</li><li><b>中を開く</b>: もう一度グループのタブを押すと、中のタブが並ぶの</li><li><b>出す</b>: 中のタブを長押しして、外（下）へ引っぱると1つ外側へ出るよ</li><li><b>空のグループ</b>: 管理の「グループを作る」で作れるよ</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
+  ["folder", "グループ", `<ul><li><b>一覧で編集</b>: タブのいちばん左の ☰ を押すと、タイムラインとグループが縦にならんだ一覧が出るよ。行の右の ≡ をつまんで上下に動かすと並べ替え、グループの行に重ねると中に入るの。… から「名前変更・グループへ移動・1つ上へ／下へ・削除」、上の「選ぶ」でまとめてグループ化・共有・削除もできるよ</li><li><b>メニュー</b>: タブ（PCは左の一覧も）を長押しして、動かさずに離すと「選んで選択・名前変更・シークレットモード・削除」が出るよ。PCは右クリックでも出るの</li><li><b>まとめる</b>: 長押しして持ち上げて、ほかのタブに重ねて離す。または「選んで選択」でいくつか選んで「グループ化」</li><li><b>グループの中にグループ</b>: グループのタブも長押しで持ち上げて、別のグループに重ねられるよ</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムライン（中のグループの分も）が新しい順にまざって並ぶよ</li><li><b>中を開く</b>: もう一度グループのタブを押すと、中のタブが並ぶの</li><li><b>出す</b>: 中のタブを長押しして、外（下）へ引っぱると1つ外側へ出るよ</li><li><b>空のグループ</b>: 管理の「グループを作る」で作れるよ</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
+  ["calendar", "カレンダー", `<ul><li><b>日付をつける</b>: 書くときに 🗓 を押して日付を選ぶと、どのタイムラインから書いても、1つのカレンダーのその日にツイートの1行目が載るよ。カレンダーの日を押して「この日に書く」でもOK</li><li><b>時刻</b>: 1行目の最初に「11:50」のように書くと、同じ日の中で時間順に並ぶよ</li><li><b>見る</b>: 下のバー（PCは左）の「カレンダー」。マスや下の一覧の行を押すと、元のツイートへ飛ぶよ</li><li><b>月のタイムライン</b>: 「○月をタイムラインで見る」で、その月に載ってるツイートだけを並べて見られるの。元のツイートを書き直したり消したりすると、ここにもそのまま反映されるよ</li><li><b>日付を変える・外す</b>: ツイートの ⋯ →「文を編集」で日付も変えられるよ。空にするとカレンダーから外れるの</li><li><b>お知らせ</b>: 予約・スヌーズのお知らせは、カレンダーの右上の 🔔 に入ったよ</li></ul>`],
   ["sort", "並び順", `<p>タイムラインの上の「並び」で、自分で並べた順・投稿日・更新日・いいね数・視聴回数から選べるよ。横のボタンで昇順と降順が入れ替わるの。並び方はタイムラインごとに覚えてるよ。</p>`],
   ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「ファイルで保存」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → データ →「ファイルで保存」。戻すときは「ファイルから読み込む」。1日1回の「自動の控え」からも戻せるよ。</p>`],
   ["secret", "シークレットとロック", `<div class="warn"><p><b>どちらも「目隠し」だよ。</b>データはブラウザの中に普通に保存されているから、詳しい人が調べれば見えるの。本当に守りたいものは、パスワードをかけて共有したファイルにしてね（本物の暗号化だよ）。</p></div><ul><li><b>シークレット</b>: 選んだタイムラインを、ふつうのホームのタブ・検索・今日の1本のどこにも出さないようにする。合言葉はタイムラインごとに、4桁の番号か好きな文字で決められるよ。合言葉を入れると「シークレットのホーム」に切り替わって、同じ合言葉のタイムラインだけが並ぶの</li><li><b>合言葉を忘れたら</b>: 取り出す方法はないの。シークレットのページの「合言葉を忘れたとき」から、開けないタイムラインを中身ごと消すことだけできるよ</li><li><b>かんたんロック</b>: 開くときに4桁の番号を聞く。忘れると開けなくなるから、先に共有しておいてね</li></ul>`],
@@ -5739,6 +6017,7 @@ const vW = () => [...players.keys()].find(k => $("#vStage").contains(k));
 let vcRemain = true, vcT = 0, vcMarkSig = "";
 function paintVCtl() {
   const w = vW(), pl = w && players.get(w), ok = !!(pl && w._span && w._getT && pl.seek && !w.classList.contains("no-seek"));
+  { const cp = vList[vIdx], yt = !!(cp && cp.embed && cp.embed.kind === "youtube" && !cp.media); $("#vCC").hidden = !yt; $("#vCC").setAttribute("aria-pressed", !!S.opts.vCaps); $("#vCC").classList.toggle("on", !!S.opts.vCaps); }
   $("#vCtl").hidden = !ok; $("#vAB").hidden = !ok || !!vList[vIdx]?.clip; $("#vMarkList").hidden = !ok; $("#vVolRow").hidden = !(ok && VOL_OK); $("#viewer").classList.toggle("has-ctl", ok);
   if (!ok) return; const p = vList[vIdx], span = w._span() || 1, t = Math.min(w._getT() || 0, span);
   $("#vSeek .vs-fill").style.width = `${t / span * 100}%`; $("#vSeek").setAttribute("aria-valuetext", `${fmt(t)} / ${fmt(span)}`);
@@ -5855,6 +6134,8 @@ const vGo = d => {
 };
 $("#vPrev").addEventListener("click", () => vGo(-1)); $("#vNext").addEventListener("click", () => vGo(1));
 $("#vClose").addEventListener("click", closeViewer);
+$("#vCC").addEventListener("click", () => { S.opts.vCaps = !S.opts.vCaps; save(); capHooks.forEach(f => f()); paintVCtl(); haptic("tick");
+  toast(S.opts.vCaps ? "全画面で字幕を出すよ（字幕のない動画では出ないの。タイムラインではいつも消してるよ）" : "字幕を消したよ"); });
 $("#vFull").addEventListener("click", () => {
   const v = $("#viewer");
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});

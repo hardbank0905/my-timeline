@@ -1299,7 +1299,43 @@ body.sheet-open{overflow:hidden}
 body.tl-picking #fab{display:none}
 body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav-item.picked,body.tl-picking .nav-group.picked{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .tab-list{flex:0 0 48px;min-width:48px;padding:0;position:sticky;left:0;z-index:3;background:var(--bg);color:var(--fg);display:grid;place-items:center;box-shadow:6px 0 8px -6px rgba(0,0,0,.18)}
-.tab-list svg{width:22px;height:22px}
+.tab-list svg{width:16px;height:16px}
+/* 案E: 入口は文字つきの「✎ 編集」 */
+.tab-list{flex:0 0 auto;min-width:0;padding:0 8px 0 10px;display:flex;align-items:center}
+.tab-list span{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--line-strong,var(--line));border-radius:999px;padding:3px 10px 3px 8px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--fg)}.tab-list span svg{color:var(--accent)}
+/* タブの並べ替え: 入る場所に線を出す */
+.tab.drop-before,.tab-grp.drop-before{box-shadow:inset 3px 0 0 var(--accent)}.tab.drop-after,.tab-grp.drop-after{box-shadow:inset -3px 0 0 var(--accent)}
+.nav-item.drop-before,.nav-group.drop-before{box-shadow:inset 0 3px 0 var(--accent)}.nav-item.drop-after,.nav-group.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
+/* 案E: 編集画面（アイコンが並ぶ） */
+#hubSheet .share-card:has(.tlg-grid){min-height:min(72dvh,640px)}
+.tlg-bar{display:flex;align-items:center;gap:8px}.tlg-bar .btn-accent{margin-left:auto;flex:none}.tlg-bar .btn-ghost{display:inline-flex;align-items:center;gap:2px;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlg-bar input{flex:1;min-width:0;font-weight:800;font-size:16px;text-align:center}.tlg-where{font-weight:700;color:var(--muted);font-size:13px}
+.tlg-hint{margin:0}
+.tlg-out{display:flex;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line-strong,var(--line));border-radius:14px;padding:10px;font-size:13px;color:var(--muted);font-weight:700}
+.tlg-out.hot{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tlg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:16px 6px;padding:10px 0 24px}
+.tlg-tile{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:14px;padding:6px 0 2px;min-width:0}
+.tlg-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tlg-tile .tlg-av,.tlg-float .tlg-av{width:58px;height:58px;font-size:22px}
+.tlg-fold,.tlg-plus{width:58px;height:58px;border-radius:18px;background:var(--bg-soft);box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:7px;place-items:center}
+.tlg-fold .mini-av{width:20px;height:20px;font-size:9px}
+.tlg-plus{display:grid;grid-template-columns:1fr;grid-template-rows:1fr;font-size:26px;color:var(--muted)}
+.tlg-lb{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}.tlg-lb .sec-mark{width:12px;height:12px;vertical-align:-2px;margin-left:2px}
+.tlg-tile small{font-size:10px;color:var(--muted);line-height:1.2}
+.tlg-x{position:absolute;top:0;left:calc(50% - 38px);width:22px;height:22px;border-radius:50%;background:var(--muted);color:var(--bg);border:2px solid var(--bg);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0;z-index:2;cursor:pointer}
+.tlg-tile .tlg-av,.tlg-tile .tlg-fold{animation:tlgJig .3s ease-in-out infinite alternate}.tlg-tile:nth-child(2n) .tlg-av,.tlg-tile:nth-child(2n) .tlg-fold{animation-delay:-.15s}
+@keyframes tlgJig{from{rotate:-2deg}to{rotate:2deg}}
+.tlg-tile.ghost{opacity:.25}.tlg-tile.ghost .tlg-av,.tlg-tile.ghost .tlg-fold{animation:none}
+.tlg-tile.merge .tlg-av,.tlg-tile.merge .tlg-fold{outline:3px solid var(--accent);outline-offset:4px;animation:none;scale:1.08}
+.tlg-tile.ins-before::before,.tlg-tile.ins-after::after{content:"";position:absolute;top:8px;height:58px;width:4px;border-radius:2px;background:var(--accent)}
+.tlg-tile.ins-before::before{left:-4px}.tlg-tile.ins-after::after{right:-4px}
+.tlg-float{position:fixed;z-index:300;pointer-events:none;translate:-50% -50%;scale:1.15;filter:drop-shadow(0 10px 20px rgba(0,0,0,.3))}
+.tlg-scrim{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.25)}
+.tlg-card{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));z-index:97;background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:14px;display:flex;flex-direction:column;gap:10px}
+.tlg-row{display:flex;gap:8px;align-items:center}.tlg-row input{flex:1;min-width:0}.tlg-row .btn-accent{margin-left:auto}
+.tlg-acts{display:flex;flex-wrap:wrap;gap:6px}.tlg-acts .btn-ghost{display:inline-flex;align-items:center;gap:4px}.tlg-acts .danger{color:var(--danger)}
+.tlg-kind{display:flex;gap:6px}.tlg-kind button{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:6px;font-weight:700;color:var(--fg);background:var(--bg)}.tlg-kind button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+@media (prefers-reduced-motion:reduce){.tlg-tile .tlg-av,.tlg-tile .tlg-fold{animation:none}}
 .nav-label{display:flex;align-items:center;justify-content:space-between;gap:6px}.nav-edit{color:var(--accent);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.nav-edit:hover{background:var(--bg-soft)}
 .tlm-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.tlm-bar .btn-ghost{padding:6px 11px;white-space:nowrap;flex:none}#hubSheet .share-card:has(.tlm-list){min-height:min(72dvh,640px)}.tlm-bar .btn-ghost{display:inline-flex;align-items:center;gap:4px}.tlm-bar .btn-ghost.on{border-color:var(--accent);color:var(--accent)}
 .tlm-hint{margin:0}
@@ -1419,7 +1455,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 <div class="app" id="app">
   <nav class="nav" aria-label="メイン">
     <div class="brand"><button class="avatar brand-me" id="brandMe" aria-label="自分のメニュー">私</button><span class="label">マイタイムライン</span></div>
-    <div class="nav-label">タイムライン<button type="button" class="nav-edit" id="navTlList">一覧で編集</button></div>
+    <div class="nav-label">タイムライン<button type="button" class="nav-edit" id="navTlList">編集</button></div>
     <div id="navList"></div>
     <div class="nav-spacer"></div>
     <button class="nav-item" id="navWatch"><svg class="i"><use href="#i-watch"/></svg><span class="label">見る</span></button>
@@ -1489,11 +1525,11 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="sheet-backdrop" id="backdrop"></div>
   <aside class="side" id="side" aria-label="タイムライン管理">
     <div style="display:flex;justify-content:flex-end"><button class="mini side-close" id="sideClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></div>
-    <section class="card">
+    <section class="card" hidden>
       <h2>タイムライン管理</h2>
       <p>名前はその場で書き換え。左のつまみをドラッグか ↑↓ で並べ替え。</p>
       <ul class="tl-list" id="tlList"></ul><datalist id="grpList"></datalist>
-      <p class="note" style="margin:0">タブのいちばん左の ☰（PCは左の「一覧で編集」）で一覧を開くと、並べ替え・グループへの出し入れ・名前変更・削除がまとめてできるよ。タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られるよ。名前の横の ▸（中が右に並んでいる印）を押すと、中のタブをしまえる（▾ でまた出せる）の。PCの左の一覧は ▾ / ▸ だよ</p>
+      <p class="note" style="margin:0">（この欄は前の版のもの。今はタブの左はしの「✎ 編集」で直せるよ）タブのいちばん左の ☰（PCは左の「一覧で編集」）で一覧を開くと、並べ替え・グループへの出し入れ・名前変更・削除がまとめてできるよ。タブを長押しするとメニュー（選んで選択・名前変更・シークレット・削除）。長押ししたままほかのタブに重ねると「グループ」にまとまるよ。下の欄に同じグループ名を入れてもOK。グループのタブを押すと中をまぜて見られるよ。名前の横の ▸（中が右に並んでいる印）を押すと、中のタブをしまえる（▾ でまた出せる）の。PCの左の一覧は ▾ / ▸ だよ</p>
       <form class="add-row" id="addForm">
         <input id="addName" placeholder="新しいタイムライン名" maxlength="20">
         <button class="btn-accent" id="addBtn">追加</button>
@@ -1808,7 +1844,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作28-2（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作29（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2528,7 +2564,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作28-2";
+const DIAG_BUILD = "試作29";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2883,7 +2919,7 @@ function renderTabs() {
   walk("", 0); TL.forEach(t => { if (!items.some(x => x.t === t) && !grpOf(t)) items.push({ t, d: 0 }); });
   const isOn = t => t.id === S.active && !mx;
   const un = t => { const n = unseenOf(t.id); return n ? `<span class="unseen" data-un="${t.id}" aria-label="まだ見てない ${n} 件">${n > 99 ? "99+" : n}</span>` : `<span class="unseen" data-un="${t.id}" hidden></span>`; };
-  $("#tabs").innerHTML = `<button class="tab tab-list" id="tabList" aria-label="タイムラインの一覧と編集" title="一覧で並べ替え・グループ・名前・削除"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>` + items.map(({ t, g, d }) => g ? grpHead(g, d, "tab") : `<button class="tab ${isOn(t) ? "on" : ""} ${d ? "in-grp d" + Math.min(d, 3) : ""}${pkT(t.id)}" role="tab" aria-selected="${isOn(t)}" data-tl="${t.id}">${chk(pk && pk.tl.has(t.id))}${esc(t.name)}${lockMark(t)}${un(t)}</button>`).join("") + `<button class="tab tab-add" id="tabAdd" aria-label="タイムラインを追加">＋</button>`;
+  $("#tabs").innerHTML = `<button class="tab tab-list" id="tabList" aria-label="タイムラインを編集" title="並べ替え・グループ・名前・削除"><span><svg class="i"><use href="#i-edit"/></svg>編集</span></button>` + items.map(({ t, g, d }) => g ? grpHead(g, d, "tab") : `<button class="tab ${isOn(t) ? "on" : ""} ${d ? "in-grp d" + Math.min(d, 3) : ""}${pkT(t.id)}" role="tab" aria-selected="${isOn(t)}" data-tl="${t.id}">${chk(pk && pk.tl.has(t.id))}${esc(t.name)}${lockMark(t)}${un(t)}</button>`).join("") + `<button class="tab tab-add" id="tabAdd" aria-label="タイムラインを追加">＋</button>`;
   $("#navList").innerHTML = items.map(({ t, g, d }) => g ? grpHead(g, d, "nav") : `<button class="nav-item ${isOn(t) ? "on" : ""} ${d ? "in-grp" : ""}${pkT(t.id)}" data-tl="${t.id}" title="${esc(t.name)}" style="--d:${d}">${chk(pk && pk.tl.has(t.id))}${tlAvatar(t, "mini-av")}<span class="label">${esc(t.name)}${lockMark(t)}</span>${un(t)}<span class="count">${postsOf(t.id).length}</span></button>`).join("");
   $("#compTl").innerHTML = TL.map(t => `<option value="${t.id}" ${t.id === S.active ? "selected" : ""}>送り先: ${esc(t.name)}</option>`).join("");
   paintMe(); applyTlTheme(); renderStats(); renderScope(); requestAnimationFrame(() => placeInk(from));
@@ -3154,7 +3190,7 @@ document.addEventListener("click", e => {
 });
 $("#navTlList").addEventListener("click", () => openTlList());
 $("#addGrpBtn").addEventListener("click", () => { migGroups(); const v = $("#addName").value.trim().slice(0, 12); if (v && gInfo(v)) return toast("その名前のグループはもうあるよ"); const name = v || newGroupName(); S.groups.push({ name, parent: "" }); $("#addName").value = ""; save(); renderAll(); if (v) toast(`グループ「${name}」を作ったよ。タブを長押しして重ねると入るよ`); else askFolder(name, true); });
-$("#tabs").addEventListener("click", e => { if (e.target.closest("#tabList")) return openTlList(); if (e.target.closest("#tabAdd")) { openSide(); setTimeout(() => $("#addName").focus(), 260); } });
+$("#tabs").addEventListener("click", e => { if (e.target.closest("#tabList")) return openTlList(); if (e.target.closest("#tabAdd")) { openTlList(); tlgCard = { add: "tl" }; paintTlm(); tlgFocus("#tlgNew"); } });
 
 /* 投稿 */
 const compText = $("#compText");
@@ -3376,7 +3412,7 @@ function popMenu(anchor, title, items, done) {
 }
 function tabMenu(el) {
   if (!el) return; const isG = !!el.dataset.grp, id = isG ? el.dataset.grp : el.dataset.tl, t = !isG && tlById(id); if (!isG && !t) return;
-  const items = [["list", "一覧で編集", "i-sliders"], ["pick", "選んで選択", "i-select"], ["rename", "名前変更", "i-edit"]];
+  const items = [["list", "編集画面を開く", "i-edit"], ["pick", "選んで選択", "i-select"], ["rename", "名前変更", "i-edit"]];
   if (isG) items.push(["fold", S.opts.collapsed[id] ? "中を出す" : "中をしまう", "i-folder"]);
   if (!isG) items.push(["secret", t.secret ? "シークレットをやめる" : "シークレットモード", "i-hide"]);
   items.push(["del", "削除", "i-trash", "danger"]);
@@ -3399,37 +3435,55 @@ function secretFromMenu(t) {
   if (orderedTLsAll().filter(x => !x.secret).length <= 1) return toast("ふつうのタイムラインを1つは残してね");
   secMake = { id: t.id }; openSecret();
 }
-/* --- タイムラインの一覧（案B）: タブのはしの ☰ で縦の一覧を出して、並べ替え・グループの出し入れ・名前・削除をまとめてできる --- */
-let tlmOpen = false;
-function tlmRows() {
-  const TL = orderedTLs(), rows = [], walked = new Set();
-  const gHidden = g => { const all = S.timelines.filter(t => inGroup(t, g)); return all.length && !all.some(t => !isHiddenTl(t)); };
-  const walk = (g, d) => { if (walked.has(g)) return; walked.add(g); TL.filter(t => grpOf(t) === g).forEach(t => rows.push({ t, d })); gKids(g).forEach(k => { if (gHidden(k.name)) return; rows.push({ g: k.name, d }); walk(k.name, d + 1); }); };
-  walk("", 0); TL.forEach(t => { if (!rows.some(x => x.t === t)) rows.push({ t, d: 0 }); }); return rows;
+/* --- タイムラインの編集（案E）: タブの左はしの「✎ 編集」で、タイムラインがアイコンになって並ぶ（iPhoneのホーム画面と同じ考え方）。
+   つまんで動かすと並べ替え、アイコンに重ねるとグループ、押すと名前・グループ・アイコン・削除のカード --- */
+let tlmOpen = false, tlgFolder = "", tlgCard = null, tlgBlock = 0;
+const tlgHiddenG = g => { const all = S.timelines.filter(t => inGroup(t, g)); return all.length && !all.some(t => !isHiddenTl(t)); };
+const tlmName = id => id.startsWith("g:") ? `グループ「${id.slice(2)}」` : `「${tlById(id)?.name || ""}」`;
+const tlgPath = g => gAncestors(g).reverse().join(" › ");
+function tlgTile(id) {
+  if (id.startsWith("g:")) { const g = id.slice(2), kids = orderedTLs().filter(t => inGroup(t, g)), sub = gKids(g).length;
+    return `<div class="tlg-tile" data-tlg="${esc(id)}" role="button" tabindex="0" aria-label="グループ「${esc(g)}」を開く"><button type="button" class="tlg-x" data-tlg-x="${esc(id)}" aria-label="グループ「${esc(g)}」を消す">×</button><div class="tlg-fold">${kids.slice(0, 4).map(t => tlAvatar(t, "mini-av")).join("")}</div><span class="tlg-lb">${esc(g)}</span><small>${kids.length}個${sub ? `・中にグループ${sub}` : ""}</small></div>`; }
+  const t = tlById(id);
+  return `<div class="tlg-tile" data-tlg="${t.id}" role="button" tabindex="0" aria-label="「${esc(t.name)}」の名前やグループ"><button type="button" class="tlg-x" data-tlg-x="${t.id}" aria-label="「${esc(t.name)}」を消す">×</button>${tlAvatar(t, "tlg-av")}<span class="tlg-lb">${esc(t.name)}${t.secret ? `<svg class="i sec-mark" aria-label="シークレット"><use href="#i-hide"/></svg>` : ""}</span><small>${postsOf(t.id).length}件</small></div>`;
 }
 function tlmHTML() {
-  const pk = pickState, TL = orderedTLs(), mx = mixOn();
-  const rows = tlmRows().map(({ t, g, d }) => {
-    const id = g ? "g:" + g : t.id, on = pk && (g ? pk.grp.has(g) : pk.tl.has(t.id)), cur = g ? mx === g : t.id === S.active && !mx;
-    const head = g ? `<svg class="i tlm-fd"><use href="#i-folder"/></svg><span class="tlm-nm"><b>${esc(g)}</b><small>${TL.filter(x => inGroup(x, g)).length}</small>${S.opts.collapsed[g] ? `<em>タブではしまってる</em>` : ""}</span>`
-      : `${tlAvatar(t, "mini-av")}<span class="tlm-nm">${esc(t.name)}${t.secret ? `<svg class="i sec-mark" aria-label="シークレット"><use href="#i-hide"/></svg>` : ""}<small>${postsOf(t.id).length}</small></span>`;
-    return `<div class="tlm-row${g ? " g" : ""}${cur ? " cur" : ""}${on ? " picked" : ""}" data-tlm="${esc(id)}" style="--d:${d}" role="${pk ? "checkbox" : "button"}"${pk ? ` aria-checked="${!!on}"` : ""} tabindex="0">${pk ? `<i class="pk-chk${on ? " on" : ""}" aria-hidden="true"></i>` : ""}${head}${pk ? "" : `<button type="button" class="tlm-more" data-tlm-more="${esc(id)}" aria-label="${esc(g || t.name)}のメニュー"><svg class="i"><use href="#i-more"/></svg></button><span class="tlm-grip" data-tlm-grip="${esc(id)}" aria-label="つまんで動かす" title="つまんで上下に動かす"><svg class="i"><use href="#i-grip"/></svg></span>`}</div>`;
-  }).join("");
-  const n = pk ? pk.tl.size + pk.grp.size : 0;
-  return `<div class="tlm-bar"><button type="button" class="btn-ghost sm" id="tlmNewG"><svg class="i"><use href="#i-folder"/></svg>グループを作る</button><button type="button" class="btn-ghost sm" id="tlmAdd"><svg class="i"><use href="#i-plus"/></svg>追加</button><button type="button" class="btn-ghost sm${pk ? " on" : ""}" id="tlmPick"><svg class="i"><use href="#i-select"/></svg>${pk ? "やめる" : "選ぶ"}</button></div>
-  <p class="note tlm-hint">${pk ? "押して選んでね（いくつでも）。グループを選ぶと中身ごとだよ" : "行を押すとそのタイムラインへ。右の ≡ をつまんで上下に動かすと並べ替え、グループの行に重ねると中に入るよ。… でほかの操作"}</p>
-  <div class="tlm-list" id="tlmList">${rows}</div>
-  ${pk ? `<div class="tlm-act"><span class="pk-n"><b>${n}</b>個</span><button type="button" data-tlm-act="grp" ${n ? "" : "disabled"}><svg class="i"><use href="#i-folder"/></svg>グループ化</button><button type="button" data-tlm-act="share" ${n ? "" : "disabled"}><svg class="i"><use href="#i-share"/></svg>共有</button><button type="button" class="danger" data-tlm-act="del" ${n ? "" : "disabled"}><svg class="i"><use href="#i-trash"/></svg>削除</button></div>` : ""}`;
+  if (tlgFolder && !gInfo(tlgFolder)) tlgFolder = ""; const f = tlgFolder;
+  const ids = [...orderedTLs().filter(t => grpOf(t) === f).map(t => t.id), ...gKids(f).filter(k => !tlgHiddenG(k.name)).map(k => "g:" + k.name)];
+  return `<div class="tlg-bar">${f ? `<button type="button" class="btn-ghost sm" id="tlgBack"><svg class="i"><use href="#i-left"/></svg>${esc(gParent(f) || "もどる")}</button><input type="text" id="tlgFname" class="sel" maxlength="12" value="${esc(f)}" aria-label="グループの名前" autocomplete="off">` : `<span class="tlg-where">すべてのタイムライン</span>`}<button type="button" class="btn-accent sm" id="tlgDone">完了</button></div>
+  <p class="note tlg-hint">アイコンをつまんで動かすと並べ替え、ほかのアイコンに重ねるとグループになるよ。押すと名前・グループ・アイコン・削除。× でも消せるの</p>
+  ${f ? `<div class="tlg-out" id="tlgOut"><svg class="i"><use href="#i-up"/></svg>ここに落とすと「${esc(f)}」の外に出す</div>` : ""}
+  <div class="tlg-grid" id="tlgGrid">${ids.map(tlgTile).join("")}<div class="tlg-tile tlg-add" data-tlg-add="1" role="button" tabindex="0" aria-label="追加"><div class="tlg-plus">＋</div><span class="tlg-lb">追加</span><small>&nbsp;</small></div></div>
+  ${tlgCard ? tlgCardHTML() : ""}`;
 }
-function openTlList() { $("#rtPop")?.remove(); hub.open("タイムラインの一覧", tlmHTML()); tlmOpen = true; }
+function tlgCardHTML() {
+  const c = tlgCard, gs = (S.groups || []).map(g => g.name);
+  if (c.add) return `<div class="tlg-scrim" data-tlg-cx></div><div class="tlg-card" role="dialog" aria-label="追加"><div class="tlg-kind"><button type="button" data-tlg-kind="tl" aria-pressed="${c.add !== "g"}">タイムライン</button><button type="button" data-tlg-kind="g" aria-pressed="${c.add === "g"}">グループ</button></div>
+    <label class="fd-name">名前<input type="text" id="tlgNew" class="sel" maxlength="${c.add === "g" ? 12 : 20}" placeholder="${c.add === "g" ? "例: 趣味" : "例: 映画"}" autocomplete="off"></label>
+    <p class="note" style="margin:0">${tlgFolder ? `「${esc(tlgFolder)}」の中に作るよ` : "いちばん外に作るよ"}</p><div class="tlg-row"><button type="button" class="btn-ghost sm" data-tlg-cx>やめる</button><button type="button" class="btn-accent sm" id="tlgNewOk">作る</button></div></div>`;
+  const t = tlById(c.id); if (!t) return "";
+  return `<div class="tlg-scrim" data-tlg-cx></div><div class="tlg-card" role="dialog" aria-label="「${esc(t.name)}」"><div class="tlg-row">${tlAvatar(t, "mini-av")}<input type="text" id="tlgName" class="sel" maxlength="20" value="${esc(t.name)}" aria-label="名前" autocomplete="off"></div>
+    <label class="fd-name">グループ<select id="tlgGrp" class="sel"><option value="">グループに入れない</option>${gs.map(g => `<option value="${esc(g)}" ${grpOf(t) === g ? "selected" : ""}>📁 ${esc(tlgPath(g))}</option>`).join("")}</select></label>
+    <div class="tlg-acts"><button type="button" class="btn-ghost sm" id="tlgView"><svg class="i"><use href="#i-home"/></svg>見る</button><button type="button" class="btn-ghost sm" id="tlgLook"><svg class="i"><use href="#i-brush"/></svg>アイコン・色</button><button type="button" class="btn-ghost sm" id="tlgSec"><svg class="i"><use href="#i-hide"/></svg>${t.secret ? "シークレットをやめる" : "シークレット"}</button><button type="button" class="btn-ghost sm danger" id="tlgDel"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱へ</button></div>
+    <div class="tlg-row"><button type="button" class="btn-ghost sm" data-tlg-cx>やめる</button><button type="button" class="btn-accent sm" id="tlgSave">決める</button></div></div>`;
+}
+function openTlList(keep) { $("#rtPop")?.remove(); if (keep !== true) { tlgFolder = ""; tlgCard = null; } hub.open("タイムラインの編集", tlmHTML()); tlmOpen = true; }
+const tlgBack = () => openTlList(true);
 function paintTlm() { if (!tlmOpen || $("#hubSheet").hidden) return; const c = $("#hubSheet .share-card"), sc = c.scrollTop; $("#hubBody").innerHTML = tlmHTML(); c.scrollTop = sc; }
-const tlmName = id => id.startsWith("g:") ? `グループ「${id.slice(2)}」` : `「${tlById(id)?.name || ""}」`;
-/* 同じ入れ物の中で1つ上・下へ */
+function tlgFocus(sel) { setTimeout(() => { const i = $(sel); if (i) { i.focus(); i.select?.(); } }, 60); }
+/* 新しいタイムライン（いま開いているグループの中に） */
+function tlgMakeTl(name, g) {
+  const colors = ["#1d9bf0", "#7856ff", "#f91880", "#00ba7c", "#ff7a00", "#ffd400"];
+  const t = { id: "tl-" + uid(), name, color: colors[S.timelines.length % colors.length] }; if (g) t.group = g;
+  if (secretOn) { const mate = tlById([...secretOpen][0]); t.secret = true; if (mate?.pass) t.pass = { ...mate.pass }; secretOpen.add(t.id); try { sessionStorage.setItem("mytl-beta-secret", JSON.stringify([...secretOpen])); } catch {} }
+  S.timelines.push(t); return t;
+}
+/* 同じ入れ物の中で1つ上・下へ（キーボードでも並べ替えられるように残す） */
 function tlmShift(id, dir) {
   migGroups(); let arr, me, sib;
   if (id.startsWith("g:")) { me = gInfo(id.slice(2)); arr = S.groups; sib = arr.filter(g => (g.parent || "") === (me.parent || "")); }
   else { me = tlById(id); arr = S.timelines; sib = arr.filter(t => grpOf(t) === grpOf(me) && !isHiddenTl(t)); }
-  const j = sib.indexOf(me) + dir; if (j < 0 || j >= sib.length) return toast(dir < 0 ? "これより上には動かせないよ" : "これより下には動かせないよ");
+  const j = sib.indexOf(me) + dir; if (j < 0 || j >= sib.length) return toast(dir < 0 ? "これより前には動かせないよ" : "これより後ろには動かせないよ");
   const a = arr.indexOf(me), b = arr.indexOf(sib[j]); [arr[a], arr[b]] = [arr[b], arr[a]]; save(); renderAll(); paintTlm(); haptic("tick");
 }
 /* src を tgt の「中へ(into)」「前へ(before)」「後ろへ(after)」 */
@@ -3442,64 +3496,82 @@ function tlmDrop(src, tgt, how) {
     if (tg && how !== "into") S.groups.splice(S.groups.indexOf(gInfo(tg)) + (how === "after" ? 1 : 0), 0, me); else S.groups.push(me); }
   else { if (dest) a.group = dest; else delete a.group; S.timelines.splice(S.timelines.indexOf(a), 1);
     if (b) S.timelines.splice(S.timelines.indexOf(b) + (how === "after" ? 1 : 0), 0, a); else S.timelines.push(a); }
+  if (how === "into") S.opts.collapsed[dest] = S.opts.collapsed[dest] || false;
   save(); renderAll(); paintTlm(); haptic("success");
   toast(was === dest ? "並べ替えたよ" : dest ? `${tlmName(src)}を「${dest}」に入れたよ` : `${tlmName(src)}をグループの外に出したよ`);
 }
-function tlmMove(anchor, id) {
-  migGroups(); const isG = id.startsWith("g:"), G = isG ? id.slice(2) : "", cur = isG ? gParent(G) : grpOf(tlById(id));
-  const opts = [["", "いちばん外（グループに入れない）"], ...(S.groups || []).filter(g => !(isG && gAncestors(g.name).includes(G))).map(g => [g.name, "📁 " + gAncestors(g.name).reverse().join(" › ")])].filter(([v]) => v !== cur);
-  if (!opts.length) return toast("ほかに入れられるグループがないよ。「新しいグループ」で作れるよ");
-  popMenu(anchor, `${esc(tlmName(id))}をどこに入れる？`, opts.map(([v, l], i) => ["m" + i, esc(l), v ? "i-folder" : "i-home"]), k => { const [v] = opts[+k.slice(1)];
-    if (isG) { gInfo(G).parent = v; const me = gInfo(G); S.groups.splice(S.groups.indexOf(me), 1); S.groups.push(me); } else { const t = tlById(id); if (v) t.group = v; else delete t.group; S.timelines.splice(S.timelines.indexOf(t), 1); S.timelines.push(t); }
-    if (v) S.opts.collapsed[v] = false; save(); renderAll(); paintTlm(); haptic("success"); toast(v ? `${tlmName(id)}を「${v}」に入れたよ` : `${tlmName(id)}をグループの外に出したよ`); });
+/* 2つのタイムラインを重ねた: その場所に新しいグループを作って、2つを入れる */
+function tlgMerge(src, tgt) {
+  migGroups(); const a = tlById(src), b = tlById(tgt); if (!a || !b) return; const name = newGroupName(), parent = grpOf(b);
+  S.groups.push({ name, parent }); S.opts.collapsed[name] = false; a.group = b.group = name;
+  S.timelines.splice(S.timelines.indexOf(a), 1); S.timelines.splice(S.timelines.indexOf(b) + 1, 0, a);
+  save(); renderAll(); haptic("success"); tlgFolder = name; tlgCard = null; paintTlm(); tlgFocus("#tlgFname"); toast("グループができたよ。上で名前を決めてね");
 }
-function tlmMenu(anchor, id) {
-  const isG = id.startsWith("g:"), G = isG ? id.slice(2) : "", t = !isG && tlById(id); if (isG ? !gInfo(G) : !t) return;
-  const items = [["rename", "名前変更", "i-edit"], ["move", "グループへ移動…", "i-folder"], ["up", "1つ上へ", "i-up"], ["down", "1つ下へ", "i-down"]];
-  if (isG) items.push(["fold", S.opts.collapsed[G] ? "タブで中を出す" : "タブで中をしまう", "i-folder"]); else items.push(["secret", t.secret ? "シークレットをやめる" : "シークレットモード", "i-hide"]);
-  items.push(["del", "削除", "i-trash", "danger"]);
-  popMenu(anchor, isG ? `📁 ${esc(G)}` : esc(t.name), items, k => {
-    if (k === "rename") { hub.back = openTlList; return isG ? askFolder(G) : renameTl(t); }
-    if (k === "move") return setTimeout(() => tlmMove(anchor, id), 30);
-    if (k === "up" || k === "down") return tlmShift(id, k === "up" ? -1 : 1);
-    if (k === "fold") { foldGrp(G); return paintTlm(); }
-    if (k === "secret") { if (t.secret) { secretFromMenu(t); return paintTlm(); } hub.close(); return secretFromMenu(t); }
-    if (k === "del") { hub.back = openTlList; return isG ? askDelGroup(G) : askTrashTls([t.id]); }
-  });
+/* 外に出す（開いているグループの1つ外側へ） */
+function tlgOut(src) {
+  const f = tlgFolder, up = gParent(f); migGroups();
+  if (src.startsWith("g:")) { const me = gInfo(src.slice(2)); me.parent = up; S.groups.splice(S.groups.indexOf(me), 1); S.groups.push(me); }
+  else { const t = tlById(src); if (up) t.group = up; else delete t.group; S.timelines.splice(S.timelines.indexOf(t), 1); S.timelines.push(t); }
+  save(); renderAll(); haptic("success"); toast(`${tlmName(src)}を「${f}」の外に出したよ`);
+  if (!S.timelines.some(t => inGroup(t, f)) && !gKids(f).length) { tlgFolder = up; } paintTlm();
 }
 $("#hubBody").addEventListener("click", e => {
-  if (!tlmOpen) return; const T = e.target;
-  if (T.closest("#tlmNewG")) { migGroups(); const name = newGroupName(); S.groups.push({ name, parent: "" }); S.opts.collapsed[name] = false; save(); renderAll(); hub.back = openTlList; return askFolder(name, true); }
-  if (T.closest("#tlmAdd")) { hub.close(); openSide(); return setTimeout(() => $("#addName")?.focus(), 300); }
-  if (T.closest("#tlmPick")) { pickState = pickState ? null : { tl: new Set(), grp: new Set() }; haptic("tick"); return paintTlm(); }
-  const act = T.closest("[data-tlm-act]"); if (act && pickState) { const k = act.dataset.tlmAct, ids = pickedTls().map(t => t.id);
-    if (k === "grp") { hub.back = openTlList; return pickGroup(); }
-    if (k === "share") { if (!ids.length) return toast("選んだグループの中にタイムラインがないよ"); return shareTls(ids); }
-    if (k === "del") { const { gs } = pickTops(); hub.back = openTlList; if (!ids.length && gs.length) return askDelGroup(gs[0]); return askTrashTls(ids, gs); } }
-  const more = T.closest("[data-tlm-more]"); if (more) return tlmMenu(more, more.dataset.tlmMore);
-  if (T.closest("[data-tlm-grip]")) return;
-  const row = T.closest(".tlm-row"); if (!row) return; const id = row.dataset.tlm, isG = id.startsWith("g:"), G = id.slice(2);
-  if (pickState) { const set = isG ? pickState.grp : pickState.tl, k = isG ? G : id; set.has(k) ? set.delete(k) : set.add(k); haptic("tick"); return paintTlm(); }
-  if (isG && !orderedTLs().some(t => inGroup(t, G))) return toast(`グループ「${G}」はまだ空っぽだよ。≡ でタイムラインをつまんで、この行に重ねると入るよ`);
-  hub.close(); if (isG) openMix(G); else if (id !== S.active || mixOn()) setActive(id);
+  if (!tlmOpen) return; const T = e.target; if (Date.now() - tlgBlock < 350) return;
+  if (T.closest("#tlgDone")) return hub.close();
+  if (T.closest("#tlgBack")) { tlgFolder = gParent(tlgFolder); tlgCard = null; return paintTlm(); }
+  if (T.closest("[data-tlg-cx]")) { tlgCard = null; return paintTlm(); }
+  const kd = T.closest("[data-tlg-kind]"); if (kd) { tlgCard = { add: kd.dataset.tlgKind }; paintTlm(); return tlgFocus("#tlgNew"); }
+  if (T.closest("#tlgNewOk")) { const v = $("#tlgNew").value.trim(); if (!v) return toast("名前を入れてね");
+    if (tlgCard.add === "g") { const n = v.slice(0, 12); if (gInfo(n)) return toast("その名前のグループはもうあるよ"); migGroups(); S.groups.push({ name: n, parent: tlgFolder }); S.opts.collapsed[n] = false; toast(`グループ「${n}」を作ったよ。アイコンをつまんで重ねると入るよ`); }
+    else { const t = tlgMakeTl(v.slice(0, 20), tlgFolder); toast(`「${t.name}」を作ったよ`); }
+    tlgCard = null; save(); renderAll(); return paintTlm(); }
+  if (T.closest("#tlgSave")) { const t = tlById(tlgCard.id), v = $("#tlgName").value.trim().slice(0, 20), g = $("#tlgGrp").value; if (!v) return toast("名前を入れてね");
+    const moved = g !== grpOf(t); t.name = v; if (moved) { if (g) t.group = g; else delete t.group; S.timelines.splice(S.timelines.indexOf(t), 1); S.timelines.push(t); if (g) S.opts.collapsed[g] = false; }
+    tlgCard = null; save(); renderAll(); paintTlm(); haptic("success"); return toast(moved ? (g ? `「${v}」を「${g}」に入れたよ` : `「${v}」をグループの外に出したよ`) : "決めたよ"); }
+  if (T.closest("#tlgView")) { const id = tlgCard.id; tlgCard = null; hub.close(); if (id !== S.active || mixOn()) setActive(id); return; }
+  if (T.closest("#tlgLook")) { const id = tlgCard.id; tlgCard = null; hub.close(); return openLook(id); }
+  if (T.closest("#tlgSec")) { const t = tlById(tlgCard.id); tlgCard = null; if (t.secret) { secretFromMenu(t); return paintTlm(); } hub.close(); return secretFromMenu(t); }
+  if (T.closest("#tlgDel")) { const id = tlgCard.id; tlgCard = null; hub.back = tlgBack; return askTrashTls([id]); }
+  const x = T.closest("[data-tlg-x]"); if (x) { const id = x.dataset.tlgX; hub.back = tlgBack; return id.startsWith("g:") ? askDelGroup(id.slice(2)) : askTrashTls([id]); }
+  if (T.closest("[data-tlg-add]")) { tlgCard = { add: "tl" }; paintTlm(); return tlgFocus("#tlgNew"); }
+  const tile = T.closest("[data-tlg]"); if (!tile) return; const id = tile.dataset.tlg;
+  if (id.startsWith("g:")) { tlgFolder = id.slice(2); tlgCard = null; return paintTlm(); }
+  tlgCard = { id }; paintTlm();
 });
-$("#hubBody").addEventListener("keydown", e => { if (!tlmOpen || (e.key !== "Enter" && e.key !== " ")) return; const r = e.target.closest?.(".tlm-row"); if (r && e.target === r) { e.preventDefault(); r.click(); } });
-/* ≡ をつまんで上下に動かす。グループの行のまんなかに重ねると中へ、行のふちだとその前・後ろへ */
+$("#hubBody").addEventListener("change", e => { if (!tlmOpen || e.target.id !== "tlgFname") return; const v = e.target.value.trim().slice(0, 12), old = tlgFolder;
+  if (!v || v === old) { e.target.value = old; return; } if (gInfo(v)) { e.target.value = old; return toast("その名前のグループはもうあるよ"); }
+  renameFolder(old, v); tlgFolder = v; paintTlm(); toast(`グループ「${v}」にしたよ`); });
+$("#hubBody").addEventListener("keydown", e => { if (!tlmOpen) return;
+  if (e.key === "Enter" && e.target.matches?.("input")) { e.preventDefault(); e.stopPropagation(); if (e.target.id === "tlgNew") $("#tlgNewOk")?.click(); else if (e.target.id === "tlgName") $("#tlgSave")?.click(); else e.target.blur(); return; }
+  const tile = e.target.closest?.(".tlg-tile"); if (!tile || e.target !== tile) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tile.click(); }
+  /* キーボードでは ←→ で並べ替え */
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && e.altKey && tile.dataset.tlg) { e.preventDefault(); const id = tile.dataset.tlg; tlmShift(id, e.key === "ArrowLeft" ? -1 : 1); $(`[data-tlg="${CSS.escape(id)}"]`)?.focus(); } });
+/* アイコンをつまんで動かす。指は少し押さえてから（すばやく動かすと一覧のスクロール）、マウスはそのまま動かせばOK */
 (() => { let d = null, raf = 0;
-  const card = () => $("#hubSheet .share-card"), clear = () => document.querySelectorAll(".tlm-row.drop-in,.tlm-row.drop-before,.tlm-row.drop-after").forEach(r => r.classList.remove("drop-in", "drop-before", "drop-after"));
-  const look = () => { if (!d) return; clear(); d.tgt = null; const c = card(); d.row.style.transform = `translateY(${(d.y - d.y0) / d.z + (c.scrollTop - d.s0)}px)`;
-    const el = document.elementFromPoint(d.x, d.y)?.closest?.(".tlm-row"); if (!el || el === d.row) return;
-    const r = el.getBoundingClientRect(), f = (d.y - r.top) / r.height, isG = el.classList.contains("g"), how = isG ? (f < .28 ? "before" : f > .72 && d.id.startsWith("g:") ? "after" : "into") : (f < .5 ? "before" : "after");
-    if (d.id.startsWith("g:") && el.dataset.tlm === d.id) return; d.tgt = { id: el.dataset.tlm, how }; el.classList.add(how === "into" ? "drop-in" : "drop-" + how); };
-  const tick = () => { raf = 0; if (!d) return; const c = card(), r = c.getBoundingClientRect(), v = d.y < r.top + 70 ? -8 : d.y > r.bottom - 70 ? 8 : 0; if (v) { const b4 = c.scrollTop; c.scrollTop += v; if (c.scrollTop !== b4) look(); raf = requestAnimationFrame(tick); } };
-  $("#hubBody").addEventListener("pointerdown", e => { const g = e.target.closest("[data-tlm-grip]"); if (!g || !tlmOpen || e.button > 0) return; e.preventDefault();
-    const row = g.closest(".tlm-row"); d = { id: g.dataset.tlmGrip, row, x: e.clientX, y: e.clientY, y0: e.clientY, s0: card().scrollTop, z: row.currentCSSZoom || 1, moved: 0 };
-    row.classList.add("dragging"); document.body.classList.add("tl-lifting"); try { g.setPointerCapture(e.pointerId); } catch {} haptic("tick"); });
-  addEventListener("pointermove", e => { if (!d) return; d.x = e.clientX; d.y = e.clientY; if (Math.abs(d.y - d.y0) > 6) d.moved = 1; look(); if (!raf) raf = requestAnimationFrame(tick); }, true);
-  const end = cancel => { if (!d) return; const x = d; d = null; cancelAnimationFrame(raf); raf = 0; clear(); x.row.classList.remove("dragging"); x.row.style.transform = ""; document.body.classList.remove("tl-lifting");
-    if (!cancel && x.tgt) tlmDrop(x.id, x.tgt.id, x.tgt.how); else if (!x.moved) toast("≡ をつまんだまま上下に動かしてね"); };
+  const card = () => $("#hubSheet .share-card"), clear = () => document.querySelectorAll(".tlg-tile.merge,.tlg-tile.ins-before,.tlg-tile.ins-after,.tlg-out.hot").forEach(r => r.classList.remove("merge", "ins-before", "ins-after", "hot"));
+  const arm = () => { if (!d || d.on) return; d.on = 1; d.tile.classList.add("ghost"); document.body.classList.add("tl-lifting"); haptic("tick");
+    const f = document.createElement("div"); f.className = "tlg-float"; f.innerHTML = (d.tile.querySelector(".tlg-av, .tlg-fold") || d.tile).outerHTML; document.body.append(f); d.fl = f; place(); };
+  const place = () => { if (d?.fl) { d.fl.style.left = d.x + "px"; d.fl.style.top = d.y + "px"; } };
+  const look = () => { if (!d || !d.on) return; clear(); d.tgt = null; place();
+    const under = document.elementFromPoint(d.x, d.y); if (under?.closest?.("#tlgOut")) { $("#tlgOut").classList.add("hot"); d.tgt = { out: 1 }; return; }
+    const el = under?.closest?.(".tlg-tile[data-tlg]"); if (!el || el === d.tile) return; const tg = el.dataset.tlg, ic = (el.querySelector(".tlg-av, .tlg-fold") || el).getBoundingClientRect();
+    const fx = (d.x - ic.left) / ic.width, over = fx > .18 && fx < .82 && d.y > ic.top - 6 && d.y < ic.bottom + 6, sG = d.id.startsWith("g:"), tG = tg.startsWith("g:");
+    if (over && (tG ? !(sG && gAncestors(tg.slice(2)).includes(d.id.slice(2))) : !sG)) { el.classList.add("merge"); d.tgt = { id: tg, how: tG ? "into" : "merge" }; return; }
+    if (sG !== tG) return; /* 並びは「タイムライン → グループ」の順なので、同じ種類どうしで並べ替え */
+    const how = fx < .5 ? "before" : "after"; el.classList.add("ins-" + how); d.tgt = { id: tg, how }; };
+  const tick = () => { raf = 0; if (!d || !d.on) return; const c = card(), r = c.getBoundingClientRect(), v = d.y < r.top + 60 ? -9 : d.y > r.bottom - 60 ? 9 : 0; if (v) { const b4 = c.scrollTop; c.scrollTop += v; if (c.scrollTop !== b4) look(); raf = requestAnimationFrame(tick); } };
+  $("#hubBody").addEventListener("pointerdown", e => { if (!tlmOpen || tlgCard || e.button > 0) return; if (e.target.closest("[data-tlg-x]")) return; const tile = e.target.closest(".tlg-tile[data-tlg]"); if (!tile) return;
+    d = { id: tile.dataset.tlg, tile, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mouse: e.pointerType === "mouse", on: 0, pid: e.pointerId };
+    if (e.pointerType === "mouse") e.preventDefault(); else d.t = setTimeout(() => { if (d) { arm(); try { tile.setPointerCapture(d.pid); } catch {} } }, 170); });
+  addEventListener("pointermove", e => { if (!d) return; d.x = e.clientX; d.y = e.clientY; const far = Math.hypot(d.x - d.x0, d.y - d.y0) > 8; if (far) d.moved = 1;
+    if (!d.on) { if (!far) return; if (d.mouse) arm(); else { clearTimeout(d.t); d = null; return; } }
+    look(); if (!raf) raf = requestAnimationFrame(tick); }, true);
+  const end = cancel => { if (!d) return; const x = d; d = null; clearTimeout(x.t); cancelAnimationFrame(raf); raf = 0; if (!x.on) return; clear(); x.fl?.remove(); x.tile.classList.remove("ghost"); document.body.classList.remove("tl-lifting"); if (x.moved) tlgBlock = Date.now();
+    if (cancel || !x.tgt) return; if (x.tgt.out) return tlgOut(x.id); if (x.tgt.how === "merge") return tlgMerge(x.id, x.tgt.id); tlmDrop(x.id, x.tgt.id, x.tgt.how); };
   addEventListener("pointerup", () => end(false), true); addEventListener("pointercancel", () => end(true), true);
-  document.addEventListener("touchmove", e => { if (d) e.preventDefault(); }, { passive: false });
+  document.addEventListener("touchmove", e => { if (d?.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", e => { if (tlmOpen && e.target.closest?.(".tlg-tile")) e.preventDefault(); });
 })();
 /* --- 選んで選択 --- */
 function tlPickStart(first) { pickState = { tl: new Set(first.tl ? [first.tl] : []), grp: new Set(first.grp ? [first.grp] : []) }; document.body.classList.add("tl-picking"); renderTabs(); paintPickBar(); haptic("tick"); }
@@ -4001,7 +4073,7 @@ $("#resetYes").addEventListener("click", async () => { await snaps.take("reset")
 /* 管理パネル（狭い画面ではシート） */
 function openSide() { $("#side").classList.add("open"); $("#backdrop").classList.add("open"); }
 function closeSide() { $("#side").classList.remove("open"); $("#backdrop").classList.remove("open"); }
-["#navManage", "#bManage"].forEach(s => $(s).addEventListener("click", () => { if (innerWidth <= 960 || !$("#splitPane").hidden) openSide(); else $("#addName").focus(); }));
+["#navManage", "#bManage"].forEach(s => $(s).addEventListener("click", () => { if (innerWidth <= 960 || !$("#splitPane").hidden) openSide(); else openTlList(); }));
 $("#sideClose").addEventListener("click", closeSide); $("#backdrop").addEventListener("click", closeSide);
 $("#bHome").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
 /* スマホ: 右下の＋で投稿シートを開く（X と同じ）。パソコン: 左の「ツイートする」で入力欄へ */
@@ -4806,9 +4878,9 @@ function folderDrop(srcId, d) {
   if (!isG) { S.timelines.splice(S.timelines.indexOf(a), 1); S.timelines.splice(S.timelines.indexOf(b) + 1, 0, a); }
   renderAll(); openMix(name); askFolder(name, true);
 }
-/* N6 タブを長押し: 持ち上がる。ほかのタブに重ねて離すとフォルダ、外へ引っぱると出す。動かさずに離すと、タイムラインのアイコンが丸く並ぶ（タップで移動） */
+/* N6 タブを長押し: 持ち上がる。左右に動かして離すと並べ替え（グループ作りは「✎ 編集」の画面で）。動かさずに離すと、タイムラインのアイコンが丸く並ぶ（タップで移動） */
 (() => { const tabs = $("#tabs"), ring = $("#tlRadial"); let t = 0, mode = "", sx = 0, sy = 0, src = null, srcEl = null, ghost = null, drop = null, block = 0, moved = 0;
-  const clearDrop = () => document.querySelectorAll(".drop-on").forEach(x => x.classList.remove("drop-on"));
+  const clearDrop = () => document.querySelectorAll(".drop-on,.tab.drop-before,.tab.drop-after,.tab-grp.drop-before,.tab-grp.drop-after,.nav-item.drop-before,.nav-item.drop-after,.nav-group.drop-before,.nav-group.drop-after").forEach(x => x.classList.remove("drop-on", "drop-before", "drop-after"));
   const openRing = () => { const TL = orderedTLs(); if (TL.length < 2) return;
     const n = TL.length, R = Math.max(80, Math.min(130, 24 + n * 14)), up = sy > innerHeight * .55;
     const span = Math.min(Math.PI * 1.6, n * .62), base = up ? -Math.PI / 2 : Math.PI / 2;
@@ -4825,7 +4897,7 @@ function folderDrop(srcId, d) {
     t = setTimeout(() => { t = 0; block = Date.now(); haptic("tick");
       mode = "lift"; src = tb.dataset.tl || "g:" + tb.dataset.grp; srcEl = tb; tb.classList.add("lifting"); document.body.classList.add("tl-lifting"); try { getSelection()?.removeAllRanges(); } catch {}
       document.querySelectorAll(".tab-ghost").forEach(x => x.remove());
-      ghost = document.createElement("div"); ghost.className = "tab-ghost"; ghost.innerHTML = `<b>${esc(srcName())}</b><small>離すとメニュー・ほかのタブに重ねるとグループ</small>`; document.body.append(ghost); place(sx, sy); }, 450); };
+      ghost = document.createElement("div"); ghost.className = "tab-ghost"; ghost.innerHTML = `<b>${esc(srcName())}</b><small>左右に動かして並べ替え・そのまま離すとメニュー</small>`; tabs.style.scrollBehavior = "auto"; document.body.append(ghost); place(sx, sy); }, 450); };
   tabs.addEventListener("pointerdown", down); $("#navList").addEventListener("pointerdown", down);
   /* iPhone: 長押しで文字選択・コピーのメニューが出ないように */
   document.addEventListener("selectstart", e => { if (mode === "lift" || t || e.target.closest?.("#tabs, #navList")) e.preventDefault(); });
@@ -4833,24 +4905,28 @@ function folderDrop(srcId, d) {
   addEventListener("pointermove", e => {
     if (mode !== "lift") { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(t); t = 0; } return; }
     if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) moved = 1; place(e.clientX, e.clientY);
-    /* タブの列のはしに持っていくと、列が流れて先のタブにも届く。流れているあいだも、指の下のタブを見なおす */
-    const tr = tabs.getBoundingClientRect(); auto = e.clientY > tr.top - 30 && e.clientY < tr.bottom + 30 ? (e.clientX < tr.left + 44 ? -1 : e.clientX > tr.right - 44 ? 1 : 0) : 0; lastE = e;
-    if (auto && !autoRaf) { const step = () => { if (!auto || mode !== "lift") { autoRaf = 0; return; } const b4 = tabs.scrollLeft; tabs.scrollLeft += auto * 7; if (tabs.scrollLeft !== b4 && lastE) hit(lastE); autoRaf = requestAnimationFrame(step); }; autoRaf = requestAnimationFrame(step); }
+    /* タブの列のはしに持っていくと、列が流れて奥のタブにも届く（はしに近いほど速い）。指が少し下にずれても止まらない。
+       前は「なめらかスクロール」の設定のせいで、少しずつ動かす命令が打ち消されて、ほとんど流れなかった */
+    const tr = tabs.getBoundingClientRect(), L = tr.left + ($("#tabList")?.offsetWidth || 0), Z = 64, inRow = !srcEl.closest("#navList") && e.clientY < tr.bottom + 160;
+    auto = inRow ? (e.clientX < L + Z ? -Math.min(1, (L + Z - e.clientX) / Z) : e.clientX > tr.right - Z ? Math.min(1, (e.clientX - (tr.right - Z)) / Z) : 0) : 0; lastE = e;
+    if (auto && !autoRaf) { const step = () => { if (!auto || mode !== "lift") { autoRaf = 0; return; } const b4 = tabs.scrollLeft; tabs.scrollLeft += Math.sign(auto) * Math.max(3, Math.abs(auto) * 15); if (tabs.scrollLeft !== b4 && lastE) hit(lastE); autoRaf = requestAnimationFrame(step); }; autoRaf = requestAnimationFrame(step); }
     hit(e);
   }, true);
-  const hit = e => { clearDrop(); drop = null;
+  /* 指の下のタブの左半分なら「前へ」、右半分なら「後ろへ」。グループのタブの右半分は「グループの中の先頭へ」 */
+  const hit = e => { clearDrop(); drop = null; const sm = ghost.querySelector("small");
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".tab[data-tl], .tab-grp, .nav-item[data-tl], .nav-group");
-    const self = el && (el.dataset.tl === src || (el.dataset.grp && ("g:" + el.dataset.grp === src || el.dataset.grp === srcCur())));
-    const inNav = el && el.closest("#navList"), outY = srcEl.closest("#navList") ? null : tabs.getBoundingClientRect().bottom + 40;
-    if (el && !self) { drop = el.dataset.tl ? { tl: el.dataset.tl } : { grp: el.dataset.grp }; el.classList.add("drop-on"); }
-    else if (!el && srcCur() && (outY ? e.clientY > outY : !e.target.closest?.("#navList"))) drop = { out: 1 };
-    const tgt = drop?.tl && tlById(drop.tl), into = drop && !drop.out && (drop.grp || grpOf(tgt));
-    if (into && src.startsWith("g:") && gAncestors(into).includes(src.slice(2))) { clearDrop(); drop = null; ghost.querySelector("small").textContent = "自分の中には入れられないよ"; ghost.classList.remove("ok"); return; }
-    ghost.querySelector("small").textContent = !drop ? (srcCur() ? "重ねる・外へ引っぱると出す" : "ほかのタブに重ねてね") : drop.out ? `「${srcCur()}」の外に出す` : drop.grp ? `グループ「${drop.grp}」に入れる` : grpOf(tgt) ? `グループ「${grpOf(tgt)}」に入れる` : `「${tgt.name}」とグループにする`;
-    ghost.classList.toggle("ok", !!drop);
+    if (!el || el === srcEl) { sm.textContent = "入れたい場所まで動かして離してね"; ghost.classList.remove("ok"); return; }
+    const tg = el.dataset.tl || "g:" + el.dataset.grp, tG = tg.startsWith("g:"), sG = src.startsWith("g:");
+    if (sG && (!tG || gParent(tg.slice(2)) !== gParent(src.slice(2)))) { sm.textContent = "グループは、となりのグループと入れかえられるよ"; ghost.classList.remove("ok"); return; }
+    const r = el.getBoundingClientRect(), vert = !!el.closest("#navList"), how = (vert ? e.clientY < r.top + r.height / 2 : e.clientX < r.left + r.width / 2) ? "before" : "after";
+    drop = { id: tg, how }; el.classList.add("drop-" + how);
+    sm.textContent = tG && !sG && how === "after" ? `グループ「${tg.slice(2)}」の中へ` : `「${tG ? "📁" + tg.slice(2) : tlById(tg)?.name || ""}」の${how === "before" ? (vert ? "上" : "左") : (vert ? "下" : "右")}へ`; ghost.classList.add("ok");
   };
-  const end = () => { clearTimeout(t); t = 0; auto = 0; document.body.classList.remove("tl-lifting"); if (mode !== "lift") { document.querySelectorAll(".tab-ghost").forEach(x => x.remove()); return; } mode = ""; ghost?.remove(); ghost = null; srcEl?.classList.remove("lifting"); clearDrop();
-    const d = drop; drop = null; if (d) { haptic("success"); folderDrop(src, d); } else if (!moved) tabMenu(srcEl); };
+  const tabDrop = (src, d) => { const tG = d.id.startsWith("g:");
+    if (tG && !src.startsWith("g:") && d.how === "after") { const G = d.id.slice(2), first = orderedTLs().find(t => grpOf(t) === G && t.id !== src); return first ? tlmDrop(src, first.id, "before") : tlmDrop(src, d.id, "into"); }
+    tlmDrop(src, d.id, d.how); };
+  const end = () => { clearTimeout(t); t = 0; auto = 0; tabs.style.scrollBehavior = ""; document.body.classList.remove("tl-lifting"); if (mode !== "lift") { document.querySelectorAll(".tab-ghost").forEach(x => x.remove()); return; } mode = ""; ghost?.remove(); ghost = null; srcEl?.classList.remove("lifting"); clearDrop();
+    const d = drop; drop = null; if (d) tabDrop(src, d); else if (!moved) tabMenu(srcEl); };
   addEventListener("pointerup", end, true); addEventListener("pointercancel", end, true);
   /* iPhone で pointerup が来ないときの保険 */
   addEventListener("touchend", () => setTimeout(() => { if (mode === "lift" || t) end(); }, 0), true); addEventListener("touchcancel", () => { if (mode === "lift" || t) end(); }, true);
@@ -5438,7 +5514,7 @@ $("#navWatch").addEventListener("click", openWatch); $("#navNotif").addEventList
 const HELP = [
   ["start", "はじめかた", `<p>右下の ＋（PCは左の「ツイートする」）で、YouTube・X などのURLを貼って「ツイート」。カードになって並ぶよ。上のタブの右の ＋ でタイムラインを増やせるの。</p><p>ホーム画面に追加すると、アプリのように全画面で開けて、データも消えにくくなるよ。</p>`],
   ["screen", "画面の見方", `<ul><li><b>左上のアイコン</b>: アカウント画面（設定・ゴミ箱・データの守り方など）</li><li><b>タブ</b>: タイムラインの切り替え。左右にスワイプでも切り替わるよ</li><li><b>ツイートの右上の ⋯</b>: 並べ替え・編集・文をコピー・移動・あとでまた見る・ゴミ箱</li><li><b>ハートを長押し</b>: 絵文字でリアクション</li><li><b>動画</b>: 真ん中に来たものだけ再生。タップで一時停止、長押しで2倍速</li><li><b>本文を長押し</b>: 文字を選んでコピーできるよ</li><li><b>二本指でつまむ</b>: グリッド表示と切り替え。全画面の画像では拡大（ダブルタップでも）</li><li><b>下のバー</b>: ホーム・さがす・見る・お知らせ・しおり</li></ul>`],
-  ["folder", "グループ", `<ul><li><b>一覧で編集</b>: タブのいちばん左の ☰ を押すと、タイムラインとグループが縦にならんだ一覧が出るよ。行の右の ≡ をつまんで上下に動かすと並べ替え、グループの行に重ねると中に入るの。… から「名前変更・グループへ移動・1つ上へ／下へ・削除」、上の「選ぶ」でまとめてグループ化・共有・削除もできるよ</li><li><b>メニュー</b>: タブ（PCは左の一覧も）を長押しして、動かさずに離すと「選んで選択・名前変更・シークレットモード・削除」が出るよ。PCは右クリックでも出るの</li><li><b>まとめる</b>: 長押しして持ち上げて、ほかのタブに重ねて離す。または「選んで選択」でいくつか選んで「グループ化」</li><li><b>グループの中にグループ</b>: グループのタブも長押しで持ち上げて、別のグループに重ねられるよ</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムライン（中のグループの分も）が新しい順にまざって並ぶよ</li><li><b>中を開く</b>: もう一度グループのタブを押すと、中のタブが並ぶの</li><li><b>出す</b>: 中のタブを長押しして、外（下）へ引っぱると1つ外側へ出るよ</li><li><b>空のグループ</b>: 管理の「グループを作る」で作れるよ</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
+  ["folder", "グループ", `<ul><li><b>編集画面</b>: タブのいちばん左の「✎ 編集」（PCは左の「編集」）を押すと、タイムラインがアイコンになって並ぶよ。ぷるぷる動いているあいだは、さわって直せるの</li><li><b>並べ替え</b>: アイコンを少し押さえてから動かすと、つまんで動かせるよ（PCはそのままドラッグ）。タブでも、長押ししたまま左右に動かすと並べ替えられるの。はしに持っていくと、奥のタブまで流れるよ</li><li><b>グループを作る</b>: アイコンを、ほかのアイコンの真上に重ねて離すと、2つが入ったグループができるよ。グループのアイコンに重ねると中に入るの</li><li><b>グループの中</b>: グループのアイコンを押すと中が開くよ。上の欄で名前を変えられて、「ここに落とすと外に出す」にアイコンを持っていくと外に出せるの</li><li><b>名前・アイコン・削除</b>: アイコンを押すと、名前・入れるグループ・アイコンと色・シークレット・ゴミ箱のカードが出るよ。左上の × でも消せるの</li><li><b>追加</b>: 最後の「＋」か、タブの右はしの「＋」</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムラインが新しい順にまざって並ぶよ。もう一度押すと中のタブが並ぶの</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
   ["calendar", "カレンダー", `<ul><li><b>日付をつける</b>: 書くときに 🗓 を押して日付を選ぶと、どのタイムラインから書いても、1つのカレンダーのその日にツイートの1行目が載るよ。カレンダーの日を押して「この日に書く」でもOK</li><li><b>時刻</b>: 1行目の最初に「11:50」のように書くと、同じ日の中で時間順に並ぶよ</li><li><b>見る</b>: 下のバー（PCは左）の「カレンダー」。マスや下の一覧の行を押すと、元のツイートへ飛ぶよ</li><li><b>月のタイムライン</b>: 「○月をタイムラインで見る」で、その月に載ってるツイートだけを並べて見られるの。元のツイートを書き直したり消したりすると、ここにもそのまま反映されるよ</li><li><b>日付を変える・外す</b>: ツイートの ⋯ →「文を編集」で日付も変えられるよ。空にするとカレンダーから外れるの</li><li><b>お知らせ</b>: 予約・スヌーズのお知らせは、カレンダーの右上の 🔔 に入ったよ</li></ul>`],
   ["sort", "並び順", `<p>タイムラインの上の「並び」で、自分で並べた順・投稿日・更新日・いいね数・視聴回数から選べるよ。横のボタンで昇順と降順が入れ替わるの。並び方はタイムラインごとに覚えてるよ。</p>`],
   ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「ファイルで保存」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → データ →「ファイルで保存」。戻すときは「ファイルから読み込む」。1日1回の「自動の控え」からも戻せるよ。</p>`],

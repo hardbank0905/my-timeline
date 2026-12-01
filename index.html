@@ -1505,7 +1505,6 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
           <label class="icon-btn" title="画像・動画ファイルを追加" for="compFile"><svg class="i"><use href="#i-image"/></svg></label>
           <input type="file" id="compFile" accept="image/*,video/*" multiple hidden>
           <span class="draft-note" id="draftNote" hidden>下書きを戻したよ</span>
-          <button type="button" class="icon-btn" id="compSample" title="サンプル動画を追加"><svg class="i"><use href="#i-film"/></svg></button>
           <button type="button" class="rel-lab cal-btn" id="calBtn" title="カレンダーに載せる日" aria-label="カレンダーに載せる日" aria-expanded="false"><svg class="i"><use href="#i-cal"/></svg></button>
           <button type="button" class="rel-lab" id="schedBtn" title="予約（この日時にタイムラインに出す）" aria-label="予約" aria-expanded="false">⏰</button>
           <label class="rel-lab" title="公開日（まだ公開されてない作品のとき）">📅<input type="date" id="compRel" aria-label="公開日（まだ公開されてない作品のとき）"></label>
@@ -3278,10 +3277,6 @@ function addCompFiles(fs) {
   else { pendingFiles = []; pendingFile = fs[0] || null; if (fs.length > 1) toast("動画が入っているときは1つずつ投稿してね。最初の1つにしたよ"); }
   updateDetect();
 }
-$("#compSample").addEventListener("click", () => {
-  const n = S.posts.length; addPost({ text: compText.value.trim() || "サンプル動画を追加したよ", media: { kind: "sample-video", seed: n % 6, title: `Clip ${String(n + 1).padStart(2, "0")}`, vertical: n % 3 === 0 } });
-  compText.value = ""; updateDetect();
-});
 $("#composer").addEventListener("submit", e => {
   e.preventDefault(); const raw = compText.value.trim(); const url = findUrl(raw);
   const many = urlsIn(raw), oneMode = S.opts.multiUrl === "one";
@@ -3944,8 +3939,10 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.6.2";
 const NEWS = [
+  ["1.6.2", "2026-12-01", "書く画面をすっきり", [
+    "ツイートを書く画面にあった「サンプル動画を追加」ボタン（▶の四角）を消したよ。最初から入っている見本のツイートはそのまま見られるよ"]],
   ["1.6.1", "2026-11-30", "音声オフと見た目の直し", [
     "全画面を開いている間にリツイートなどをすると、全画面の動画に音声オフが効かなくなり、裏のタイムラインの動画まで音を出していたのを直したよ",
     "設定の「記録」で、曜日のリングや「ツイート」「コメント」の文字が枠からはみ出していたのを直したよ",

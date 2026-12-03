@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="自分専用のX風タイムライン">
 <link rel="manifest" href="manifest.webmanifest">
@@ -83,7 +83,7 @@ a{color:var(--accent);text-decoration:none}
 .tab-add{flex:0 0 53px;min-width:53px;font-size:22px;color:var(--muted)}
 
 .composer{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;padding:0}
 .composer-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .composer textarea{width:100%;border:0;resize:none;background:transparent;font-size:19px;padding:8px 0;min-height:52px;outline:none}
 .composer textarea::placeholder{color:var(--muted)}
@@ -130,7 +130,17 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .media{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .post-text,.xtext,.cm-text{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* 二本指で画面ごと拡大しない（つまむ操作はアプリが受け取る） */
-html,body{touch-action:pan-x pan-y}.v-stage,.v-stage *{touch-action:none}
+html,body{touch-action:pan-x pan-y}
+/* v1.7 PTR: スマホはブラウザ自前の引っ張り更新・はね返りを止めて、アプリの「引っ張って更新」に任せる */
+@media (pointer:coarse){html,body{overscroll-behavior-y:none}}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:95;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--bg);color:var(--accent);box-shadow:0 2px 12px rgba(0,0,0,.22);display:grid;place-items:center;pointer-events:none;opacity:0;transform:translateY(-60px)}
+.ptr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .15s}
+.ptr.ready svg{transform:rotate(180deg)}.ptr.spin svg{animation:ptrSpin .7s linear infinite}
+.ptr-lbl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:95;width:max-content;font-size:12px;font-weight:700;color:var(--fg);background:var(--bg);border-radius:99px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateX(-50%)}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+.yt-pl{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;text-decoration:none}
+.yt-pl-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff0033,#7a0019);color:#fff;font-weight:800;font-size:18px}
+.embed-yt.loaded .yt-pl-ph{display:none}.v-stage,.v-stage *{touch-action:none}
 .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
 .progress i{display:block;height:100%;width:0;background:var(--accent)}
 
@@ -419,9 +429,9 @@ body.offline .embed-yt.live .yt-frame::after,body.offline .embed-x::after{conten
 body.offline .embed-x{position:relative}
 .st-name{margin:0;color:var(--muted);font-size:13px}
 .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.st-grid div{padding:8px 4px;border-radius:12px;background:var(--bg)}
+.st-grid div{padding:8px 2px;border-radius:12px;background:var(--bg);min-width:0}
 .st-grid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.st-grid span{font-size:11px;color:var(--muted)}
+.st-grid span{font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:-.02em}
 .st-cap{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .st-chart{width:100%;height:auto}
 .st-chart .st-v{font-size:10px;fill:var(--fg);font-weight:700}
@@ -589,9 +599,9 @@ body.tl-lifting,body.tl-lifting *{-webkit-user-select:none!important;user-select
 .ac-links{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .ac-link{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;color:var(--fg);font-size:15px}
 .ac-link:hover{background:var(--bg-hover)}.ac-link b{flex:1}.ac-link small{color:var(--muted)}
-.week{display:flex;gap:6px;justify-content:space-between;max-width:300px}
-.week div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
-.week svg{width:32px;height:32px}.week .today b{color:var(--fg)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:300px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);min-width:0}
+.week svg{width:100%;max-width:32px;height:auto;aspect-ratio:1}.week .today b{color:var(--fg)}
 .week-cap{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .sec-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sec-opt{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:14px;text-align:left;color:var(--fg)}
@@ -745,6 +755,7 @@ body.no-select,body.no-select *{user-select:none!important;-webkit-user-select:n
 .sched-row input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--fg)}
 .sched-ex{flex-basis:100%;display:flex;flex-direction:column;gap:4px}.sched-ex span{font-size:12px;color:var(--muted)}
 .sched-ex button{text-align:left;font-size:13px;color:var(--accent);padding:2px 0}
+.bk-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bk-load{cursor:pointer}.bk-box{border:1px solid var(--line-strong);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.bk-box[hidden],.bk-prog[hidden]{display:none}.bk-box.warn{border-color:var(--danger)}.bk-box p{margin:0}.bk-hint,.bk-prog{font-size:13px;color:var(--muted,#888);margin:0}.bk-msg{color:var(--danger);font-size:13px}.bk-msg:empty{display:none}.bk-yes{background:var(--danger)}
 .enc-row{display:flex;gap:6px;flex-wrap:wrap}.enc-row[hidden]{display:none}.enc-row input{flex:1;min-width:140px;border-radius:10px}
 .enc-ex{font-size:13px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.enc-ex summary{cursor:pointer;font-weight:700}
 .enc-ex .dh-list{margin:6px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.data-how p{margin:8px 0 2px}.data-how p b{color:var(--fg)}.data-how{margin-bottom:10px}
@@ -777,6 +788,12 @@ body.no-select,body.no-select *{user-select:none!important;-webkit-user-select:n
 #app .post-actions .cm:hover{color:var(--accent)}#app .post-actions .rt:hover,#app .post-actions .rt.on{color:#00ba7c}#app .post-actions .like:hover{color:#f91880}#app .post-actions .vw:hover,#app .post-actions .bm:hover,#app .post-actions .sh:hover{color:var(--accent)}
 #app .post-actions .bm.on{color:var(--accent)}#app .post-actions .bm.on svg{fill:currentColor}
 #app .post-actions .num{font-size:13px;min-width:1ch}
+/* actions-gap: ツイート下のボタンを等間隔に */
+#app .post-actions{justify-content:flex-start}
+#app .post-actions>.act{flex:1 1 0;justify-content:flex-start;white-space:nowrap}
+#app .post-actions .act>svg.i{flex-shrink:0}
+#app .post-actions>.act::before{left:16px}
+#app .post-actions .act-end{flex:0 0 auto;display:flex;gap:12px}
 .act-end{display:flex;gap:0}
 .like.rxd .rx-e{font-size:17px;line-height:1}
 .rx-note{position:absolute;left:0;right:0;top:-22px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
@@ -930,7 +947,8 @@ button.sec-pick{cursor:pointer;font:inherit;color:var(--fg)}
 .rings-box.big .rings-svg{width:200px;height:200px}
 .ring-arc{transition:stroke-dashoffset .7s cubic-bezier(.3,.8,.3,1)}
 .ring-arc.full{filter:drop-shadow(0 0 4px currentColor)}
-.rings-leg{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.rings-leg{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}.rings-leg>div{white-space:nowrap}
+#ringsSide{gap:10px}#ringsSide .rings-svg{width:92px;height:92px}
 .rings-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .rings-leg b{margin:0 2px 0 8px;font-variant-numeric:tabular-nums}
 .rings-leg input{width:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:12px;padding:1px 3px}
@@ -1504,7 +1522,6 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
           <label class="icon-btn" title="画像・動画ファイルを追加" for="compFile"><svg class="i"><use href="#i-image"/></svg></label>
           <input type="file" id="compFile" accept="image/*,video/*" multiple hidden>
           <span class="draft-note" id="draftNote" hidden>下書きを戻したよ</span>
-          <button type="button" class="icon-btn" id="compSample" title="サンプル動画を追加"><svg class="i"><use href="#i-film"/></svg></button>
           <button type="button" class="rel-lab cal-btn" id="calBtn" title="カレンダーに載せる日" aria-label="カレンダーに載せる日" aria-expanded="false"><svg class="i"><use href="#i-cal"/></svg></button>
           <button type="button" class="rel-lab" id="schedBtn" title="予約（この日時にタイムラインに出す）" aria-label="予約" aria-expanded="false">⏰</button>
           <label class="rel-lab" title="公開日（まだ公開されてない作品のとき）">📅<input type="date" id="compRel" aria-label="公開日（まだ公開されてない作品のとき）"></label>
@@ -1630,10 +1647,27 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <div class="week-box" id="weekSide"></div>
       <div id="stats"></div>
     </section>
+    <section class="card" id="bkCard">
+      <h2>バックアップ</h2>
+      <p>このアプリのデータを<b>まるごと1つのファイル</b>にするよ。タイムライン・ツイート・設定・下書き・ゴミ箱、<b>手元から追加した画像や動画</b>まで全部入るの。別の端末やブラウザで「バックアップを読み込み」すると、そっくりそのまま引き継げるよ。</p>
+      <p id="bkLast" class="last-save"></p>
+      <div class="bk-acts"><button type="button" class="btn-accent" id="bkRun">バックアップを実行</button><label class="btn-ghost bk-load" tabindex="0">バックアップを読み込み<input type="file" id="bkLoad" hidden></label></div>
+      <label class="toggle" style="margin:0">パスワードをかけてバックアップ <span class="switch"><input type="checkbox" id="bkEncOn"><span></span></span></label>
+      <div class="enc-row" id="bkEncRow" hidden><input type="password" id="bkPw" class="sel" placeholder="パスワード（8文字以上）" autocomplete="new-password" aria-label="パスワード"><input type="password" id="bkPw2" class="sel" placeholder="もう一度" autocomplete="new-password" aria-label="パスワードをもう一度"></div>
+      <p class="bk-prog" id="bkProg" role="status" hidden></p>
+      <div class="bk-box" id="bkReady" hidden><p id="bkInfo"></p><div class="bk-acts"><button type="button" class="btn-accent" id="bkSave">ファイルに保存</button><button type="button" class="btn-ghost" id="bkCancel">やめる</button></div><p class="bk-hint" id="bkHint"></p></div>
+      <div class="bk-box warn" id="bkAsk" hidden><p id="bkAskText"></p><div class="enc-row" id="bkAskPwRow" hidden><input type="password" id="bkAskPw" class="sel" placeholder="バックアップのパスワード" autocomplete="current-password" aria-label="バックアップのパスワード"></div><p class="bk-msg" id="bkAskMsg"></p><div class="bk-acts"><button type="button" class="btn-accent bk-yes" id="bkYes">置き換える</button><button type="button" class="btn-ghost" id="bkNo">やめる</button></div></div>
+      <details class="enc-ex"><summary>📖 引き継ぎのやり方</summary>
+        <ol><li><b>前の端末</b>で「バックアップを実行」→「ファイルに保存」。iPhoneは出てきたメニューで「"ファイル"に保存」を選んで、iCloud Drive などに入れてね。PCはダウンロードフォルダに入るよ</li>
+        <li>ファイルを新しい端末へ（iCloud Drive・AirDrop・Googleドライブ・USBなど）</li>
+        <li><b>新しい端末</b>で 設定 → データと安全 →「バックアップを読み込み」→ ファイルを選ぶ →「置き換える」</li></ol>
+        <p>読み込むと、<b>その端末のいまのデータは全部バックアップの中身に入れ替わる</b>よ（入れ替わる前の状態は「自動の控え」に残るから戻せるの）。動画が多いとファイルが大きくなるから、保存先の空きに気をつけてね。パスワードをかけたときは、忘れると自分でも開けないよ</p>
+        <p>前の版の「ファイルで保存」（.json）のファイルも、ここから読み込めるよ</p></details>
+    </section>
     <section class="card">
       <h2>データ</h2>
       <p>ツイートとタイムライン、手元から追加した画像・動画は、このブラウザの中に保存されます（ほかの端末とは共有されません）。</p>
-      <p>別の端末にデータを移すときは、ここで共有した文字をコピーして、移したい端末の「読み込む」に貼ってね（手元から追加した画像・動画は移らないよ）。</p>
+      <p>端末やブラウザを<b>まるごと引っ越す</b>ときは、上の「バックアップ」を使ってね。ここでは、タイムラインを友達に渡したり、文字やQRコードで手軽に移したりできるよ（手元から追加した画像・動画は入らないの）。</p>
       <div class="safe-box"><p id="lastSave" class="last-save"></p><p id="persistState" class="persist-state">ブラウザの状態を確かめてるよ…</p></div>
       <details class="enc-ex data-how" id="dataHow"><summary>📖 データの守り方（共有・読み込みのやり方）</summary>
         <p><b>データが消えちゃう場面</b></p>
@@ -1643,7 +1677,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
           <li><b>アプリのURLが変わった</b>とき（データはURLごとに別の箱なの） → 引っ越す前に共有して、新しいURLで読み込んでね</li>
           <li><b>スマホやPCが壊れた・なくした</b>とき → 端末の外（iCloud Drive、Googleドライブなど）にファイルを置いておけば大丈夫</li>
         </ul>
-        <p><b>おすすめ: 週に1回くらい「ファイルで保存」</b>。保存してから時間がたつと、上にお知らせが出るよ</p>
+        <p><b>おすすめ: 週に1回くらい「バックアップを実行」</b>。バックアップしてから時間がたつと、上にお知らせが出るよ</p>
         <p><b>共有するやり方</b></p>
         <ol>
           <li><b>ファイルで保存</b>（いちばんおすすめ）: 下の「共有する範囲」で「全部」を選ぶ →「ファイルで保存」→ iPhoneは「ファイル」アプリに保存、PCはダウンロードフォルダに入るよ</li>
@@ -1796,7 +1830,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   </div>
 </div>
 <div class="nag home-hint" id="homeHint" hidden role="status"><div><b>📲 ホーム画面に追加しておこう</b><span>Safariのまま7日くらい開かないと、iPhoneがデータを片付けちゃうことがあるの。共有ボタン（□に↑）→「ホーム画面に追加」で、消えにくくなるよ</span></div><div class="nag-acts"><button type="button" class="btn-ghost sm" id="homeLater">あとで</button></div></div>
-<div class="nag" id="backupNag" hidden role="status"><div><b>⛨ データを保存しておこう</b><span id="nagMsg">最後に共有してから <span id="nagDays"></span> 日たったよ。ブラウザのデータが消えても、共有した文字があれば元に戻せるよ</span></div>
+<div class="nag" id="backupNag" hidden role="status"><div><b>⛨ バックアップしておこう</b><span id="nagMsg">最後に共有してから <span id="nagDays"></span> 日たったよ。ブラウザのデータが消えても、共有した文字があれば元に戻せるよ</span></div>
   <div class="nag-acts"><button type="button" class="btn-ghost sm" id="nagLater">あとで</button><button type="button" class="btn-accent" id="nagGo">保存する</button></div></div>
 <div class="share trash-page" id="trashSheet" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
   <div class="share-card">
@@ -1844,7 +1878,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 試作29（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.7.0テスト（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2022,11 +2056,15 @@ function parseUrl(raw) {
   if (!/^https?:$/.test(u.protocol)) return null;
   const host = u.hostname.replace(/^www\.|^m\./, "");
   const path = u.pathname;
-  if (host === "youtu.be") return { kind: "youtube", id: path.slice(1).split("/")[0], url: raw };
+  /* プレイリスト: list= があれば一緒に持つ。list= だけ（/playlist）なら id は空で「プレイリストそのもの」 */
+  const ytList = /^[\w-]{2,}$/.test(u.searchParams.get("list") || "") ? u.searchParams.get("list") : "";
+  const withList = o => ytList ? { ...o, list: ytList } : o;
+  if (host === "youtu.be") return withList({ kind: "youtube", id: path.slice(1).split("/")[0], url: raw });
   if (host.endsWith("youtube.com")) {
     let m = path.match(/^\/shorts\/([\w-]+)/); if (m) return { kind: "youtube", id: m[1], shorts: true, url: raw };
-    if (u.searchParams.get("v")) return { kind: "youtube", id: u.searchParams.get("v"), url: raw };
-    m = path.match(/^\/(?:embed|live)\/([\w-]+)/); if (m) return { kind: "youtube", id: m[1], url: raw };
+    if (u.searchParams.get("v")) return withList({ kind: "youtube", id: u.searchParams.get("v"), url: raw });
+    m = path.match(/^\/(?:embed|live)\/([\w-]+)/); if (m && m[1] !== "videoseries") return withList({ kind: "youtube", id: m[1], url: raw });
+    if (ytList && /^\/(playlist|embed\/videoseries)?\/?$/.test(path)) return { kind: "youtube", id: "", list: ytList, pl: true, url: raw };
   }
   if (host === "x.com" || host === "twitter.com") {
     const m = path.match(/^\/([\w]+)\/status\/(\d+)/);
@@ -2257,6 +2295,8 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
+    /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
+    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open"))) { if (current) players.get(current)?.pause(); current = null; return; }
     if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
@@ -2419,7 +2459,7 @@ document.addEventListener("click", e => {
   else { if (pip && pip.w !== m) closePip(true); players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); AudioKit.get(); pl.userPaused = false; pl.play(); showMark(m, "play"); if (m.closest("#feed")) stickTo(m, pl); }
 });
 /* 再生する長さの終わりに来たとき: onEnd があれば任せる（全画面の「次の動画へ」など）。なければ頭からループ */
-function reachedEnd(pl, restart) { if (pl.pid) markSeen(pl.pid); if (pip && pip.pl === pl) { pl.pause(); closePip(true); toast("小窓の動画が最後まで行ったよ"); return; } if (pl.onEnd && pl.onEnd()) return; restart(); }
+function reachedEnd(pl, restart) { if (!pl) return; if (pl.pid) markSeen(pl.pid); if (pip && pip.pl === pl) { pl.pause(); closePip(true); toast("小窓の動画が最後まで行ったよ"); return; } if (pl.onEnd && pl.onEnd()) return; restart(); }
 /* K4 見たよチェック: 最後まで見た（画像は全画面で3秒）ツイートに印をつける */
 const seenChip = p => p.seenAt ? `<span class="seen" title="${new Date(p.seenAt).toLocaleString("ja-JP")} に見たよ"><svg class="i"><use href="#i-check"/></svg>見た</span>` : "";
 const unseenOf = id => postsOf(id).filter(p => hasViewable(p) && !p.seenAt).length;
@@ -2564,7 +2604,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "試作29";
+const DIAG_BUILD = "v1.7.0テスト";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2606,6 +2646,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
   function loopToStart() {
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
     if (onLimit()) return;
+    if (ifr.dataset.pl && info.playerState === 0) { send("nextVideo"); return; }
     send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0;
   }
   ifr.addEventListener("load", () => {
@@ -2682,6 +2723,7 @@ function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~"
 function linkify(t) { return withLinks(t, esc); }
 function buildEmbed(p, mode = "feed") {
   const e = p.embed, lim = previewLimit(mode);
+  if (e.kind === "link" && /youtube\.com$/.test(e.host || "")) { const r = parseUrl(e.url); if (r && r.kind === "youtube") { for (const k of Object.keys(e)) delete e[k]; Object.assign(e, r); save(); } }
   if (e.kind === "youtube" || e.kind === "tiktok") {
     const vertical = e.shorts || e.kind === "tiktok";
     const w = document.createElement("div"); w.className = "media embed-yt" + (vertical ? " shorts vertical" : "") + (HOSTED ? " live" : "");
@@ -2690,12 +2732,13 @@ function buildEmbed(p, mode = "feed") {
       const isTT = e.kind === "tiktok";
       const src = isTT
         ? `https://www.tiktok.com/player/v1/${encodeURIComponent(e.id)}?autoplay=0&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`
-        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.id)}?enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
-      const thumb = isTT ? "" : `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">`;
+        : `https://www.youtube-nocookie.com/embed/${e.id ? encodeURIComponent(e.id) : "videoseries"}?${e.list ? `list=${encodeURIComponent(e.list)}&` : ""}enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
+      const thumb = isTT ? "" : e.id ? `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">` : `<div class="yt-pl-ph">▤ プレイリスト</div>`;
+      const plLink = !isTT && e.list ? `<a class="yt-pl" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="プレイリストをYouTubeで開く">▤ プレイリスト ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
-      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div></div>${chromeHTML()}`;
+      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${plLink}</div>${chromeHTML()}`;
       if (isTT) w.classList.add("no-seek");
-      const ifr = w.querySelector("iframe");
+      const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
       const load = () => { if (ifr.getAttribute("src") !== src) ifr.setAttribute("src", src); w.classList.add("loaded"); };
       const unload = () => { if (ifr.getAttribute("src")) { ifr.removeAttribute("src"); try { ytByWin.delete(ifr.contentWindow); } catch {} w.classList.remove("loaded"); } };
@@ -3054,7 +3097,8 @@ function setQuery(q) {
 }
 function renderFeed() {
   if (pip) { pip.w.classList.remove("pip"); pip.ph.remove(); pip = null; } stick = null;
-  feedAP.reset(); players.clear();
+  /* v1.5.1: 全画面や縦スワイプを開いたままタイムラインを描き直しても、そちらの動画は消さない（消すと音声オフが届かなくなる） */
+  feedAP.reset(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#vStage, #tt")) return; const o = players.get(k); if (o && o.playing) o.pause(); players.delete(k); });
   const feed = $("#feed"); feed.innerHTML = "";
   const sq = !!query || qf.size > 0; paintQChips();
   document.body.classList.toggle("searching", sq);
@@ -3257,10 +3301,6 @@ function addCompFiles(fs) {
   else { pendingFiles = []; pendingFile = fs[0] || null; if (fs.length > 1) toast("動画が入っているときは1つずつ投稿してね。最初の1つにしたよ"); }
   updateDetect();
 }
-$("#compSample").addEventListener("click", () => {
-  const n = S.posts.length; addPost({ text: compText.value.trim() || "サンプル動画を追加したよ", media: { kind: "sample-video", seed: n % 6, title: `Clip ${String(n + 1).padStart(2, "0")}`, vertical: n % 3 === 0 } });
-  compText.value = ""; updateDetect();
-});
 $("#composer").addEventListener("submit", e => {
   e.preventDefault(); const raw = compText.value.trim(); const url = findUrl(raw);
   const many = urlsIn(raw), oneMode = S.opts.multiUrl === "one";
@@ -3630,9 +3670,9 @@ function restoreTls(ids) {
 function askDelGroup(g) {
   const n = orderedTLsAll().filter(t => inGroup(t, g)).length;
   hub.open(`グループ「${g}」を削除`, `<div class="fd-box"><p style="margin:0">中にタイムラインが ${n} 個あるよ。どうする？</p>
-    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn-ghost" id="dgOnly">グループだけやめる（中身は外に出す）</button>${n ? `<button type="button" class="btn-accent danger-bg" id="dgAll">中のタイムラインごとゴミ箱へ</button>` : ""}<button type="button" class="btn-ghost sm" id="dgNo">やめる</button></div></div>`, b => {
+    <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn-ghost" id="dgOnly">グループだけ削除（中身は外に出す）</button>${n ? `<button type="button" class="btn-accent danger-bg" id="dgAll">中のタイムラインごとゴミ箱へ</button>` : ""}<button type="button" class="btn-ghost sm" id="dgNo">やめる</button></div></div>`, b => {
     b.querySelector("#dgNo").addEventListener("click", () => hub.close());
-    b.querySelector("#dgOnly").addEventListener("click", () => { hub.close(); if (pickState) tlPickEnd(); renameFolder(g, ""); toast(`グループ「${g}」をやめて、中身を外に出したよ`); });
+    b.querySelector("#dgOnly").addEventListener("click", () => { hub.close(); if (pickState) tlPickEnd(); renameFolder(g, ""); toast(`グループ「${g}」を削除して、中身を外に出したよ`); });
     b.querySelector("#dgAll")?.addEventListener("click", () => { hub.close(); askTrashTls(orderedTLsAll().filter(t => inGroup(t, g)).map(t => t.id), [g]); }); });
 }
 /* --- 共有: 選んだタイムラインを1つのURLにまとめる（文字とURLのツイートだけ。手元の写真・動画は入らない） --- */
@@ -3879,7 +3919,7 @@ async function bootSafety() {
   try { const rs = sessionStorage.getItem("mytl-beta-restored"); if (rs) { sessionStorage.removeItem("mytl-beta-restored"); toast(`${whenTxt(+rs)} の状態に戻したよ（戻す前の状態も控えに残してあるよ）`); }
     if (sessionStorage.getItem("mytl-beta-otherTab")) { sessionStorage.removeItem("mytl-beta-otherTab"); toast("別のタブで変えた内容を読み直したよ"); } } catch {}
   const last = (await snaps.list()).find(x => x.why === "daily"); if (!last || Date.now() - last.at > 20 * 3600e3) await snaps.take("daily");
-  maybeNews(); askPersist(false); paintSnaps(); paintLastSave(); maybeHomeHint(); paintNotifN();
+  maybeNews(); askPersist(false); paintSnaps(); paintLastSave(); paintBkLast(); maybeHomeHint(); paintNotifN();
 }
 /* 自動の控え（スナップショット）: 1日1回と、読み込み・リセットの前に、ブラウザの別の場所（IndexedDB）へ控えを取る。最新5つ */
 const snaps = (() => {
@@ -3923,8 +3963,38 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.7.0";
 const NEWS = [
+  ["1.7.0", "2026-12-04", "スマホで使いやすく", [
+    "ページ全体が二本指で拡大・縮小されないようにしたよ（全画面で見ている画像は、今までどおり二本指で拡大できるよ）。文字を入力するときに画面が勝手に大きくなるのも止まるよ",
+    "スマホで、いちばん上にいるときにさらに下へ引っぱって離すと、更新（読み込み直し）できるようになったよ",
+    "YouTubeのプレイリストのURLを貼れるようになったよ。プレイリストのまま埋め込みで再生できて、右上の「プレイリスト ↗」からYouTubeでも開けるよ。動画の途中から（list= 付き）のURLは、その動画から順番に流れるよ"
+  ]],
+  ["1.6.3", "2026-12-01", "ツイート下のボタンの間隔", [
+    "ツイートの下のコメント・リツイート・ハート・見た回数・しおりの間隔がバラバラだったのを、X と同じように等間隔にそろえたよ"
+  ]],
+  ["1.6.2", "2026-12-01", "書く画面をすっきり", [
+    "ツイートを書く画面にあった「サンプル動画を追加」ボタン（▶の四角）を消したよ。最初から入っている見本のツイートはそのまま見られるよ"]],
+  ["1.6.1", "2026-11-30", "音声オフと見た目の直し", [
+    "全画面を開いている間にリツイートなどをすると、全画面の動画に音声オフが効かなくなり、裏のタイムラインの動画まで音を出していたのを直したよ",
+    "設定の「記録」で、曜日のリングや「ツイート」「コメント」の文字が枠からはみ出していたのを直したよ",
+    "スマホの左上の自分のアイコン（写真）が、横からつぶれて見えていたのを直したよ",
+    "グループを消すときのボタンを「グループだけ削除（中身は外に出す）」に",
+  ]],
+  ["1.6.0", "2026-11-30", "バックアップで、まるごと引き継げるように", [
+    "設定 → データと安全 に「バックアップ」ができたよ。「バックアップを実行」で、タイムライン・ツイート・設定・下書き・ゴミ箱、手元から追加した画像や動画まで全部を1つのファイルにするの",
+    "別のスマホやPC、別のブラウザで「バックアップを読み込み」すると、そっくりそのまま引き継げるよ（いまのデータは「自動の控え」に残るから戻せるの）",
+    "iPhoneは「ファイルに保存」を押すと出てくるメニューから「\"ファイル\"に保存」でiCloud Driveなどに入れられるよ。パスワードもかけられるの",
+    "前の版の「ファイルで保存」（.json）も、「バックアップを読み込み」から読めるよ",
+  ]],
+  ["1.5.0", "2026-11-30", "タイムラインの編集が、ホーム画面みたいに", [
+    "タブの左はしの「✎ 編集」を押すと、タイムラインがアイコンになって並ぶよ。少し押さえて動かすと並べ替え、ほかのアイコンに重ねるとグループ、グループに重ねると中に入るの",
+    "アイコンを押すと、名前・グループ・アイコンと色・シークレット・ゴミ箱をまとめて直せるよ。最後の「＋」で追加",
+    "タブを長押ししたまま左右に動かすと並べ替え。はしに持っていくと、奥のタブまで流れるように直したよ",
+    "URLが2つ以上あるとき「URLごとに分ける / 1つにまとめる」を選べるように（共有メニューからでもOK）",
+    "分けたときにURLの前の文が消えていたのと、画像をつけたときに本文のURLが消えていたのを直したよ",
+    "狭いスマホでツイートボタンがはみ出していたのと、上のバーのすき間・アイコンの縁の崩れを直したよ。スマホの上のバーには、開いているタイムライン（なければ自分）のヘッダー画像が出るの",
+  ]],
   ["1.4.0", "2026-11-30", "カレンダーができたよ", [
     "下のバーに「カレンダー」。書くときに🗓で日付をつけると、どのタイムラインから書いても1つのカレンダーのその日に1行目が載るよ。押すと元のツイートへ",
     "「11:50 美容院予定」みたいに先頭に時刻を書くと、同じ日の中で時間順に並ぶの。「○月をタイムラインで見る」でその月のツイートだけを並べられるよ",
@@ -3991,7 +4061,7 @@ function maybeNews() { if (!S.guideSeen) { S.seenVersion = APP_VERSION; return; 
 const backupDue = () => S.posts.length >= 3 && Date.now() - (S.lastExportAt || S.firstUseAt || Date.now()) >= WEEK;
 function maybeNagBackup() { S.firstUseAt ||= Date.now();
   const now = Date.now(); if (!backupDue() || now - (S.lastNagAt || 0) < 3 * 864e5) return;
-  $("#backupNag").hidden = false; $("#nagMsg").innerHTML = S.lastExportAt ? `最後に保存してから <b style="display:inline">${Math.floor((now - S.lastExportAt) / 864e5)}</b> 日たったよ。ブラウザのデータが消えても、保存したファイルがあれば元に戻せるよ` : `まだ一度もファイルに保存してないよ。ブラウザのデータが消えても、保存したファイルがあれば元に戻せるよ`;
+  $("#backupNag").hidden = false; $("#nagMsg").innerHTML = S.lastExportAt ? `最後に保存してから <b style="display:inline">${Math.floor((now - S.lastExportAt) / 864e5)}</b> 日たったよ。ブラウザのデータが消えても、バックアップのファイルがあれば元に戻せるよ` : `まだ一度もバックアップしてないよ。ブラウザのデータが消えても、バックアップのファイルがあれば元に戻せるよ`;
 }
 /* R12 共有するデータ: 全部 か 1つのタイムラインだけ */
 function exportData() {
@@ -4067,6 +4137,102 @@ $("#xferYes").addEventListener("click", async () => {
   S.schema = SCHEMA; xferPending = null; $("#xferBox").hidden = true; applyOpts(); renderAll(); save(); paintSnaps(); toast(`読み込みました（ツイート ${d.posts.length} 件）。前の状態は「自動の控え」に残してあるよ`);
   } catch (err) { S = JSON.parse(before); xferPending = null; $("#xferConfirm").hidden = true; try { applyOpts(); renderAll(); } catch {} save(); toast("読み込みの途中で失敗したから、元のデータに戻したよ"); }
 });
+/* バックアップ: アプリ内のデータを全部（手元から追加した画像・動画も）1つのファイルにまとめる／別の端末で読み込んで丸ごと引き継ぐ
+   ファイルの形: "MYTLBAK1" ＋ 見出しの長さ(10けた) ＋ 見出し(JSON) ＋ 画像・動画をそのまま後ろにつなげたもの
+   （動画を文字に直さないので、大きくてもスマホのメモリが足りなくなりにくい） */
+const BK_MAGIC = "MYTLBAK1", BK_NAME = "mytimeline-backup";
+let bkMade = null, bkPending = null;
+const bkMB = b => b >= 1e9 ? `${(b / 1e9).toFixed(1)}GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)}MB` : `${Math.max(1, Math.round(b / 1e3))}KB`;
+const bkIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const bkProg = t => { const el = $("#bkProg"); el.hidden = !t; el.textContent = t || ""; };
+function paintBkLast() { const el = $("#bkLast"); if (!el) return; el.textContent = S.lastBackupAt ? `最後にバックアップしたのは ${whenTxt(S.lastBackupAt)}` : "まだバックアップしてないよ"; el.classList.toggle("warn", backupDue()); }
+async function makeBackup(pw) {
+  const files = await idb.all().catch(() => new Map()), state = { S, drafts: getDrafts() };
+  const head = { app: "mytl", kind: "backup", v: 1, schema: SCHEMA, appVersion: APP_VERSION, at: new Date().toISOString(), count: { tl: S.timelines.length, posts: S.posts.length, files: 0 }, files: [] };
+  const parts = []; let key = null;
+  if (pw) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); key = await pwKey(pw, salt);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(state))));
+    head.enc = { alg: "AES-256-GCM/PBKDF2-SHA256-250000", salt: b64u(salt), iv: b64u(iv), data: b64u(ct) };
+  } else head.state = state;
+  let i = 0;
+  for (const [k, blob] of files) { if (!(blob instanceof Blob)) continue; i++;
+    if (key) { bkProg(`パスワードをかけてるよ… ${i} / ${files.size}`); const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await blob.arrayBuffer())); parts.push(ct); head.files.push({ k: String(k), type: blob.type, size: ct.byteLength, iv: b64u(iv) }); }
+    else { parts.push(blob); head.files.push({ k: String(k), type: blob.type, size: blob.size }); } }
+  head.count.files = head.files.length;
+  const hj = new TextEncoder().encode(JSON.stringify(head));
+  return { blob: new Blob([BK_MAGIC + String(hj.byteLength).padStart(10, "0"), hj, ...parts], { type: "application/octet-stream" }), head };
+}
+$("#bkEncOn").addEventListener("change", e => { $("#bkEncRow").hidden = !e.target.checked; if (e.target.checked) $("#bkPw").focus(); });
+$("#bkRun").addEventListener("click", async () => {
+  let pw = "";
+  if ($("#bkEncOn").checked) { pw = $("#bkPw").value; if (pw.length < 8) return toast("パスワードは8文字以上にしてね"); if (pw !== $("#bkPw2").value) return toast("2つのパスワードがちがうよ"); if (!crypto.subtle) return toast("この画面ではパスワードを使えないよ（公開版で使ってね）"); }
+  const b = $("#bkRun"); b.disabled = true; $("#bkReady").hidden = true; $("#bkAsk").hidden = true; bkProg("まとめてるよ…");
+  try { const { blob, head } = await makeBackup(pw); const d = new Date(), z = n => String(n).padStart(2, "0");
+    bkMade = { blob, name: `${BK_NAME}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${pw ? "-locked" : ""}.mytl` };
+    if (pw) $("#bkPw").value = $("#bkPw2").value = "";
+    $("#bkInfo").innerHTML = `<b>準備できたよ</b>（${bkMB(blob.size)}）<br>タイムライン ${head.count.tl}個・ツイート ${head.count.posts}件・手元の画像や動画 ${head.count.files}個${pw ? "・🔐パスワード付き" : ""}`;
+    $("#bkHint").textContent = bkIOS() ? "「ファイルに保存」→ 出てきたメニューで「\"ファイル\"に保存」を選んで、iCloud Drive などに入れてね" : "「ファイルに保存」でダウンロードフォルダに入るよ。クラウド（Googleドライブなど）にも置いておくと安心だよ";
+    $("#bkReady").hidden = false; bkProg(""); setTimeout(() => $("#bkSave").scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }), 30);
+  } catch { bkProg(""); toast("バックアップを作れなかったよ。もう一度ためしてね"); }
+  b.disabled = false;
+});
+function bkDone() { S.lastBackupAt = S.lastExportAt = Date.now(); S.exportReal = true; save(); $("#backupNag").hidden = true; $("#bkReady").hidden = true; bkMade = null; paintNotifN(); paintLastSave(); paintBkLast(); }
+$("#bkSave").addEventListener("click", async () => {
+  if (!bkMade) return; const { blob, name } = bkMade;
+  /* iPhone・iPad は共有メニューから「"ファイル"に保存」（ホーム画面に追加したアプリでも保存先を選べる） */
+  if (bkIOS() && navigator.canShare) { const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); bkDone(); toast("バックアップを保存したよ"); return; } catch (e) { if (e && e.name === "AbortError") { toast("保存をやめたよ。もう一度「ファイルに保存」を押せるよ"); return; } } } }
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+  bkDone(); toast("バックアップをファイルにしたよ");
+});
+$("#bkCancel").addEventListener("click", () => { $("#bkReady").hidden = true; bkMade = null; });
+async function readBackupHead(f) {
+  if (f.size < 18) return null; const top = new TextDecoder().decode(await f.slice(0, 18).arrayBuffer()); if (!top.startsWith(BK_MAGIC)) return null;
+  const n = +top.slice(8, 18); if (!(n > 0)) throw new Error("head"); const head = JSON.parse(await f.slice(18, 18 + n).text());
+  if (!head || head.app !== "mytl" || head.kind !== "backup" || !Array.isArray(head.files)) throw new Error("head");
+  const need = 18 + n + head.files.reduce((a, m) => a + (+m.size || 0), 0); if (f.size < need) throw new Error("short");
+  head._off = 18 + n; return head;
+}
+$("#bkLoad").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; $("#bkReady").hidden = true; $("#bkAsk").hidden = true;
+  let head; try { head = await readBackupHead(f); } catch (err) { return toast(err && err.message === "short" ? "ファイルが途中で切れてるみたい。保存し直したファイルで試してね" : "このバックアップは中身がこわれているみたい。いまのデータはそのままだよ"); }
+  if (!head) { /* 前の版の「ファイルで保存」(.json) も読める */
+    let d; try { d = JSON.parse(await f.text()); } catch { return toast("このアプリのバックアップじゃないみたい"); }
+    if (d && d.app === "mytl" && d.enc) { encPending = d; $("#pwSheet").hidden = false; document.body.classList.add("sheet-open"); $("#pwIn").value = ""; $("#pwMsg").textContent = ""; setTimeout(() => $("#pwIn").focus(), 30); return; }
+    if (startImport(d)) setTimeout(() => $("#xferConfirm").scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" }), 60); return; }
+  if ((+head.schema || 1) > SCHEMA) return toast("新しい版のアプリで作ったバックアップだよ。アプリを更新してから読み込んでね");
+  bkPending = { f, head }; const c = head.count || {}, at = new Date(head.at);
+  $("#bkAskText").innerHTML = `<b>${isNaN(at) ? "" : `${at.getFullYear()}/${at.getMonth() + 1}/${at.getDate()} ${at.getHours()}:${String(at.getMinutes()).padStart(2, "0")} に作った`}バックアップ</b>（${bkMB(f.size)}）<br>タイムライン ${+c.tl || 0}個・ツイート ${+c.posts || 0}件・手元の画像や動画 ${head.files.length}個${head.enc ? "・🔐パスワード付き" : ""}<br><span style="color:var(--danger)">この端末のいまのデータは<b>全部</b>これに置き換わるよ。前の状態は「自動の控え」に残しておくね。</span>`;
+  $("#bkAskPwRow").hidden = !head.enc; $("#bkAskPw").value = ""; $("#bkAskMsg").textContent = ""; $("#bkAsk").hidden = false;
+  setTimeout(() => { $("#bkAsk").scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }); if (head.enc) $("#bkAskPw").focus(); }, 30);
+});
+$("#bkNo").addEventListener("click", () => { $("#bkAsk").hidden = true; bkPending = null; });
+$("#bkAskPw").addEventListener("keydown", e => { if (e.key === "Enter") $("#bkYes").click(); });
+$("#bkYes").addEventListener("click", async () => {
+  const P = bkPending; if (!P) return; const { f, head } = P; let key = null, state = head.state;
+  const yes = $("#bkYes"); yes.disabled = true; $("#bkAskMsg").textContent = "";
+  try {
+    if (head.enc) { if (!crypto.subtle) { $("#bkAskMsg").textContent = "この画面では開けないよ（公開版で開いてね）"; return; }
+      try { key = await pwKey($("#bkAskPw").value, unb64u(head.enc.salt)); state = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(head.enc.iv) }, key, unb64u(head.enc.data)))); }
+      catch { $("#bkAskMsg").textContent = "パスワードがちがうみたい"; return; } }
+    let d = state && state.S; if (!isData(d)) throw new Error("data");
+    d = migrate(JSON.parse(JSON.stringify(d))).d; d.schema = SCHEMA;
+    await snaps.take("import");
+    /* 画像・動画を先に入れる（途中で失敗しても、いまのデータはそのまま） */
+    let off = head._off, i = 0;
+    for (const m of head.files) { bkProg(`画像や動画を入れてるよ… ${++i} / ${head.files.length}`);
+      let buf = await f.slice(off, off + m.size).arrayBuffer(); off += m.size;
+      if (key) buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(m.iv) }, key, buf);
+      await idb.put(m.k, new Blob([buf], { type: m.type || "" })); }
+    bkProg("仕上げてるよ…");
+    const raw = JSON.stringify(d); otherTabNewer = true; // ここから先は、いまの画面の古いデータで上書きしない
+    try { localStorage.setItem(KEY, raw); } catch { otherTabNewer = false; bkProg(""); toast("この端末の保存場所がいっぱいで入れられなかったよ。いまのデータはそのままだよ"); return; }
+    if (Array.isArray(state.drafts)) putDrafts(state.drafts);
+    try { sessionStorage.removeItem("mytl-beta-secret"); sessionStorage.setItem("mytl-beta-toast", `バックアップを読み込んだよ（ツイート ${d.posts.length} 件・画像や動画 ${head.files.length} 個）。前の状態は「自動の控え」に残してあるよ`); } catch {}
+    location.reload();
+  } catch { bkProg(""); toast("読み込みの途中で失敗したよ。いまのデータはそのままだよ"); }
+  finally { yes.disabled = false; }
+});
 $("#resetNo").addEventListener("click", () => { $("#resetConfirm").hidden = true; });
 $("#resetYes").addEventListener("click", async () => { await snaps.take("reset"); forgetFiles(S.posts); idb.clear(); const o = S.opts, lock = S.lock, me = S.me; S = seed(); S.opts = o; S.lock = lock; S.me = me || { id: "me", name: "私", color: "#1d9bf0" }; S.trash = []; S.rules = []; S.presets ||= []; S.pos = {}; S.cheer = {}; S.guideSeen = true; S.opts.startTl = ""; S.opts.splitTl = ""; $("#resetConfirm").hidden = true; renderAll(); toast("サンプルに戻しました"); });
 
@@ -4096,7 +4262,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && document.b
 
 /* ================= TikTok風 縦スワイプ ================= */
 function renderTT() {
-  ttAP?.stop(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#tt")) players.delete(k); });
+  ttAP?.stop(); [...players.keys()].forEach(k => { if (k.closest && k.closest("#tt")) { const o = players.get(k); if (o && o.playing) o.pause(); players.delete(k); } });
   $("#ttTabs").innerHTML = orderedTLs().map(t => `<button class="${t.id === S.active ? "on" : ""}" data-tt="${t.id}">${esc(t.name)}</button>`).join("");
   const sc = $("#ttScroll"); sc.innerHTML = ""; sc.scrollTop = 0;
   ttAP = createAutoplay(sc);
@@ -4307,7 +4473,7 @@ document.addEventListener("click", e => {
 }, true);
 $("#homeLater").addEventListener("click", () => { S.homeHintAt = Date.now(); save(); $("#homeHint").hidden = true; });
 $("#nagLater").addEventListener("click", () => { S.lastNagAt = Date.now(); save(); $("#backupNag").hidden = true; toast("また3日後に声をかけるね"); });
-function goSave() { if (innerWidth <= 960) openSide(); setTimeout(() => { const b = $("#fileSave"); b.scrollIntoView({ block: "center" }); b.classList.add("pulse-hint"); setTimeout(() => b.classList.remove("pulse-hint"), 2400); }, 120); }
+function goSave() { if (innerWidth <= 960) openSide(); openSetPage("data"); setTimeout(() => { const b = $("#bkRun"); b.scrollIntoView({ block: "center" }); b.classList.add("pulse-hint"); setTimeout(() => b.classList.remove("pulse-hint"), 2400); }, 120); }
 $("#nagGo").addEventListener("click", () => { $("#backupNag").hidden = true; S.lastNagAt = Date.now(); save(); goSave(); });
 /* K8 パソコンのキーボード操作 */
 const KEY_HELP = "J/K: 前後のツイート ・ L: ハート ・ R: リアクション ・ C: コメント ・ Space: 再生/停止 ・ F: 全画面 ・ N: 新しいツイート ・ G: グリッド ・ T: 今日の1本 ・ ←/→: タイムライン ・ /: 検索 ・ ?: この一覧";
@@ -4627,6 +4793,7 @@ function thumbOf(p) {
     if (m.kind === "file-gallery") return { src: fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
     if (m.kind === "sample-video") { const v = makeFakeVideo(m.seed, m.vertical, m.title, 10); return { canvas: v.el, video: true }; }
     if (m.kind === "file-video" || m.kind === "url-video") return { vsrc: m.kind === "file-video" ? fileUrls.get(fileBase(p)) : m.src, video: true }; }
+  if (e && e.kind === "youtube" && !e.id) return { label: "プレイリスト", video: true };
   if (e && e.kind === "youtube") return HOSTED ? { src: `https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg`, video: true } : { label: e.shorts ? "Shorts" : "YouTube", video: true };
   if (e && e.kind === "tiktok") return { label: "TikTok", video: true };
   if (e && HOSTED && e.kind === "image-url") return { src: e.url }; if (e && HOSTED && e.kind === "video-url") return { vsrc: e.url, video: true };
@@ -4863,7 +5030,7 @@ function askFolder(g, isNew) {
     b => { const go = () => { const v = $("#fdName").value.trim().slice(0, 12); if (!v) return toast("名前を入れてね"); if (v !== g && gInfo(v)) return toast("その名前のグループはもうあるよ");
         if (v !== g) renameFolder(g, v); hub.close(); toast(`グループ「${v}」にしたよ`); };
       b.querySelector("#fdOk").addEventListener("click", go); b.querySelector("#fdName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
-      b.querySelector("#fdUndo")?.addEventListener("click", () => { renameFolder(g, ""); hub.close(); toast(`グループ「${g}」をやめて、中身を外に出したよ`); });
+      b.querySelector("#fdUndo")?.addEventListener("click", () => { renameFolder(g, ""); hub.close(); toast(`グループ「${g}」を削除して、中身を外に出したよ`); });
       if (isNew) setTimeout(() => { const i = $("#fdName"); i?.focus(); i?.select(); }, 80); });
 }
 function folderDrop(srcId, d) {
@@ -5141,7 +5308,7 @@ setInterval(() => {
   let rgb = null;
   if (S.opts.amb && !document.hidden) { let w = null; players.forEach((pl, el) => { if (pl.playing && el.closest("#feed")) w = el; });
     if (w) { const src = w.querySelector("canvas, video"); if (src && (src.tagName === "CANVAS" || src.readyState >= 2)) rgb = avgColor(src);
-      if (!rgb && HOSTED) { const p = S.posts.find(x => x.id === (w.dataset.pid || w.closest(".post")?.dataset.id)); if (p && p.embed && p.embed.kind === "youtube") rgb = ytColor(p.embed.id); } } }
+      if (!rgb && HOSTED) { const p = S.posts.find(x => x.id === (w.dataset.pid || w.closest(".post")?.dataset.id)); if (p && p.embed && p.embed.kind === "youtube" && p.embed.id) rgb = ytColor(p.embed.id); } } }
   if (rgb) document.documentElement.style.setProperty("--amb", `rgb(${rgb})`); document.documentElement.classList.toggle("amb-on", !!rgb);
 }, 1200);
 $("#optAmb").addEventListener("change", e => { S.opts.amb = e.target.checked; save(); toast(S.opts.amb ? "背景が動画の色にほんのり染まるよ" : "背景の色はそのままにするよ"); });
@@ -5278,8 +5445,8 @@ const stopOnLeave = () => { if (!$("#viewer").hidden && vMarathon && isPC()) { c
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopOnLeave(); }); addEventListener("pagehide", stopOnLeave);
 
 /* A7 同じURLのお知らせ: もうあるなら、「あとで見る」や元の場所の一番上に上げるかをワンタップで */
-const normU = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\.|^m\./, "") + x.pathname.replace(/\/$/, "") + (x.hostname.includes("youtube") ? "?v=" + (x.searchParams.get("v") || "") : "")).toLowerCase(); } catch { return u; } };
-function findDup(r) { return S.posts.find(p => visPost(p) && p.embed && (r.kind === "youtube" && p.embed.kind === "youtube" ? p.embed.id === r.id : r.kind === "x" && p.embed.kind === "x" ? p.embed.id === r.id : normU(p.embed.url) === normU(r.url))); }
+const normU = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\.|^m\./, "") + x.pathname.replace(/\/$/, "") + (x.hostname.includes("youtube") ? "?v=" + (x.searchParams.get("v") || "") + (x.searchParams.get("v") ? "" : "&list=" + (x.searchParams.get("list") || "")) : "")).toLowerCase(); } catch { return u; } };
+function findDup(r) { return S.posts.find(p => visPost(p) && p.embed && (r.kind === "youtube" && p.embed.kind === "youtube" ? (r.id ? p.embed.id === r.id : !p.embed.id && p.embed.list === r.list) : r.kind === "x" && p.embed.kind === "x" ? p.embed.id === r.id : normU(p.embed.url) === normU(r.url))); }
 function dupHTML(p, from) { const t = tlById(p.tl), later = findLater(); return `<div class="dup-box"><b>⚠ これは「${esc(t.name)}」にもうあるよ</b><div class="dup-acts">${p.tl !== later.id ? `<button type="button" class="btn-accent sm" data-dup="later" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>` : `<button type="button" class="btn-accent sm" data-dup="top" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>`}${p.tl !== later.id ? `<button type="button" class="btn-ghost sm" data-dup="top" data-pid="${p.id}" data-from="${from}">「${esc(t.name)}」の一番上へ</button>` : ""}<button type="button" class="btn-ghost sm" data-dup="view" data-pid="${p.id}" data-from="${from}">見る</button></div><small>気にせず追加するなら、そのまま「ツイート」を押してね</small></div>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-dup]"); if (!b) return; e.preventDefault(); const p = S.posts.find(x => x.id === b.dataset.pid); if (!p) return;
@@ -5517,7 +5684,7 @@ const HELP = [
   ["folder", "グループ", `<ul><li><b>編集画面</b>: タブのいちばん左の「✎ 編集」（PCは左の「編集」）を押すと、タイムラインがアイコンになって並ぶよ。ぷるぷる動いているあいだは、さわって直せるの</li><li><b>並べ替え</b>: アイコンを少し押さえてから動かすと、つまんで動かせるよ（PCはそのままドラッグ）。タブでも、長押ししたまま左右に動かすと並べ替えられるの。はしに持っていくと、奥のタブまで流れるよ</li><li><b>グループを作る</b>: アイコンを、ほかのアイコンの真上に重ねて離すと、2つが入ったグループができるよ。グループのアイコンに重ねると中に入るの</li><li><b>グループの中</b>: グループのアイコンを押すと中が開くよ。上の欄で名前を変えられて、「ここに落とすと外に出す」にアイコンを持っていくと外に出せるの</li><li><b>名前・アイコン・削除</b>: アイコンを押すと、名前・入れるグループ・アイコンと色・シークレット・ゴミ箱のカードが出るよ。左上の × でも消せるの</li><li><b>追加</b>: 最後の「＋」か、タブの右はしの「＋」</li><li><b>まぜて見る</b>: グループのタブを押すと、中のタイムラインが新しい順にまざって並ぶよ。もう一度押すと中のタブが並ぶの</li><li><b>削除</b>: タイムラインはゴミ箱に入って、30日のあいだは元に戻せるよ</li></ul>`],
   ["calendar", "カレンダー", `<ul><li><b>日付をつける</b>: 書くときに 🗓 を押して日付を選ぶと、どのタイムラインから書いても、1つのカレンダーのその日にツイートの1行目が載るよ。カレンダーの日を押して「この日に書く」でもOK</li><li><b>時刻</b>: 1行目の最初に「11:50」のように書くと、同じ日の中で時間順に並ぶよ</li><li><b>見る</b>: 下のバー（PCは左）の「カレンダー」。マスや下の一覧の行を押すと、元のツイートへ飛ぶよ</li><li><b>月のタイムライン</b>: 「○月をタイムラインで見る」で、その月に載ってるツイートだけを並べて見られるの。元のツイートを書き直したり消したりすると、ここにもそのまま反映されるよ</li><li><b>日付を変える・外す</b>: ツイートの ⋯ →「文を編集」で日付も変えられるよ。空にするとカレンダーから外れるの</li><li><b>お知らせ</b>: 予約・スヌーズのお知らせは、カレンダーの右上の 🔔 に入ったよ</li></ul>`],
   ["sort", "並び順", `<p>タイムラインの上の「並び」で、自分で並べた順・投稿日・更新日・いいね数・視聴回数から選べるよ。横のボタンで昇順と降順が入れ替わるの。並び方はタイムラインごとに覚えてるよ。</p>`],
-  ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「ファイルで保存」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → データ →「ファイルで保存」。戻すときは「ファイルから読み込む」。1日1回の「自動の控え」からも戻せるよ。</p>`],
+  ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「バックアップを実行」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → バックアップ →「バックアップを実行」（手元の画像・動画も全部入るよ）。戻すときや別の端末へ移すときは「バックアップを読み込み」。1日1回の「自動の控え」からも戻せるよ。</p>`],
   ["secret", "シークレットとロック", `<div class="warn"><p><b>どちらも「目隠し」だよ。</b>データはブラウザの中に普通に保存されているから、詳しい人が調べれば見えるの。本当に守りたいものは、パスワードをかけて共有したファイルにしてね（本物の暗号化だよ）。</p></div><ul><li><b>シークレット</b>: 選んだタイムラインを、ふつうのホームのタブ・検索・今日の1本のどこにも出さないようにする。合言葉はタイムラインごとに、4桁の番号か好きな文字で決められるよ。合言葉を入れると「シークレットのホーム」に切り替わって、同じ合言葉のタイムラインだけが並ぶの</li><li><b>合言葉を忘れたら</b>: 取り出す方法はないの。シークレットのページの「合言葉を忘れたとき」から、開けないタイムラインを中身ごと消すことだけできるよ</li><li><b>かんたんロック</b>: 開くときに4桁の番号を聞く。忘れると開けなくなるから、先に共有しておいてね</li></ul>`],
   ["net", "外のサービスに送るもの", `<ul><li><b>noembed.com</b>: リンクのタイトルを調べるときに、URLだけを送るよ</li><li><b>Xの投稿</b>: 画像や動画を表示するために、Xの置き場（取れないときは fxtwitter）に投稿のURLだけを送るよ</li><li>ツイートの文やほかのデータは、どこにも送らないよ</li></ul>`],
   ["iphone", "iPhoneで使うとき", `<ul><li>さわったときの軽い振動は、iPhoneのブラウザは対応していないよ（Androidは対応）</li><li>音量はページから変えられないことがあるの。本体のボタンで変えてね</li><li>「振ってシャッフル」は最初はオフ。設定 → 動き で、オンにできるよ</li></ul>`],
@@ -5554,7 +5721,7 @@ const SET_CATS = [
   ["play", "▶", "再生と音", [["自動再生", ["optAuto", "wifiRow", "strictRow", "netNote", "optLazy", "optPreview", "previewCustomRow"]], ["画像", ["optSlide", "slideSecRow"]], ["全画面と小窓", ["optFullEnd", "optResume", "optPip"]], ["音", ["optSound", "optVol"]]]],
   ["move", "✨", "動き", [["動きの強さ", ["optMotion", "optBounce", "optCalm"]], ["ポップアップ", ["optPopWay", "optPopSpeed"]], ["さわったとき", ["optVibe", "optSfx", "optOneHand"]], ["振る・傾ける", ["optShake", "optShakeScope", "optTilt"]], ["季節と時間", ["optAmb", "optTod"]]]],
   ["tl", "☰", "タイムライン", [["開いたとき", ["optStart"]], ["表示", ["optCenter", "splitRow"]], ["自動振り分け", ["@自動振り分け"]], ["見られなくなった投稿", ["@見られなくなった投稿"]], ["貼れるURL", ["@貼れるURL"]]]],
-  ["data", "⛨", "データと安全", [["データ", ["@データ"]], ["シークレット", ["@シークレット"]]]],
+  ["data", "⛨", "データと安全", [["バックアップ", ["@バックアップ"]], ["データ", ["@データ"]], ["シークレット", ["@シークレット"]]]],
 ];
 let setPage = "";
 function openSetPage(k, sub) {
@@ -6285,6 +6452,44 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") vGo(-1); if (e.key === "ArrowRight") vGo(1);
 }, true);
 let tx = null;
+/* v1.7 PTR: ページのいちばん上で、さらに下へ引っぱって離すと更新（読み込み直し）。スマホ（指で操作する端末）だけ */
+(() => {
+  if (!matchMedia("(pointer:coarse)").matches) return;
+  const TH = 72, MAX = 120;
+  const ind = document.createElement("div"); ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
+  ind.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
+  const lbl = document.createElement("div"); lbl.className = "ptr-lbl"; lbl.setAttribute("aria-hidden", "true");
+  document.body.append(ind, lbl);
+  let y0 = 0, x0 = 0, on = false, dist = 0, busy = false;
+  const blocked = t => !t.closest?.("#main") || t.closest(".head, .tabs, .composer, input, textarea, select, .v-stage, .tt-scroll, .seek, .vol, [contenteditable]")
+    || document.body.matches(".sheet-open, .composing, .editing, .locked, .picking, .tl-lifting, .tl-picking, .no-select")
+    || $("#tt")?.classList.contains("open") || ($("#viewer") && !$("#viewer").hidden) || ($("#share") && !$("#share").hidden);
+  const innerScrolled = t => { for (let el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+  const paint = (d, anim) => { const k = Math.min(1, d / TH); ind.style.transition = anim ? "transform .25s, opacity .25s" : "none"; lbl.style.transition = ind.style.transition;
+    ind.style.transform = `translateY(${d ? Math.min(d, MAX) - 10 : -60}px)`; ind.style.opacity = d ? Math.max(.3, k) : 0;
+    ind.classList.toggle("ready", d >= TH); lbl.style.opacity = d >= TH * .6 ? 1 : 0; lbl.style.transform = `translate(-50%, ${Math.min(d, MAX) - 10}px)`;
+    lbl.textContent = d >= TH ? "離すと更新" : "引っぱって更新"; };
+  document.addEventListener("touchstart", e => { on = false; dist = 0;
+    if (busy || e.touches.length !== 1 || (document.scrollingElement || document.documentElement).scrollTop > 0 || blocked(e.target) || innerScrolled(e.target)) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; on = true; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (!on) return;
+    if (e.touches.length !== 1) { on = false; paint(0, true); return; }
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!dist && (dy < 6 || Math.abs(dx) > dy)) { if (dy < -4 || Math.abs(dx) > 10) on = false; return; } /* 上へ・横への動きは引っぱりではない */
+    if ((document.scrollingElement || document.documentElement).scrollTop > 0) { on = false; paint(0, true); return; }
+    if (e.cancelable) e.preventDefault();
+    dist = Math.max(0, dy) * .55; /* 指より少し遅れてついてくる（引っぱっている感じ） */
+    const was = ind.classList.contains("ready"); paint(dist, false);
+    if (!was && dist >= TH) try { navigator.vibrate?.(8); } catch {} }, { passive: false });
+  const end = () => { if (!on) return; on = false;
+    if (dist < TH) { paint(0, true); dist = 0; return; }
+    busy = true; ind.classList.remove("ready"); ind.classList.add("spin"); ind.style.transition = "transform .2s"; ind.style.transform = "translateY(36px)"; lbl.textContent = "更新しています…"; lbl.style.transform = "translate(-50%, 36px)";
+    try { sessionStorage.setItem("mytl-ptr", "1"); } catch {}
+    try { save(); } catch {}
+    setTimeout(() => location.reload(), 280); };
+  document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", () => { on = false; paint(0, true); }, { passive: true });
+  try { if (sessionStorage.getItem("mytl-ptr")) { sessionStorage.removeItem("mytl-ptr"); setTimeout(() => toast("更新したよ"), 400); } } catch {}
+})();
 /* iPhone の Safari は二本指で画面ごと拡大するので止める（全画面の画像は下で自分で拡大する） */
 ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest?.(".lk-crop, .crop-stage")) e.preventDefault(); }, { passive: false });

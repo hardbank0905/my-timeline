@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="自分専用のX風タイムライン">
 <link rel="manifest" href="manifest.webmanifest">
@@ -129,7 +129,17 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .media{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .post-text,.xtext,.cm-text{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* 二本指で画面ごと拡大しない（つまむ操作はアプリが受け取る） */
-html,body{touch-action:pan-x pan-y}.v-stage,.v-stage *{touch-action:none}
+html,body{touch-action:pan-x pan-y}
+/* v1.7 PTR: スマホはブラウザ自前の引っ張り更新・はね返りを止めて、アプリの「引っ張って更新」に任せる */
+@media (pointer:coarse){html,body{overscroll-behavior-y:none}}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:95;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--bg);color:var(--accent);box-shadow:0 2px 12px rgba(0,0,0,.22);display:grid;place-items:center;pointer-events:none;opacity:0;transform:translateY(-60px)}
+.ptr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .15s}
+.ptr.ready svg{transform:rotate(180deg)}.ptr.spin svg{animation:ptrSpin .7s linear infinite}
+.ptr-lbl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:95;width:max-content;font-size:12px;font-weight:700;color:var(--fg);background:var(--bg);border-radius:99px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateX(-50%)}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+.yt-pl{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;text-decoration:none}
+.yt-pl-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff0033,#7a0019);color:#fff;font-weight:800;font-size:18px}
+.embed-yt.loaded .yt-pl-ph{display:none}.v-stage,.v-stage *{touch-action:none}
 .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
 .progress i{display:block;height:100%;width:0;background:var(--accent)}
 
@@ -2045,11 +2055,15 @@ function parseUrl(raw) {
   if (!/^https?:$/.test(u.protocol)) return null;
   const host = u.hostname.replace(/^www\.|^m\./, "");
   const path = u.pathname;
-  if (host === "youtu.be") return { kind: "youtube", id: path.slice(1).split("/")[0], url: raw };
+  /* プレイリスト: list= があれば一緒に持つ。list= だけ（/playlist）なら id は空で「プレイリストそのもの」 */
+  const ytList = /^[\w-]{2,}$/.test(u.searchParams.get("list") || "") ? u.searchParams.get("list") : "";
+  const withList = o => ytList ? { ...o, list: ytList } : o;
+  if (host === "youtu.be") return withList({ kind: "youtube", id: path.slice(1).split("/")[0], url: raw });
   if (host.endsWith("youtube.com")) {
     let m = path.match(/^\/shorts\/([\w-]+)/); if (m) return { kind: "youtube", id: m[1], shorts: true, url: raw };
-    if (u.searchParams.get("v")) return { kind: "youtube", id: u.searchParams.get("v"), url: raw };
-    m = path.match(/^\/(?:embed|live)\/([\w-]+)/); if (m) return { kind: "youtube", id: m[1], url: raw };
+    if (u.searchParams.get("v")) return withList({ kind: "youtube", id: u.searchParams.get("v"), url: raw });
+    m = path.match(/^\/(?:embed|live)\/([\w-]+)/); if (m && m[1] !== "videoseries") return withList({ kind: "youtube", id: m[1], url: raw });
+    if (ytList && /^\/(playlist|embed\/videoseries)?\/?$/.test(path)) return { kind: "youtube", id: "", list: ytList, pl: true, url: raw };
   }
   if (host === "x.com" || host === "twitter.com") {
     const m = path.match(/^\/([\w]+)\/status\/(\d+)/);
@@ -2631,6 +2645,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
   function loopToStart() {
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
     if (onLimit()) return;
+    if (ifr.dataset.pl && info.playerState === 0) { send("nextVideo"); return; }
     send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0;
   }
   ifr.addEventListener("load", () => {
@@ -2707,6 +2722,7 @@ function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~"
 function linkify(t) { return withLinks(t, esc); }
 function buildEmbed(p, mode = "feed") {
   const e = p.embed, lim = previewLimit(mode);
+  if (e.kind === "link" && /youtube\.com$/.test(e.host || "")) { const r = parseUrl(e.url); if (r && r.kind === "youtube") { for (const k of Object.keys(e)) delete e[k]; Object.assign(e, r); save(); } }
   if (e.kind === "youtube" || e.kind === "tiktok") {
     const vertical = e.shorts || e.kind === "tiktok";
     const w = document.createElement("div"); w.className = "media embed-yt" + (vertical ? " shorts vertical" : "") + (HOSTED ? " live" : "");
@@ -2715,12 +2731,13 @@ function buildEmbed(p, mode = "feed") {
       const isTT = e.kind === "tiktok";
       const src = isTT
         ? `https://www.tiktok.com/player/v1/${encodeURIComponent(e.id)}?autoplay=0&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`
-        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.id)}?enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
-      const thumb = isTT ? "" : `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">`;
+        : `https://www.youtube-nocookie.com/embed/${e.id ? encodeURIComponent(e.id) : "videoseries"}?${e.list ? `list=${encodeURIComponent(e.list)}&` : ""}enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
+      const thumb = isTT ? "" : e.id ? `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">` : `<div class="yt-pl-ph">▤ プレイリスト</div>`;
+      const plLink = !isTT && e.list ? `<a class="yt-pl" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="プレイリストをYouTubeで開く">▤ プレイリスト ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
-      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div></div>${chromeHTML()}`;
+      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${plLink}</div>${chromeHTML()}`;
       if (isTT) w.classList.add("no-seek");
-      const ifr = w.querySelector("iframe");
+      const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
       const load = () => { if (ifr.getAttribute("src") !== src) ifr.setAttribute("src", src); w.classList.add("loaded"); };
       const unload = () => { if (ifr.getAttribute("src")) { ifr.removeAttribute("src"); try { ytByWin.delete(ifr.contentWindow); } catch {} w.classList.remove("loaded"); } };
@@ -3945,8 +3962,13 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.6.3";
+const APP_VERSION = "1.7.0";
 const NEWS = [
+  ["1.7.0", "2026-12-04", "スマホで使いやすく", [
+    "ページ全体が二本指で拡大・縮小されないようにしたよ（全画面で見ている画像は、今までどおり二本指で拡大できるよ）。文字を入力するときに画面が勝手に大きくなるのも止まるよ",
+    "スマホで、いちばん上にいるときにさらに下へ引っぱって離すと、更新（読み込み直し）できるようになったよ",
+    "YouTubeのプレイリストのURLを貼れるようになったよ。プレイリストのまま埋め込みで再生できて、右上の「プレイリスト ↗」からYouTubeでも開けるよ。動画の途中から（list= 付き）のURLは、その動画から順番に流れるよ"
+  ]],
   ["1.6.3", "2026-12-01", "ツイート下のボタンの間隔", [
     "ツイートの下のコメント・リツイート・ハート・見た回数・しおりの間隔がバラバラだったのを、X と同じように等間隔にそろえたよ"
   ]],
@@ -4770,6 +4792,7 @@ function thumbOf(p) {
     if (m.kind === "file-gallery") return { src: fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
     if (m.kind === "sample-video") { const v = makeFakeVideo(m.seed, m.vertical, m.title, 10); return { canvas: v.el, video: true }; }
     if (m.kind === "file-video" || m.kind === "url-video") return { vsrc: m.kind === "file-video" ? fileUrls.get(fileBase(p)) : m.src, video: true }; }
+  if (e && e.kind === "youtube" && !e.id) return { label: "プレイリスト", video: true };
   if (e && e.kind === "youtube") return HOSTED ? { src: `https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg`, video: true } : { label: e.shorts ? "Shorts" : "YouTube", video: true };
   if (e && e.kind === "tiktok") return { label: "TikTok", video: true };
   if (e && HOSTED && e.kind === "image-url") return { src: e.url }; if (e && HOSTED && e.kind === "video-url") return { vsrc: e.url, video: true };
@@ -5284,7 +5307,7 @@ setInterval(() => {
   let rgb = null;
   if (S.opts.amb && !document.hidden) { let w = null; players.forEach((pl, el) => { if (pl.playing && el.closest("#feed")) w = el; });
     if (w) { const src = w.querySelector("canvas, video"); if (src && (src.tagName === "CANVAS" || src.readyState >= 2)) rgb = avgColor(src);
-      if (!rgb && HOSTED) { const p = S.posts.find(x => x.id === (w.dataset.pid || w.closest(".post")?.dataset.id)); if (p && p.embed && p.embed.kind === "youtube") rgb = ytColor(p.embed.id); } } }
+      if (!rgb && HOSTED) { const p = S.posts.find(x => x.id === (w.dataset.pid || w.closest(".post")?.dataset.id)); if (p && p.embed && p.embed.kind === "youtube" && p.embed.id) rgb = ytColor(p.embed.id); } } }
   if (rgb) document.documentElement.style.setProperty("--amb", `rgb(${rgb})`); document.documentElement.classList.toggle("amb-on", !!rgb);
 }, 1200);
 $("#optAmb").addEventListener("change", e => { S.opts.amb = e.target.checked; save(); toast(S.opts.amb ? "背景が動画の色にほんのり染まるよ" : "背景の色はそのままにするよ"); });
@@ -5421,8 +5444,8 @@ const stopOnLeave = () => { if (!$("#viewer").hidden && vMarathon && isPC()) { c
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopOnLeave(); }); addEventListener("pagehide", stopOnLeave);
 
 /* A7 同じURLのお知らせ: もうあるなら、「あとで見る」や元の場所の一番上に上げるかをワンタップで */
-const normU = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\.|^m\./, "") + x.pathname.replace(/\/$/, "") + (x.hostname.includes("youtube") ? "?v=" + (x.searchParams.get("v") || "") : "")).toLowerCase(); } catch { return u; } };
-function findDup(r) { return S.posts.find(p => visPost(p) && p.embed && (r.kind === "youtube" && p.embed.kind === "youtube" ? p.embed.id === r.id : r.kind === "x" && p.embed.kind === "x" ? p.embed.id === r.id : normU(p.embed.url) === normU(r.url))); }
+const normU = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\.|^m\./, "") + x.pathname.replace(/\/$/, "") + (x.hostname.includes("youtube") ? "?v=" + (x.searchParams.get("v") || "") + (x.searchParams.get("v") ? "" : "&list=" + (x.searchParams.get("list") || "")) : "")).toLowerCase(); } catch { return u; } };
+function findDup(r) { return S.posts.find(p => visPost(p) && p.embed && (r.kind === "youtube" && p.embed.kind === "youtube" ? (r.id ? p.embed.id === r.id : !p.embed.id && p.embed.list === r.list) : r.kind === "x" && p.embed.kind === "x" ? p.embed.id === r.id : normU(p.embed.url) === normU(r.url))); }
 function dupHTML(p, from) { const t = tlById(p.tl), later = findLater(); return `<div class="dup-box"><b>⚠ これは「${esc(t.name)}」にもうあるよ</b><div class="dup-acts">${p.tl !== later.id ? `<button type="button" class="btn-accent sm" data-dup="later" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>` : `<button type="button" class="btn-accent sm" data-dup="top" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>`}${p.tl !== later.id ? `<button type="button" class="btn-ghost sm" data-dup="top" data-pid="${p.id}" data-from="${from}">「${esc(t.name)}」の一番上へ</button>` : ""}<button type="button" class="btn-ghost sm" data-dup="view" data-pid="${p.id}" data-from="${from}">見る</button></div><small>気にせず追加するなら、そのまま「ツイート」を押してね</small></div>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-dup]"); if (!b) return; e.preventDefault(); const p = S.posts.find(x => x.id === b.dataset.pid); if (!p) return;
@@ -6428,6 +6451,44 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") vGo(-1); if (e.key === "ArrowRight") vGo(1);
 }, true);
 let tx = null;
+/* v1.7 PTR: ページのいちばん上で、さらに下へ引っぱって離すと更新（読み込み直し）。スマホ（指で操作する端末）だけ */
+(() => {
+  if (!matchMedia("(pointer:coarse)").matches) return;
+  const TH = 72, MAX = 120;
+  const ind = document.createElement("div"); ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
+  ind.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
+  const lbl = document.createElement("div"); lbl.className = "ptr-lbl"; lbl.setAttribute("aria-hidden", "true");
+  document.body.append(ind, lbl);
+  let y0 = 0, x0 = 0, on = false, dist = 0, busy = false;
+  const blocked = t => !t.closest?.("#main") || t.closest(".head, .tabs, .composer, input, textarea, select, .v-stage, .tt-scroll, .seek, .vol, [contenteditable]")
+    || document.body.matches(".sheet-open, .composing, .editing, .locked, .picking, .tl-lifting, .tl-picking, .no-select")
+    || $("#tt")?.classList.contains("open") || ($("#viewer") && !$("#viewer").hidden) || ($("#share") && !$("#share").hidden);
+  const innerScrolled = t => { for (let el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+  const paint = (d, anim) => { const k = Math.min(1, d / TH); ind.style.transition = anim ? "transform .25s, opacity .25s" : "none"; lbl.style.transition = ind.style.transition;
+    ind.style.transform = `translateY(${d ? Math.min(d, MAX) - 10 : -60}px)`; ind.style.opacity = d ? Math.max(.3, k) : 0;
+    ind.classList.toggle("ready", d >= TH); lbl.style.opacity = d >= TH * .6 ? 1 : 0; lbl.style.transform = `translate(-50%, ${Math.min(d, MAX) - 10}px)`;
+    lbl.textContent = d >= TH ? "離すと更新" : "引っぱって更新"; };
+  document.addEventListener("touchstart", e => { on = false; dist = 0;
+    if (busy || e.touches.length !== 1 || (document.scrollingElement || document.documentElement).scrollTop > 0 || blocked(e.target) || innerScrolled(e.target)) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; on = true; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (!on) return;
+    if (e.touches.length !== 1) { on = false; paint(0, true); return; }
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!dist && (dy < 6 || Math.abs(dx) > dy)) { if (dy < -4 || Math.abs(dx) > 10) on = false; return; } /* 上へ・横への動きは引っぱりではない */
+    if ((document.scrollingElement || document.documentElement).scrollTop > 0) { on = false; paint(0, true); return; }
+    if (e.cancelable) e.preventDefault();
+    dist = Math.max(0, dy) * .55; /* 指より少し遅れてついてくる（引っぱっている感じ） */
+    const was = ind.classList.contains("ready"); paint(dist, false);
+    if (!was && dist >= TH) try { navigator.vibrate?.(8); } catch {} }, { passive: false });
+  const end = () => { if (!on) return; on = false;
+    if (dist < TH) { paint(0, true); dist = 0; return; }
+    busy = true; ind.classList.remove("ready"); ind.classList.add("spin"); ind.style.transition = "transform .2s"; ind.style.transform = "translateY(36px)"; lbl.textContent = "更新しています…"; lbl.style.transform = "translate(-50%, 36px)";
+    try { sessionStorage.setItem("mytl-ptr", "1"); } catch {}
+    try { save(); } catch {}
+    setTimeout(() => location.reload(), 280); };
+  document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", () => { on = false; paint(0, true); }, { passive: true });
+  try { if (sessionStorage.getItem("mytl-ptr")) { sessionStorage.removeItem("mytl-ptr"); setTimeout(() => toast("更新したよ"), 400); } } catch {}
+})();
 /* iPhone の Safari は二本指で画面ごと拡大するので止める（全画面の画像は下で自分で拡大する） */
 ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest?.(".lk-crop, .crop-stage")) e.preventDefault(); }, { passive: false });

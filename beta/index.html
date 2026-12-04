@@ -1890,7 +1890,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.0テスト3（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.1テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2395,6 +2395,15 @@ function wireBadges(w, getT, getDur, lim) {
     st.textContent = w.classList.contains("is-playing") ? "再生中" : "停止中";
   };
 }
+/* 動画の「見ていた位置」を覚える。全画面から戻った時も、ページを更新した後も続きから再生する
+   （投稿ごとに秒数だけ保存。新しい順に60件まで） */
+const POS_KEY = "mytl-beta-pos";
+const posMem = (() => { try { return new Map(Object.entries(JSON.parse(localStorage.getItem(POS_KEY) || "{}"))); } catch { return new Map(); } })();
+let posDirty = false;
+function posSave() { if (!posDirty) return; posDirty = false; try { localStorage.setItem(POS_KEY, JSON.stringify(Object.fromEntries([...posMem].slice(-60)))); } catch {} }
+function posSet(id, t) { if (!id || !(t >= 0)) return; t = Math.floor(t * 10) / 10; const old = posMem.get(id); if (t > 1 && old != null && Math.abs(old - t) < 0.5) return; if (t <= 1 && old == null) return; posMem.delete(id); if (t > 1) posMem.set(id, t); posDirty = true; }
+const posGet = id => +posMem.get(id) || 0;
+setInterval(posSave, 4000); addEventListener("pagehide", posSave); document.addEventListener("visibilitychange", () => { if (document.hidden) posSave(); });
 /* シークバー: ドラッグ・タップ・矢印キーで移動。範囲は 0〜表示する長さ */
 function attachSeek(w, getSpan, getT, seekTo) {
   w._span = getSpan; w._getT = getT; w._seekTo = seekTo;
@@ -2580,8 +2589,9 @@ function buildMedia(p, mode = "feed") {
     attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { const go = () => { try { vid.currentTime = sec; } catch {} upd(); }; if (vid.readyState >= 1) go(); else { vid.addEventListener("loadedmetadata", go, { once: true }); upd(); } });
     vid.addEventListener("loadedmetadata", () => { if (vid.videoHeight > vid.videoWidth) w.classList.add("vertical"); upd(); });
     vid.addEventListener("durationchange", upd);
-    const restart = () => { try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
-    vid.addEventListener("timeupdate", () => { if (vid.currentTime >= lim) reachedEnd(players.get(w), restart); upd(); });
+    const restart = () => { posSet(p.id, 0); try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
+    const r0 = posGet(p.id); if (r0 > 1 && r0 < lim - 1) vid.addEventListener("loadedmetadata", () => { if (vid.currentTime < 0.5 && r0 < dur() - 0.5) { try { vid.currentTime = r0; } catch {} upd(); } }, { once: true });
+    vid.addEventListener("timeupdate", () => { if (vid.currentTime >= lim) reachedEnd(players.get(w), restart); else if (vid.currentTime > 1) posSet(p.id, vid.currentTime); upd(); });
     vid.addEventListener("ended", () => reachedEnd(players.get(w), restart));
     /* iPhone は「音あり」の自動再生を止めるから、まず音なしで始めて、動き出してから音を出す。
        音なしでも止められたら（省電力モードなど）、次に画面をさわったときにもう一度動かす */
@@ -2644,7 +2654,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.0テスト3";
+const DIAG_BUILD = "v1.8.1テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2688,7 +2698,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
     if (onLimit()) return;
     if (ifr.dataset.pl && info.playerState === 0) { send("nextVideo"); return; }
-    send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0;
+    send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0; c.onLoop?.();
   }
   ifr.addEventListener("load", () => {
     if (!ifr.src || ifr.src === "about:blank") return;
@@ -2781,18 +2791,19 @@ function buildEmbed(p, mode = "feed") {
       if (isTT) w.classList.add("no-seek");
       const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
-      const load = () => { if (ifr.getAttribute("src") !== src) ifr.setAttribute("src", src); w.classList.add("loaded"); };
+      const load = () => { if (!ifr.getAttribute("src")) { const r0 = isTT || e.list ? 0 : Math.floor(posGet(p.id)); ifr.setAttribute("src", r0 > 1 && r0 < lim - 1 ? `${src}&start=${r0}` : src); } w.classList.add("loaded"); };
       const unload = () => { if (ifr.getAttribute("src")) { ifr.removeAttribute("src"); try { ytByWin.delete(ifr.contentWindow); } catch {} w.classList.remove("loaded"); } };
       if (mode === "full") load(); else whenNear(w, load, unload);
       let upd = () => {};
       let pl = null;
       const ytErr = code => { if (w.querySelector(".yt-err")) return; if (pl) { pl.broken = true; pl.pause(); } feedAP.refresh();
         w.querySelector(".yt-frame").insertAdjacentHTML("beforeend", `<div class="yt-err"><b>この動画はここでは再生できないよ</b><small>${code === 100 ? "動画が消されたか、非公開になっているみたい" : "投稿した人が、ほかのサイトでの再生を止めているみたい"}</small><a href="${esc(e.url)}" target="_blank" rel="noopener">YouTubeで開く ↗</a></div>`); };
-      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
+      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => { upd(); const t = ctl.info.currentTime; if (!e.list && t > 1) posSet(p.id, t); }, () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
       /* 端末が自動再生を止めているときは、YouTube を「タップで再生」にする: 透明な板を外して、YouTube の再生ボタンを直接押せるようにする */
       const manual = apDeviceBlocked && !isTT;
       if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
       if (!isTT) {
+        ctl.onLoop = () => posSet(p.id, 0);
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));
       }
@@ -4044,8 +4055,11 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 const NEWS = [
+  ["1.8.1", "2026-12-04", "動画を続きから", [
+    "全画面から戻った時やページを更新した後も、動画を見ていたところから再生するようにしたよ"
+  ]],
   ["1.8.0", "2026-12-04", "軽く・たくさん保存できるように", [
     "ほかのアプリや別のタブに移ると、タイムラインの動画はその位置で止まって、戻ってきたら続きから流れるようにしたよ。全画面からタイムラインに戻ったときも、全画面で見ていたところから続くよ",
     "ツイートが何百件あっても重くならないように、最初は少しだけ表示して、下へ進むと続きを足していくようにしたよ",
@@ -6557,6 +6571,7 @@ function closeViewerNow(cur, backT) {
   stopSlide();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   $("#viewer").hidden = true; vMarathon = false; $("#viewer").classList.remove("marathon", "radio"); if (vRadio) { vRadio = false; if (radioSoundWas === false) setSoundAll(false); }
+  if (cur && backT > 1) posSet(cur.id, backT);
   if (vFrom === "feed") { document.body.style.overflow = ""; renderFeedKeepScroll(); } else renderTT();
   if (cur && backT > 1) { const m0 = srcMedia(cur.id); if (m0 && m0._seekTo) m0._seekTo(backT); setTimeout(() => { const m = srcMedia(cur.id); if (m && m !== m0 && m._seekTo) m._seekTo(backT); }, 350); }
 }

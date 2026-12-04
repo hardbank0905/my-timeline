@@ -1890,7 +1890,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.0テスト2（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.0テスト3（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2333,6 +2333,8 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
+    /* RESUME: ページを離れている間（ほかのアプリ・別のタブ・画面オフ）は止める。戻ったら止めた位置から続ける */
+    if (!root && document.hidden) { if (current) players.get(current)?.pause(); current = null; return; }
     /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
     if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open"))) { if (current) players.get(current)?.pause(); current = null; return; }
     if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
@@ -2575,7 +2577,7 @@ function buildMedia(p, mode = "feed") {
     vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster;
     const dur = () => vid.duration > 0 && isFinite(vid.duration) ? vid.duration : (m.dur || 0);
     w.prepend(vid); const upd = wireBadges(w, () => vid.currentTime || 0, dur, lim);
-    attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { try { vid.currentTime = sec; } catch {} upd(); });
+    attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { const go = () => { try { vid.currentTime = sec; } catch {} upd(); }; if (vid.readyState >= 1) go(); else { vid.addEventListener("loadedmetadata", go, { once: true }); upd(); } });
     vid.addEventListener("loadedmetadata", () => { if (vid.videoHeight > vid.videoWidth) w.classList.add("vertical"); upd(); });
     vid.addEventListener("durationchange", upd);
     const restart = () => { try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
@@ -2642,7 +2644,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.0テスト2";
+const DIAG_BUILD = "v1.8.0テスト3";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2656,6 +2658,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
   //  ・まず「音なし」で再生を始める（ブラウザは音ありの自動再生を止めることがあるため）
   //  ・再生が始まったのを確かめてから、音声オンの設定なら音を出す
   //  ・命令してから1.5秒たっても再生が始まらなければ、もう一度送る。それでもだめなら「この端末は自動再生を止めている」とみなす
+  let pendSeek = null;
   const id = ++ytSeq; let ready = false, wantPlay = false, info = {}, timer = 0, rate = 1, guard = 0, tries = 0, lastLoop = 0, errored = false, soundAt = 0, everPlayed = false, nudges = [];
   const send = (func, args = []) => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id, channel: "widget" }), "*"); } catch {} };
   const sendSound = () => { const on = canSound(); if (on) soundAt = Date.now(); send(on ? "unMute" : "mute"); send("setVolume", [S.opts.volume]); };
@@ -2697,7 +2700,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
     onMsg(d) {
       /* YouTube 側のエラー（100=見つからない・101/150=埋め込み禁止 など）: 再生をあきらめて、そう伝える */
       if (d.event === "onError") { errored = true; clearTimeout(guard); onErr(d.info); return; }
-      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; ytStat.ready++; noCaps(); apply(); }
+      if (!ready && (d.event === "onReady" || d.event === "initialDelivery" || d.event === "infoDelivery")) { ready = true; ytStat.ready++; noCaps(); if (pendSeek != null) { send("seekTo", [pendSeek, true]); pendSeek = null; } apply(); }
       const prev = info.playerState;
       if (d.info && typeof d.info === "object") { Object.assign(info, d.info); onInfo(info); }
       if (d.event === "onStateChange" && typeof d.info === "number") info.playerState = d.info;
@@ -2720,7 +2723,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
     want(play) { wantPlay = play; tries = 0; apply(); },
     sound() { if (ready && playing()) sendSound(); },
     rate(r) { rate = r; if (ready) send("setPlaybackRate", [r]); },
-    seek(sec) { info.currentTime = sec; onInfo(info); if (ready) send("seekTo", [sec, true]); },
+    seek(sec) { info.currentTime = sec; onInfo(info); if (ready) send("seekTo", [sec, true]); else pendSeek = sec; },
     get info() { return info; }
   };
   return c;
@@ -2966,6 +2969,7 @@ function ttHeart(p) {
 
 /* ================= 描画 ================= */
 const feedAP = createAutoplay(null);
+document.addEventListener("visibilitychange", () => feedAP.refresh()); addEventListener("pagehide", () => feedAP.refresh()); addEventListener("pageshow", () => feedAP.refresh());
 /* 自動再生の診断（URLの最後に #diag を付けて開くと、画面の上に小さく出る） */
 if (location.hash === "#diag") setTimeout(() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:6px;bottom:90px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.append(d);
   setInterval(() => { const a = feedAP.dbg(); d.textContent = `自動再生:${S.opts.auto ? "オン" : "オフ"} 回線制限:${S.opts.wifiOnly ? "あり" : "なし"} 厳しめ:${S.opts.strictNet ? "あり" : "なし"}\n再生してよい:${canAutoplay()} おやすみ:${sleeping} 小窓:${pipHold()}\n候補:${a.n} いま:${a.cur} 音:${S.opts.sound ? "あり" : "なし"}\n止められた:${apLastErr || "なし"}\nYouTube 返事:${ytStat.msg} 準備OK:${ytStat.ready} 音なしに:${ytStat.muted} 取り合い回避:${ytStat.yield || 0} 端末が止めてる:${apDeviceBlocked}\nYouTube 状態:${ytStat.st} 時間:${ytStat.t} 版:v${APP_VERSION} ${DIAG_BUILD}\n${navigator.userAgent.slice(0, 60)}`; }, 700); }, 500);
@@ -4043,9 +4047,10 @@ const WEEK = 7 * 864e5;
 const APP_VERSION = "1.8.0";
 const NEWS = [
   ["1.8.0", "2026-12-04", "軽く・たくさん保存できるように", [
+    "ほかのアプリや別のタブに移ると、タイムラインの動画はその位置で止まって、戻ってきたら続きから流れるようにしたよ。全画面からタイムラインに戻ったときも、全画面で見ていたところから続くよ",
     "ツイートが何百件あっても重くならないように、最初は少しだけ表示して、下へ進むと続きを足していくようにしたよ",
     "アイコンやヘッダーの画像を、ブラウザの大きな置き場へ移したよ。今まで約5MBまでだったツイートの置き場が、ずっと空くよ",
-    "設定 → データと安全 の容量で、何が場所を取っているかの内訳と、「Xの投稿の控えを消す」ボタンを出したよ。置き場が混んできたら、起動したときにも知らせるね",
+    "設定 → データと安全 の容量で、何が場所を取っているかの内訳と、「Xのキャッシュを削除」ボタンを出したよ。置き場が混んできたら、起動したときにも知らせるね",
     "最初の説明・ホーム画面に追加の案内・バックアップの案内が重ならないように、1つずつ出すようにしたよ。スマホでは「ツイートしました」などのお知らせが下のバーに重ならないよ",
     "新しい版が届いたら上に「新しい版があるよ」と出すよ。引っぱって更新は、新しい版があるときだけ読み込み直して、ないときはすぐにタイムラインを新しくするよ",
     "設定のいちばん上に「文字・表示の大きさ」「自動再生」「保存の容量」への近道を置いたよ。自動再生の設定には、動かないときに見る端末の設定も書いたよ",
@@ -4789,11 +4794,11 @@ function storeBreak(mb) {
   const sz = v => { try { return JSON.stringify(v ?? null, imgReplacer).length * 2; } catch { return 0; } };
   let xm = 0; for (const p of S.posts) for (const e of [p.embed, ...(p.embeds || [])]) if (e && e.xm) xm += sz(e.xm);
   const trash = sz(S.trash) + sz(S.trashTl), all = sz(S), posts = sz(S.posts) - xm, imgN = imgKnown.size;
-  return `<div class="store-break"><span>ツイートの文・コメントなど</span><b>${mb(Math.max(0, posts))}</b><span>Xの投稿の控え（あとで取り直せる）</span><b>${mb(xm)}</b><span>ゴミ箱</span><b>${mb(trash)}</b><span>そのほか（設定・タイムライン）</span><b>${mb(Math.max(0, all - posts - xm - trash))}</b><span>アイコン・ヘッダーの画像（大きな置き場へ移したよ）</span><b>${imgN} 枚</b></div>
-    <div class="store-acts"><button type="button" class="btn-ghost sm" id="storeXm" ${xm ? "" : "disabled"}>Xの投稿の控えを消す</button><button type="button" class="btn-ghost sm" id="storeTrash" ${trash > 200 ? "" : "disabled"}>ゴミ箱を開く</button></div>`;
+  return `<div class="store-break"><span>ツイートの文・コメントなど</span><b>${mb(Math.max(0, posts))}</b><span>Xのキャッシュ（Xの投稿の中身の一時保存。消してもあとで取り直せる）</span><b>${mb(xm)}</b><span>ゴミ箱</span><b>${mb(trash)}</b><span>そのほか（設定・タイムライン）</span><b>${mb(Math.max(0, all - posts - xm - trash))}</b><span>アイコン・ヘッダーの画像（大きな置き場へ移したよ）</span><b>${imgN} 枚</b></div>
+    <div class="store-acts"><button type="button" class="btn-ghost sm" id="storeXm" ${xm ? "" : "disabled"}>Xのキャッシュを削除</button><button type="button" class="btn-ghost sm" id="storeTrash" ${trash > 200 ? "" : "disabled"}>ゴミ箱を開く</button></div>`;
 }
 document.addEventListener("click", e => {
-  if (e.target.id === "storeXm") { let n = 0; for (const p of S.posts) for (const x of [p.embed, ...(p.embeds || [])]) if (x && x.xm) { delete x.xm; delete x.xTried; n++; } save(); renderStore(); renderFeedKeepScroll(); toast(`Xの投稿の控えを${n}件消したよ。表示するときにまた取ってくるね`); }
+  if (e.target.id === "storeXm") { let n = 0; for (const p of S.posts) for (const x of [p.embed, ...(p.embeds || [])]) if (x && x.xm) { delete x.xm; delete x.xTried; n++; } save(); renderStore(); renderFeedKeepScroll(); toast(`Xのキャッシュを${n}件削除したよ。表示するときにまた取ってくるね`); }
   if (e.target.id === "storeTrash") openTrash();
 });
 /* 起動したときにも置き場の混み具合を見て、混んでいたら1日1回だけ知らせる */
@@ -6553,7 +6558,7 @@ function closeViewerNow(cur, backT) {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   $("#viewer").hidden = true; vMarathon = false; $("#viewer").classList.remove("marathon", "radio"); if (vRadio) { vRadio = false; if (radioSoundWas === false) setSoundAll(false); }
   if (vFrom === "feed") { document.body.style.overflow = ""; renderFeedKeepScroll(); } else renderTT();
-  if (cur && backT > 1) setTimeout(() => { const m = srcMedia(cur.id); if (m && m._seekTo) m._seekTo(backT); }, 350);
+  if (cur && backT > 1) { const m0 = srcMedia(cur.id); if (m0 && m0._seekTo) m0._seekTo(backT); setTimeout(() => { const m = srcMedia(cur.id); if (m && m !== m0 && m._seekTo) m._seekTo(backT); }, 350); }
 }
 const galN = p => p && p.media && p.media.kind === "file-gallery" ? p.media.n : p && xMediaOf(p) && xMediaOf(p).kind === "url-gallery" ? xMediaOf(p).srcs.length : 1;
 const vGo = d => {

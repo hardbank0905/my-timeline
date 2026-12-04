@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="タイムライン">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="bootHide">body{visibility:hidden}html{background:#fff}@media (prefers-color-scheme:dark){html{background:#000}}</style><script>setTimeout(function(){var e=document.getElementById("bootHide");if(e)e.remove();},3000);</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>window.MYTL_HOSTED = true;</script>
 <title>マイタイムライン</title>
@@ -889,6 +890,7 @@ button.sec-pick{cursor:pointer;font:inherit;color:var(--fg)}
 .sw-drop{position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
 .head .brand-mark{transition:background .4s,color .4s}
 /* ---- N案 ---- */
+.grid-note{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
 .grid-view{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
 .grid-tile{position:relative;aspect-ratio:1;overflow:hidden;background:var(--bg-hover);border-radius:4px;padding:0}
 .grid-tile img,.grid-tile video,.grid-tile canvas{width:100%;height:100%;object-fit:cover;display:block}
@@ -1218,7 +1220,8 @@ body.sheet-open{overflow:hidden}
 .v-stage .snd-btn{right:max(16px,env(safe-area-inset-right,0px));bottom:16px}
 .tt-item .snd-btn{right:auto;left:max(16px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
 /* 共有で受け取ったときの送り先シート */
-.share{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:grid;place-items:end center}
+.share{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding-top:env(safe-area-inset-top,0px)}
+@media (max-width:960px){.trash-page{background:var(--bg)}}
 .share-card{background:var(--bg);color:var(--fg);width:min(560px,100%);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow-y:auto}
 /* 大きめ表示（zoom）だと高さも大きくなって、上の×ボタンが画面の外に出ていた。zoom の分を割り戻して、見出しは上に貼りつける */
 .share-card{max-height:calc(88vh / var(--uiz,1.12));max-height:calc(88dvh / var(--uiz,1.12))}
@@ -3342,7 +3345,8 @@ function addPost(p) {
   const tl = $("#compTl").value || S.active;
   S.posts.push({ id: p.id || uid(), tl, at: Date.now(), likes: 0, liked: false, ...p, tl });
   if (p.sched) { renderAll(); toast(`予約したよ。${new Date(p.snoozeUntil).toLocaleString("ja-JP", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}に「${tlById(tl).name}」の一番上に出るよ`); sfx("post"); return; }
-  if (tl !== S.active && !isHiddenTl(tlById(tl))) { S.active = tl; toast(`「${tlById(tl).name}」にツイートしました`); } else toast("ツイートしました");
+  const gOff = gridOffForPost();
+  if (tl !== S.active && !isHiddenTl(tlById(tl))) { S.active = tl; toast(`「${tlById(tl).name}」にツイートしました${gOff}`); } else toast("ツイートしました" + gOff);
   const from = $("#compText").getBoundingClientRect();
   renderAll(); window.scrollTo({ top: 0, behavior: "auto" }); sfx("post"); haptic("tick");
   const el = $("#feed .post"); if (el && !reduceMotion()) { const to = el.getBoundingClientRect(), dy = Math.max(-200, Math.min(0, from.top - to.top));
@@ -3962,8 +3966,14 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 const NEWS = [
+  ["1.7.1", "2026-12-04", "不具合の直し", [
+    "グループを「中のタイムラインごとゴミ箱へ」で消そうとすると、確認が一瞬で消えて削除できなかったのを直したよ",
+    "iPhoneのホーム画面アプリで、ゴミ箱などの画面の上が時計や電池の表示に重なって見切れていたのを直したよ",
+    "引っぱって更新したときに、見た目が整う前の画面が一瞬見えていたのを直したよ",
+    "グリッド表示（画像・動画だけ並べる）のままツイートすると、文だけのツイートが見えなかったの。ツイートしたら いつもの表示に戻すようにして、グリッドの上に「リストに戻す」も付けたよ"
+  ]],
   ["1.7.0", "2026-12-04", "スマホで使いやすく", [
     "ページ全体が二本指で拡大・縮小されないようにしたよ（全画面で見ている画像は、今までどおり二本指で拡大できるよ）。文字を入力するときに画面が勝手に大きくなるのも止まるよ",
     "スマホで、いちばん上にいるときにさらに下へ引っぱって離すと、更新（読み込み直し）できるようになったよ",
@@ -4785,6 +4795,9 @@ function bootLock() { let ok = false; try { ok = sessionStorage.getItem("mytl-un
 
 /* ================= N1〜N10 ================= */
 /* N1 グリッド表示: 画像・動画だけを3列で。2本指でつまむ/広げる、PCはトラックパッドのピンチかボタン */
+document.addEventListener("click", e => { if (e.target.closest("[data-grid-off]")) setGrid(false); });
+/* ツイートしたら、見えるように いつもの表示に戻す */
+function gridOffForPost() { if (!S.opts.grid) return ""; S.opts.grid = false; return "（いつもの表示に戻したよ）"; }
 function setGrid(on) { if (!!S.opts.grid === on) return; S.opts.grid = on; save(); const y = scrollY; renderFeed(); if (!reduceMotion()) $("#feed").animate([{ opacity: .3, transform: `scale(${on ? 1.06 : .94})` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" }); scrollTo(0, on ? 0 : y); toast(on ? "グリッド表示にしたよ（広げると戻るよ）" : "いつもの表示に戻したよ"); }
 function thumbOf(p) {
   const m = p.media, e = p.embed;
@@ -4800,7 +4813,9 @@ function thumbOf(p) {
 }
 function renderGrid(feed, list) {
   const items = list.filter(hasViewable); const g = document.createElement("div"); g.className = "grid-view";
-  if (!items.length) { feed.insertAdjacentHTML("beforeend", `<div class="empty"><h3>画像や動画のツイートがないよ</h3></div>`); return; }
+  const hid = list.length - items.length;
+  feed.insertAdjacentHTML("beforeend", `<div class="grid-note"><span>グリッド表示中（画像・動画だけ）${hid ? `・ほかに ${hid} 件` : ""}</span><button type="button" class="btn-ghost sm" data-grid-off>リストに戻す</button></div>`);
+  if (!items.length) { feed.insertAdjacentHTML("beforeend", `<div class="empty"><h3>画像や動画のツイートがないよ</h3><p>文だけのツイートや記事のリンクは、リスト表示で見られるよ。</p></div>`); return; }
   items.forEach(p => { const th = thumbOf(p) || { label: "?" }, b = document.createElement("button"); b.type = "button"; b.className = "grid-tile"; b.dataset.gopen = p.id; b.setAttribute("aria-label", (p.text || "画像・動画").slice(0, 30));
     if (th.src) { const im = new Image(); im.loading = "lazy"; im.alt = ""; im.src = th.src; b.append(im); }
     else if (th.canvas) b.append(th.canvas);
@@ -5448,7 +5463,7 @@ const normU = u => { try { const x = new URL(u); return (x.hostname.replace(/^ww
 function findDup(r) { return S.posts.find(p => visPost(p) && p.embed && (r.kind === "youtube" && p.embed.kind === "youtube" ? (r.id ? p.embed.id === r.id : !p.embed.id && p.embed.list === r.list) : r.kind === "x" && p.embed.kind === "x" ? p.embed.id === r.id : normU(p.embed.url) === normU(r.url))); }
 function dupHTML(p, from) { const t = tlById(p.tl), later = findLater(); return `<div class="dup-box"><b>⚠ これは「${esc(t.name)}」にもうあるよ</b><div class="dup-acts">${p.tl !== later.id ? `<button type="button" class="btn-accent sm" data-dup="later" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>` : `<button type="button" class="btn-accent sm" data-dup="top" data-pid="${p.id}" data-from="${from}">あとで見るの一番上へ</button>`}${p.tl !== later.id ? `<button type="button" class="btn-ghost sm" data-dup="top" data-pid="${p.id}" data-from="${from}">「${esc(t.name)}」の一番上へ</button>` : ""}<button type="button" class="btn-ghost sm" data-dup="view" data-pid="${p.id}" data-from="${from}">見る</button></div><small>気にせず追加するなら、そのまま「ツイート」を押してね</small></div>`; }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-dup]"); if (!b) return; e.preventDefault(); const p = S.posts.find(x => x.id === b.dataset.pid); if (!p) return;
+  const b = e.target.closest("[data-dup]"); if (!b) return; e.preventDefault(); gridOffForPost(); /* グリッドのままだと、文だけのツイートやXの投稿が見えない */ const p = S.posts.find(x => x.id === b.dataset.pid); if (!p) return;
   if (b.dataset.from === "share") closeShare(); else { compText.value = ""; saveDraft(); updateDetect(); closeCompose(); }
   if (b.dataset.dup === "later") { toLater(p, true); setActive(p.tl); scrollTo({ top: 0 }); toast("「あとで見る」の一番上に上げたよ"); }
   else if (b.dataset.dup === "top") { reorder(p, "top"); save(); setActive(p.tl); renderFeed(); scrollTo({ top: 0 }); toast(`「${tlById(p.tl).name}」の一番上に上げたよ`); }
@@ -5563,9 +5578,11 @@ const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 (() => { const orig = Element.prototype.animate; const BOUNCY = e => typeof e === "string" && (/^linear\(/.test(e) && /1\.[0-9]/.test(e) || (/cubic-bezier\(([^)]*)\)/.test(e) && e.match(/cubic-bezier\(([^)]*)\)/)[1].split(",").map(Number).some((v, i) => (i === 1 || i === 3) && v > 1.05)));
   const SUB = { soft: ["linear(0,.011,.045 2.5%,.18,.39 9%,.68 15.5%,.88 21%,1.002 27%,1.04 32%,1.05 36%,1.045 40%,1.02 48%,1.004 58%,.998 70%,1)", 1.1], snap: ["cubic-bezier(.22,1,.36,1)", .9], float: ["cubic-bezier(.16,1,.3,1)", 1.35], kyu: ["linear(0,.06,.25 6%,.6 13%,.9 20%,1.03 26%,1.025 31%,.995 40%,1)", .75] };
   Element.prototype.animate = function (kf, o) { try { const m = S && S.opts && S.opts.bounce || "soft"; if (m !== "now" && o && typeof o === "object" && BOUNCY(o.easing)) { const [ez, k] = SUB[m]; o = { ...o, easing: ez, duration: (o.duration || 300) * k }; } } catch {} return orig.call(this, kf, o); }; })();
-const hub = { back: null, open(title, html, wire) { tlmOpen = false; $("#hubTitle").textContent = title; $("#hubBody").innerHTML = html; $("#hubSheet").hidden = false; document.body.classList.add("sheet-open");
+/* v1.7.1 HUB: 閉じる途中で開き直したら、閉じる動きを取り消す（取り消さないと、開いたばかりのシートが一瞬で消える） */
+let hubTok = 0;
+const hub = { back: null, open(title, html, wire) { tlmOpen = false; hubTok++; { const sh = $("#hubSheet"); sh._closing = false; sh.getAnimations().forEach(a => a.cancel()); sh.querySelectorAll(".share-card").forEach(c => c.getAnimations().forEach(a => a.cancel())); } $("#hubTitle").textContent = title; $("#hubBody").innerHTML = html; $("#hubSheet").hidden = false; document.body.classList.add("sheet-open");
     const c = $("#hubSheet .share-card"), sp = { fast: .6, normal: 1, slow: 1.7 }[S.opts.popSpeed || "normal"]; if (!reduceMotion()) c.animate([{ transform: "translateY(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420 * sp, easing: "cubic-bezier(.2,.8,.3,1)" }); wire && wire($("#hubBody")); },
-  close() { if (tlmOpen) { tlmOpen = false; if (pickState) tlPickEnd(); } popClose($("#hubSheet"), () => { $("#hubSheet").hidden = true; document.body.classList.remove("sheet-open"); const f = hub.back; hub.back = null; if (f) f(); }); } };
+  close() { if (tlmOpen) { tlmOpen = false; if (pickState) tlPickEnd(); } const tok = ++hubTok; popClose($("#hubSheet"), () => { if (tok !== hubTok) return; $("#hubSheet").hidden = true; document.body.classList.remove("sheet-open"); const f = hub.back; hub.back = null; if (f) f(); }); } };
 /* ポップアップの閉じ方と速さ（設定で選べる） */
 function popClose(sheet, done) {
   const card = sheet.querySelector(".share-card"); if (!card || reduceMotion() || sheet._closing) return done();
@@ -6578,9 +6595,9 @@ $("#shForm").addEventListener("submit", e => {
   S.opts.lastShareTl = tl;
   const us = shareData.urls;
   if (us && S.opts.multiUrl !== "one") { const now = Date.now(); us.forEach((u, n) => S.posts.push({ id: uid(), tl, at: now - n * 1000, likes: 0, liked: false, text: n ? "" : text, embed: parseUrl(u) }));
-    S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」に${us.length}件のツイートに分けて追加したよ`); return; }
+    gridOffForPost(); S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」に${us.length}件のツイートに分けて追加したよ`); return; }
   S.posts.push({ id: uid(), tl, at: Date.now(), likes: 0, liked: false, text, ...(us ? { embed: parseUrl(us[0]), embeds: us.slice(1).map(parseUrl) } : url ? { embed: parseUrl(url) || { kind: "link", url, host: "" } } : {}) });
-  S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」にツイートしました`);
+  const gOff = gridOffForPost(); S.active = tl; closeShare(); renderAll(); scrollTo({ top: 0 }); toast(`「${tlById(tl).name}」にツイートしました${gOff}`);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#share").hidden) closeShare(); });
 document.addEventListener("paste", e => {
@@ -6603,6 +6620,7 @@ function boot() {
   const d = readShareParams(); if (d) openShare(d); else restorePos();
   setTimeout(seasonOpen, 700); setTimeout(() => { applyPattern(); switchFx(); paintNotifN(); }, 50); buildSettings(); paintSecretMode(); maybeNagBackup(); bootSafety(); purgeTrash(); loadDraft(); netState(); bootLock(); maybeGuide(); paintRings(); readQRLink(); addEventListener("hashchange", () => { if (/^#(imp|tl)=/.test(location.hash)) readQRLink(); });
   setTimeout(updateFocus, 60);
+  requestAnimationFrame(() => document.getElementById("bootHide")?.remove());
 }
 Promise.race([idb.all(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))])
   .then(m => m.forEach((blob, k) => fileUrls.set(k, URL.createObjectURL(blob))))

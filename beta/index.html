@@ -1458,7 +1458,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 
 .v-volrow{display:flex;align-items:center;gap:10px}.v-volrow input{flex:1;accent-color:#fff}
 .viewer .v-bottom,.viewer .v-top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.viewer .v-cap{-webkit-user-select:text;user-select:text}
-.viewer.ui-off .v-top,.viewer.ui-off .v-bottom,.viewer.ui-off .v-timer{opacity:0;pointer-events:none;transition:opacity .2s}.viewer .v-top,.viewer .v-bottom{transition:opacity .2s}
+.viewer.ui-off .v-top,.viewer.ui-off .v-bottom,.viewer.ui-off .v-timer,.viewer.ui-off .v-top>*{opacity:0;pointer-events:none;transition:opacity .2s}.viewer .v-top,.viewer .v-bottom{transition:opacity .2s}
 .v-acts button{flex:1 1 0;min-width:0;height:46px;border-radius:99px;border:0;background:#202327;color:#e7e9ea;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .v-acts button.sq{flex:0 0 46px}.v-acts .i{width:21px;height:21px}.v-acts button.on{color:#f91880}.v-acts button.bm.on{color:#1d9bf0}
 .v-reply{height:48px;border-radius:99px;border:0;background:#202327;color:#8b98a5;font:inherit;font-size:16px;text-align:left;padding:0 20px;cursor:text}
@@ -1895,7 +1895,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.3テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.3テスト2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2673,7 +2673,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.3テスト1";
+const DIAG_BUILD = "v1.8.3テスト2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -6682,7 +6682,7 @@ let tx = null;
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest?.(".lk-crop, .crop-stage")) e.preventDefault(); }, { passive: false });
 /* 全画面の画像: 二本指で拡大、拡大中は一本指で動かす、ダブルタップで拡大・元に戻す */
 const vz = { k: 1, x: 0, y: 0, d0: 0, k0: 1, px: 0, py: 0, x0: 0, y0: 0, pinch: false, lastTap: 0 };
-const vImg = () => $("#vStage img");
+const vImg = () => $("#vStage img:not(.yt-thumb)");
 const vImgPost = p => !!p && !isVideoPost(p);
 function vzApply(anim) { const img = vImg(); if (!img) return; img.style.transition = anim ? "transform .25s cubic-bezier(.2,.8,.3,1)" : "none"; img.style.transform = vz.k > 1 ? `translate(${vz.x}px,${vz.y}px) scale(${vz.k})` : ""; img.style.touchAction = "none"; $("#viewer").classList.toggle("zoomed", vz.k > 1); }
 function vzReset(anim) { vz.k = 1; vz.x = vz.y = 0; vzApply(anim); }

@@ -140,6 +140,7 @@ html,body{touch-action:pan-x pan-y}
 .ptr-lbl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:95;width:max-content;font-size:12px;font-weight:700;color:var(--fg);background:var(--bg);border-radius:99px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateX(-50%)}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 .yt-pl{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;text-decoration:none}
+.yt-open{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;text-decoration:none;-webkit-tap-highlight-color:transparent}.yt-open:active{background:rgba(255,0,51,.85)}.yt-open + .yt-pl{top:40px}
 .yt-pl-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff0033,#7a0019);color:#fff;font-weight:800;font-size:18px}
 .embed-yt.loaded .yt-pl-ph{display:none}.v-stage,.v-stage *{touch-action:none}
 .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
@@ -1890,7 +1891,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.1テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.2テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2654,7 +2655,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.1テスト1";
+const DIAG_BUILD = "v1.8.2テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2786,8 +2787,11 @@ function buildEmbed(p, mode = "feed") {
         : `https://www.youtube-nocookie.com/embed/${e.id ? encodeURIComponent(e.id) : "videoseries"}?${e.list ? `list=${encodeURIComponent(e.list)}&` : ""}enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
       const thumb = isTT ? "" : e.id ? `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">` : `<div class="yt-pl-ph">▤ プレイリスト</div>`;
       const plLink = !isTT && e.list ? `<a class="yt-pl" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="プレイリストをYouTubeで開く">▤ プレイリスト ↗</a>` : "";
+      /* YouTubeのサイト・アプリで開く（スマホはYouTubeアプリが入っていればアプリが開く）。押した時に見ていた秒数を付ける */
+      const ytHref = t => e.shorts ? `https://www.youtube.com/shorts/${encodeURIComponent(e.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}${e.list ? `&list=${encodeURIComponent(e.list)}` : ""}${t > 1 ? `&t=${Math.floor(t)}s` : ""}`;
+      const openLink = !isTT && e.id ? `<a class="yt-open" href="${esc(ytHref(0))}" target="_blank" rel="noopener" aria-label="YouTubeで開く">▶ YouTubeで開く ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
-      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${plLink}</div>${chromeHTML()}`;
+      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${openLink}${plLink}</div>${chromeHTML()}`;
       if (isTT) w.classList.add("no-seek");
       const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
@@ -2802,6 +2806,8 @@ function buildEmbed(p, mode = "feed") {
       /* 端末が自動再生を止めているときは、YouTube を「タップで再生」にする: 透明な板を外して、YouTube の再生ボタンを直接押せるようにする */
       const manual = apDeviceBlocked && !isTT;
       if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
+      const yo = w.querySelector(".yt-open");
+      if (yo) { yo.addEventListener("click", ev => { ev.stopPropagation(); yo.href = ytHref(ctl.info?.currentTime || posGet(p.id)); if (pl && pl.playing) pl.pause(); }); ["pointerdown", "touchstart", "mousedown"].forEach(k => yo.addEventListener(k, ev => ev.stopPropagation(), { passive: true })); }
       if (!isTT) {
         ctl.onLoop = () => posSet(p.id, 0);
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
@@ -4055,8 +4061,11 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.8.2";
 const NEWS = [
+  ["1.8.2", "2026-12-04", "YouTubeで開く", [
+    "YouTubeの動画の右上に「YouTubeで開く」を付けたよ。見ていたところから、YouTubeのサイトやアプリで続きが見られるよ"
+  ]],
   ["1.8.1", "2026-12-04", "動画を続きから", [
     "全画面から戻った時やページを更新した後も、動画を見ていたところから再生するようにしたよ"
   ]],

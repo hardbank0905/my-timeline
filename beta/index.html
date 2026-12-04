@@ -141,6 +141,9 @@ html,body{touch-action:pan-x pan-y}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 .yt-pl{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;text-decoration:none}
 .yt-open{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;text-decoration:none;-webkit-tap-highlight-color:transparent}.yt-open:active{background:rgba(255,0,51,.85)}.yt-open + .yt-pl{top:40px}
+.v-stage .yt-open{display:none}
+.vc-yt{text-decoration:none}.vc-yt[hidden]{display:none}.vc-yt .i{width:28px;height:28px}
+.viewer.ui-off .v-nav,.viewer.ui-off .v-marks,.viewer.ui-off .v-stage .media .badge,.viewer.ui-off .v-stage .media .seek,.viewer.ui-off .v-stage .media .snd-btn,.viewer.ui-off .v-stage .media .vol,.viewer.ui-off .v-stage .media .yt-pl{opacity:0;pointer-events:none;transition:opacity .2s}
 .yt-pl-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff0033,#7a0019);color:#fff;font-weight:800;font-size:18px}
 .embed-yt.loaded .yt-pl-ph{display:none}.v-stage,.v-stage *{touch-action:none}
 .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
@@ -1793,6 +1796,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
         <button type="button" class="vc" id="vcMark" aria-label="いまの場面に印を付ける" title="いまの場面に印を付ける（バーの黄色い点。押すとそこへ、長押しでメモ・消す）"><svg class="i"><use href="#i-flag"/></svg><b class="vc-plus">+</b></button>
         <span class="vc-snd"><button type="button" class="vc" id="vcSnd" aria-label="音声"><svg class="i"><use href="#i-vol"/></svg></button><span class="vc-vol" id="vcVol"></span></span>
         
+        <a class="vc vc-yt" id="vcYT" hidden href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTubeで開く" title="YouTubeで開く（いま見ているところから）"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4.5" fill="#ff0033"/><path d="M10 9.2l5.2 2.8-5.2 2.8z" fill="#fff"/></svg></a>
         <button type="button" class="vc" id="vcLoop" aria-label="見終わったとき"><svg class="i"><use href="#i-repost"/></svg></button>
       </div>
     </div>
@@ -1891,7 +1895,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.2テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.3テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2404,6 +2408,20 @@ let posDirty = false;
 function posSave() { if (!posDirty) return; posDirty = false; try { localStorage.setItem(POS_KEY, JSON.stringify(Object.fromEntries([...posMem].slice(-60)))); } catch {} }
 function posSet(id, t) { if (!id || !(t >= 0)) return; t = Math.floor(t * 10) / 10; const old = posMem.get(id); if (t > 1 && old != null && Math.abs(old - t) < 0.5) return; if (t <= 1 && old == null) return; posMem.delete(id); if (t > 1) posMem.set(id, t); posDirty = true; }
 const posGet = id => +posMem.get(id) || 0;
+/* YouTubeの動画ページのURL（t秒から） */
+const ytUrlOf = (e, t) => e.shorts ? `https://www.youtube.com/shorts/${encodeURIComponent(e.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}${e.list ? `&list=${encodeURIComponent(e.list)}` : ""}${t > 1 ? `&t=${Math.floor(t)}s` : ""}`;
+/* アプリの外（YouTubeなど）へ飛ぶ。スマホは同じ画面のまま移動する（新しいタブだとYouTubeアプリが開かないことがあるため）。PCは新しいタブ */
+function openOut(url) { players.forEach(o => { if (o.playing) o.pause(); }); posSave();
+  if (matchMedia("(pointer: coarse)").matches) location.href = url; else window.open(url, "_blank", "noopener"); }
+/* 指で触ったら（動かさずに離したら）すぐ飛ぶリンク。ほかのタップ処理には渡さない */
+function tapLink(el, getUrl) {
+  let t0 = null, done = 0;
+  const go = ev => { ev.preventDefault(); ev.stopPropagation(); if (Date.now() - done < 800) return; done = Date.now(); const u = getUrl(); if (el.tagName === "A") el.href = u; openOut(u); };
+  el.addEventListener("touchstart", ev => { ev.stopPropagation(); const t = ev.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  el.addEventListener("touchend", ev => { const t = ev.changedTouches[0]; if (t0 && Math.hypot(t.clientX - t0.x, t.clientY - t0.y) < 12) go(ev); t0 = null; });
+  ["pointerdown", "mousedown"].forEach(k => el.addEventListener(k, ev => ev.stopPropagation()));
+  el.addEventListener("click", go);
+}
 setInterval(posSave, 4000); addEventListener("pagehide", posSave); document.addEventListener("visibilitychange", () => { if (document.hidden) posSave(); });
 /* シークバー: ドラッグ・タップ・矢印キーで移動。範囲は 0〜表示する長さ */
 function attachSeek(w, getSpan, getT, seekTo) {
@@ -2655,7 +2673,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.2テスト1";
+const DIAG_BUILD = "v1.8.3テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2788,7 +2806,7 @@ function buildEmbed(p, mode = "feed") {
       const thumb = isTT ? "" : e.id ? `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">` : `<div class="yt-pl-ph">▤ プレイリスト</div>`;
       const plLink = !isTT && e.list ? `<a class="yt-pl" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="プレイリストをYouTubeで開く">▤ プレイリスト ↗</a>` : "";
       /* YouTubeのサイト・アプリで開く（スマホはYouTubeアプリが入っていればアプリが開く）。押した時に見ていた秒数を付ける */
-      const ytHref = t => e.shorts ? `https://www.youtube.com/shorts/${encodeURIComponent(e.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}${e.list ? `&list=${encodeURIComponent(e.list)}` : ""}${t > 1 ? `&t=${Math.floor(t)}s` : ""}`;
+      const ytHref = t => ytUrlOf(e, t);
       const openLink = !isTT && e.id ? `<a class="yt-open" href="${esc(ytHref(0))}" target="_blank" rel="noopener" aria-label="YouTubeで開く">▶ YouTubeで開く ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
       w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${openLink}${plLink}</div>${chromeHTML()}`;
@@ -2807,7 +2825,7 @@ function buildEmbed(p, mode = "feed") {
       const manual = apDeviceBlocked && !isTT;
       if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
       const yo = w.querySelector(".yt-open");
-      if (yo) { yo.addEventListener("click", ev => { ev.stopPropagation(); yo.href = ytHref(ctl.info?.currentTime || posGet(p.id)); if (pl && pl.playing) pl.pause(); }); ["pointerdown", "touchstart", "mousedown"].forEach(k => yo.addEventListener(k, ev => ev.stopPropagation(), { passive: true })); }
+      if (yo) tapLink(yo, () => ytHref(ctl.info?.currentTime || posGet(p.id)));
       if (!isTT) {
         ctl.onLoop = () => posSet(p.id, 0);
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
@@ -4061,8 +4079,12 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.8.2";
+const APP_VERSION = "1.8.3";
 const NEWS = [
+  ["1.8.3", "2026-12-04", "全画面の操作をラクに", [
+    "スマホでも「YouTubeで開く」でちゃんとYouTubeに飛べるようにしたよ。全画面では下の操作の列にあるYouTubeマークから飛べるよ",
+    "全画面の動画は、動画の絵の上をタップした時だけ止まるようにしたよ。上下の黒いところをタップすると、止めずにまわりの表示が消える（もう一度で出る）よ"
+  ]],
   ["1.8.2", "2026-12-04", "YouTubeで開く", [
     "YouTubeの動画の右上に「YouTubeで開く」を付けたよ。見ていたところから、YouTubeのサイトやアプリで続きが見られるよ"
   ]],
@@ -6474,7 +6496,7 @@ const vW = () => [...players.keys()].find(k => $("#vStage").contains(k));
 let vcRemain = true, vcT = 0, vcMarkSig = "";
 function paintVCtl() {
   const w = vW(), pl = w && players.get(w), ok = !!(pl && w._span && w._getT && pl.seek && !w.classList.contains("no-seek"));
-  { const cp = vList[vIdx], yt = !!(cp && cp.embed && cp.embed.kind === "youtube" && !cp.media); $("#vCC").hidden = !yt; $("#vCC").setAttribute("aria-pressed", !!S.opts.vCaps); $("#vCC").classList.toggle("on", !!S.opts.vCaps); }
+  { const cp = vList[vIdx], yt = !!(cp && cp.embed && cp.embed.kind === "youtube" && !cp.media); $("#vCC").hidden = !yt; $("#vCC").setAttribute("aria-pressed", !!S.opts.vCaps); $("#vCC").classList.toggle("on", !!S.opts.vCaps); $("#vcYT").hidden = !(yt && cp.embed.id); }
   $("#vCtl").hidden = !ok; $("#vAB").hidden = !ok || !!vList[vIdx]?.clip; $("#vMarkList").hidden = !ok; $("#vVolRow").hidden = !(ok && VOL_OK); $("#viewer").classList.toggle("has-ctl", ok);
   if (!ok) return; const p = vList[vIdx], span = w._span() || 1, t = Math.min(w._getT() || 0, span);
   $("#vSeek .vs-fill").style.width = `${t / span * 100}%`; $("#vSeek").setAttribute("aria-valuetext", `${fmt(t)} / ${fmt(span)}`);
@@ -6516,6 +6538,19 @@ function vcMarkList() { const p = vList[vIdx]; if (!p) return; const L = p.marks
   hub.open("印と区間の一覧", L.length || CL.length ? `<div class="hub-rows">${clipRows}</div>` + (L.length ? `<div class="hub-rows">${L.map((m, i) => `<div class="hub-row" data-vml="${i}" role="button" tabindex="0"><span class="ic" style="background:#e6b800"><svg class="i"><use href="#i-flag"/></svg></span><span class="tx"><b>${fmt(m.t)}</b><small>${esc(m.note || "メモなし")}</small></span><button type="button" class="btn-ghost sm" data-vme="${i}">編集</button></div>`).join("")}</div>` : "") : `<p class="note">まだないよ。下の <b>🚩＋</b> で、いまの場面に印（バーの黄色い点）を付けられるの。上の ✂区間リピート →「保存・ツイート」で、区間も保存できるよ</p>`,
     b => b.addEventListener("click", e => { const cd = e.target.closest("[data-vcd]"); if (cd) { const i = +cd.dataset.vcd, old = p.clips[i]; p.clips.splice(i, 1); save(); hub.close(); toast("区間を消したよ", () => { p.clips.splice(i, 0, old); save(); }); return; }
       const cr = e.target.closest("[data-vcl]"); if (cr) { const c = p.clips[+cr.dataset.vcl]; hub.close(); const w = vW(), pl = w && players.get(w); if (pl && c) { pl.ab = { a: c.a, b: c.b }; paintMarks(w); renderVMarks(p); pl.seek(c.a); if (!pl.playing) pl.play(); } return; } const ed = e.target.closest("[data-vme]"); if (ed) { hub.close(); setTimeout(() => vcEditMark(+ed.dataset.vme), 60); return; } const r = e.target.closest("[data-vml]"); if (r) { hub.close(); const w = vW(), pl = w && players.get(w); if (pl) { pl.seek(p.marks[+r.dataset.vml].t); if (!pl.playing) pl.play(); } } })); }
+tapLink($("#vcYT"), () => { const cp = vList[vIdx], w = vW(); return ytUrlOf(cp.embed, (w && w._getT && w._getT()) || posGet(cp.id)); });
+/* 全画面: 動画の絵の外（上下・左右の黒いところ）をタップしたら、止めずにまわりの表示を消す／出す。絵の上のタップだけ再生・一時停止 */
+function vidRect(m) { const b = m.getBoundingClientRect(); let ar = 0; const v = m.querySelector("video");
+  if (v && v.videoWidth) ar = v.videoWidth / v.videoHeight; else if (m.classList.contains("embed-yt")) ar = m.classList.contains("shorts") ? 9 / 16 : 16 / 9; else if (m.querySelector("canvas")) { const c = m.querySelector("canvas"); ar = c.width / c.height; }
+  if (!ar || !b.width || !b.height) return null; let w = b.width, h = w / ar; if (h > b.height) { h = b.height; w = h * ar; }
+  const l = b.left + (b.width - w) / 2, t = b.top + (b.height - h) / 2; return { l, t, r: l + w, b: t + h }; }
+document.addEventListener("click", e => {
+  const st = e.target.closest?.("#vStage"); if (!st || !isVideoPost(vList[vIdx])) return;
+  if (e.target.closest("button, a, .vol, .seek, [data-snd], [data-act], .yt-err")) return;
+  const m = e.target.closest(".media");
+  if (m) { const r = vidRect(m); if (!r || (e.clientX >= r.l && e.clientX <= r.r && e.clientY >= r.t && e.clientY <= r.b)) return; }
+  e.stopPropagation(); $("#viewer").classList.toggle("ui-off");
+}, true);
 $("#vcPlay").addEventListener("click", () => { const w = vW(), pl = w && players.get(w); if (!pl) return; if (pl.playing) { pl.userPaused = true; pl.pause(); } else { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); pl.play(); } paintVCtl(); });
 $("#vcTime").addEventListener("click", () => { vcRemain = !vcRemain; paintVCtl(); });
 $("#vcRate").addEventListener("click", () => { const w = vW(), pl = w && players.get(w); if (!pl || !pl.setRate) return; const R = [1, 1.5, 2, .5].filter(r => !pl.maxRate || r <= pl.maxRate), n = R[(R.indexOf(pl.rate || 1) + 1) % R.length]; setRateUI(w, pl, n, n !== 1); paintVCtl(); toast(n === 1 ? "ふつうの速さ" : `${n}倍速`); });

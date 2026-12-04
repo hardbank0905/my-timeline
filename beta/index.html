@@ -1080,6 +1080,40 @@ body.searching .tab.on::after{opacity:.25}
 .cm-more{color:var(--muted);font-size:13px}
 .post-actions .act.cm:hover{color:var(--accent)}
 .cm-sheet{z-index:130}
+/* detail-copy */
+.cm-sheet.detail .post-body > .more-wrap{position:absolute;top:-6px;right:-8px;z-index:3}
+.cm-sheet.detail .more-wrap .menu{right:0;left:auto;top:calc(100% + 4px);bottom:auto;max-height:70vh;overflow-y:auto;z-index:30}
+.cm-sheet.detail .post-actions{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin-top:8px;color:var(--muted);font-size:13px}
+.cm-sheet.detail .post-actions .act,.cm-sheet.detail .more-btn{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:6px 7px;gap:4px;position:relative;isolation:isolate;color:var(--muted);transition:color .2s}
+.cm-sheet.detail .post-actions .act::before,.cm-sheet.detail .more-btn::before{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:currentColor;opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:-1;pointer-events:none}
+.cm-sheet.detail .post-actions .act:has(.num:not(:empty))::before{left:17px}
+.cm-sheet.detail .post-actions .act:hover::before,.cm-sheet.detail .more-btn:hover::before{opacity:.1;transform:scale(1)}
+.cm-sheet.detail .post-actions .act:active::before,.cm-sheet.detail .more-btn:active::before{opacity:.18;transform:scale(.9);transition-duration:.08s}
+.cm-sheet.detail .post-actions .cm:hover{color:var(--accent)}.cm-sheet.detail .post-actions .rt:hover,.cm-sheet.detail .post-actions .rt.on{color:#00ba7c}.cm-sheet.detail .post-actions .like:hover{color:#f91880}.cm-sheet.detail .post-actions .vw:hover,.cm-sheet.detail .post-actions .bm:hover,.cm-sheet.detail .post-actions .sh:hover{color:var(--accent)}
+.cm-sheet.detail .post-actions .bm.on{color:var(--accent)}.cm-sheet.detail .post-actions .bm.on svg{fill:currentColor}
+.cm-sheet.detail .post-actions .num{font-size:13px;min-width:1ch}
+.cm-sheet.detail .post-actions{justify-content:flex-start}
+.cm-sheet.detail .post-actions>.act{flex:1 1 0;justify-content:flex-start;white-space:nowrap}
+.cm-sheet.detail .post-actions .act>svg.i{flex-shrink:0}
+.cm-sheet.detail .post-actions>.act::before{left:16px}
+.cm-sheet.detail .post-actions .act-end{flex:0 0 auto;display:flex;gap:12px}
+.cm-sheet.detail .post-actions .rt .num,.cm-sheet.detail .post-actions .like .num,.post-actions .act.rt .num,.post-actions .act.like .num{display:none!important}
+.cm-sheet.detail .cm-peek{display:none}.cm-sheet.detail .post-body{position:relative}
+.cm-back{display:none}
+.cm-sheet.detail{background:var(--bg);place-items:stretch center;padding-top:0}
+.cm-sheet.detail.under{z-index:80}
+.cm-sheet.detail .share-card{height:calc(100vh / var(--uiz,1.12));height:calc(100dvh / var(--uiz,1.12));max-height:none;width:min(600px,100%);border-radius:0;padding-top:0;padding-bottom:0;gap:0;box-shadow:none;border-inline:1px solid var(--line)}
+.cm-sheet.detail .lk-head{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);justify-content:flex-start;gap:14px;margin:0 -18px;padding:calc(8px + env(safe-area-inset-top,0px)) 18px 8px}
+.cm-sheet.detail .lk-head h2{font-size:20px}
+.cm-sheet.detail .cm-back{display:grid}.cm-sheet.detail #cmClose{display:none}
+.cm-sheet.detail .cm-target{display:block;padding:0;border-radius:0;background:none;margin:0 -18px;font-size:inherit}
+.cm-sheet.detail .cm-target .post{border-bottom:1px solid var(--line)}
+.cm-sheet.detail .detail-post .post-text{font-size:1.28em;line-height:1.5}
+.cm-sheet.detail .cm-list{max-height:none;overflow:visible;padding:14px 0 18px;flex:1 0 auto}
+.cm-sheet.detail .post .menu{z-index:6}.cm-sheet.detail .cm-target:has(.menu){position:relative;z-index:4} /* ⋯のメニューが下のコメント欄に隠れない */
+.cm-sheet.detail .cm-form textarea{height:42px;min-height:0;transition:height .15s}.cm-sheet.detail .cm-form textarea:focus,.cm-sheet.detail .cm-form.has-text textarea{height:92px}
+.cm-sheet.detail .cm-form{align-items:center;position:sticky;bottom:0;z-index:3;background:var(--bg);margin:0 -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px))}
+.cm-sheet.detail .cm-replyto,.cm-sheet.detail .cm-pend{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:3;background:var(--bg)}
 .cm-target{display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg-hover);font-size:14px}
 .cm-tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cm-time{color:var(--muted);font-size:12px;margin-left:4px}
@@ -1895,7 +1929,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.8.3テスト3（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.0テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -1972,7 +2006,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 </div>
 <div class="share cm-sheet" id="cmSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
   <div class="share-card">
-    <div class="lk-head"><h2 id="cmTitle">コメント</h2><button type="button" class="icon-btn" id="cmClose" aria-label="閉じる" style="color:var(--fg)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="lk-head"><button type="button" class="icon-btn cm-back" id="cmBack" aria-label="戻る" style="color:var(--fg)"><svg class="i"><use href="#i-left"/></svg></button><h2 id="cmTitle">コメント</h2><button type="button" class="icon-btn" id="cmClose" aria-label="閉じる" style="color:var(--fg)"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="cm-target" id="cmTarget"></div>
     <ul class="cm-list" id="cmList"></ul>
     <div class="cm-replyto" id="cmReplyTo" hidden></div>
@@ -2338,10 +2372,11 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
+    if (root && root.closest("#cmSheet") && (document.hidden || !$("#viewer").hidden || !cmDetail)) { if (current) players.get(current)?.pause(); current = null; return; }
     /* RESUME: ページを離れている間（ほかのアプリ・別のタブ・画面オフ）は止める。戻ったら止めた位置から続ける */
     if (!root && document.hidden) { if (current) players.get(current)?.pause(); current = null; return; }
     /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
-    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open"))) { if (current) players.get(current)?.pause(); current = null; return; }
+    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open") || (cmDetail && !$("#cmSheet").hidden && !$("#cmSheet").classList.contains("under")))) { if (current) players.get(current)?.pause(); current = null; return; }
     if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
@@ -2673,7 +2708,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.8.3テスト3";
+const DIAG_BUILD = "v1.9.0テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3457,10 +3492,64 @@ function reorder(p, how) {
   const k = keyOf(p), kn = keyOf(n); p.sortAt = kn; n.sortAt = k === kn ? kn + (how === "up" ? -1 : 1) : k;
   return how === "up" ? "1つ上にしました" : "1つ下にしました";
 }
+/* ===== ツイートの拡大表示（Xのツイートの画面のように） =====
+   ツイートの埋め込み（画像・動画・リンクカード）以外のところを押すと開く。上にツイートを大きく、下にコメント（返信のツリー）。
+   下のらんからコメント・返信。画像・動画を押すと全画面。「←」かブラウザの戻るで元の位置へ */
+let cmDetail = false, detailHist = false;
+let detailAuto = null; /* 拡大表示の中の自動再生（スクロールする箱が基準） */
+const detailAP = { observe(el) { (detailAuto ||= createAutoplay($("#cmSheet .share-card"))).observe(el); }, unobserve() {}, reset() { detailAuto?.reset(); }, refresh() { detailAuto?.refresh(); } };
+function detailTap(e) {
+  const pe = e.target.closest?.(".post"); if (!pe || !pe.closest("#feed, #feed2")) return false;
+  if (document.body.classList.contains("picking") || pe.querySelector(".edit-box")) return false;
+  if (e.target.closest("[data-act], a, button, input, select, textarea, label, .slot, .menu, .quote, [data-qt], .ulink, .media, iframe")) return false;
+  if (String(getSelection && getSelection() || "").trim()) return false; /* 文字を選んでいるとき */
+  openDetail(pe.dataset.id); return true;
+}
+function paintDetailPost(p, force) {
+  const box = $("#cmTarget"); if (!force && box.firstElementChild?.dataset?.id === p.id) return;
+  [...players.keys()].forEach(k => { if (box.contains(k)) { players.get(k).pause(); players.delete(k); } });
+  detailAP.reset(); box.innerHTML = ""; const el = postCard(p, detailAP); el.classList.add("detail-post"); box.append(el);
+  setTimeout(() => detailAP.refresh(), 60);
+}
+function openDetail(id) {
+  const p = S.posts.find(x => x.id === id); if (!p) return; closeMenus();
+  if (cmId !== id) { cmReply = null; cmOpen.clear(); }
+  cmDetail = true; cmId = id; $("#cmSheet").classList.add("detail"); $("#cmTitle").textContent = "ツイート";
+  paintDetailPost(p, true); renderComments(); $("#cmSheet").hidden = false; document.body.classList.add("sheet-open");
+  $("#cmSheet .share-card").scrollTop = 0; feedAP.refresh();
+  try { history.pushState({ mytlDetail: id }, ""); detailHist = true; } catch {}
+}
+function closeDetailPart() {
+  cmDetail = false; const box = $("#cmTarget"); detailAP.reset();
+  [...players.keys()].forEach(k => { if (box.contains(k)) { players.get(k).pause(); players.delete(k); } }); box.innerHTML = "";
+  $("#cmSheet").classList.remove("detail", "under"); $("#cmTitle").textContent = "コメント";
+  if (detailHist) { detailHist = false; try { if (history.state && history.state.mytlDetail) history.back(); } catch {} }
+  setTimeout(() => feedAP.refresh(), 0);
+}
+addEventListener("popstate", () => { if (cmDetail) { detailHist = false; closeComments(); } });
+document.addEventListener("visibilitychange", () => { if (cmDetail) detailAP.refresh(); });
+$("#cmBack").addEventListener("click", () => closeComments());
+/* 拡大表示の中のツイートの操作 */
+$("#cmTarget").addEventListener("click", e => {
+  if (!cmDetail) return; const pe = e.target.closest(".post"); if (!pe) return; const id = pe.dataset.id, p = S.posts.find(x => x.id === id); if (!p) return;
+  if (e.target.closest(".ftools")) return;
+  if (e.target.closest('[data-act="comment"]')) { e.stopPropagation(); $("#cmText").focus(); return; }
+  /* 画像・動画を押したら全画面（拡大表示は全画面の下に回る） */
+  const m = e.target.closest(".media, .slot img");
+  if (m && !e.target.closest("button, a, .seek, .vol, [data-snd], .yt-open, .yt-pl") && hasViewable(p)) { e.stopPropagation(); e.preventDefault();
+    $("#cmSheet").classList.add("under"); detailAP.refresh(); openViewer(id); if (vList[vIdx]?.id !== id) { vList = [p]; vIdx = 0; vSub = 0; vRender(); } return; }
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "edit") { closeMenus(); closeComments(); startEdit(p); e.stopPropagation(); return; }
+  if (act === "full") { e.stopPropagation(); $("#cmSheet").classList.add("under"); detailAP.refresh(); openViewer(id); if (vList[vIdx]?.id !== id) { vList = [p]; vIdx = 0; vSub = 0; vRender(); } return; }
+  feedClick(e);
+  if (act && !["order", "comment", "like", "bm", "share", "views", "top"].includes(act)) setTimeout(() => { if (!cmDetail) return; const q = S.posts.find(x => x.id === id); if (!q) closeComments(); else paintDetailPost(q, true); }, 0);
+});
+$("#cmTarget").addEventListener("change", e => { if (cmDetail) { feedChange(e); setTimeout(() => { if (cmDetail) { const q = S.posts.find(x => x.id === cmId); if (q) paintDetailPost(q, true); } }, 0); } });
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
 document.addEventListener("click", e => { if (!e.target.closest(".order-wrap")) closeMenus(); });
 function feedClick(e) {
   if (e.target.closest(".ftools")) return;
+  if (detailTap(e)) return;
   if (e.target.matches(".media img") && e.target.closest(".more-embed")) return;
   if (e.target.matches(".media img")) { openViewer(e.target.closest(".post").dataset.id); return; }
   const btn = e.target.closest("[data-act]"); if (!btn || !btn.closest(".post")) return; const id = btn.closest(".post").dataset.id; const p = S.posts.find(x => x.id === id);
@@ -4079,8 +4168,13 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.8.3";
+const APP_VERSION = "1.9.0";
 const NEWS = [
+  ["1.9.0", "2026-12-04", "ツイートを大きく見る", [
+    "ツイートの文や名前のところを押すと、Xみたいにそのツイートだけを大きく出す画面になったよ。下にコメントが返信のツリーで並んで、スクロールで見られるの。いちばん下のらんからコメント・返信も書けるよ",
+    "その画面でも動画は自動で再生されるよ。画像・動画を押すと全画面で、閉じると見ていた位置から続き",
+    "左上の「←」かスマホの戻るで、タイムラインの元の位置に戻るよ"
+  ]],
   ["1.8.3", "2026-12-04", "全画面の操作をラクに", [
     "スマホでも「YouTubeで開く」でちゃんとYouTubeに飛べるようにしたよ。全画面では下の操作の列にあるYouTubeマークから飛べるよ",
     "全画面の動画は、動画の絵の上をタップした時だけ止まるようにしたよ。上下の黒いところをタップすると、止めずにまわりの表示が消える（もう一度で出る）よ"
@@ -6338,11 +6432,13 @@ function cmPeek(p) {
 function refreshPostComments(p) {
   const card = feedCard(p.id);
   if (card) { card.querySelector(".act.cm").outerHTML = cmBtn(p); card.querySelector(".cm-peek").innerHTML = cmPeek(p); }
+  const dc = document.querySelector(`#cmTarget .post[data-id="${p.id}"]`); if (dc) { dc.querySelector(".act.cm").outerHTML = cmBtn(p); dc.querySelector(".cm-peek").innerHTML = cmPeek(p); }
   document.querySelectorAll(`[data-cm="${p.id}"] .cm-n`).forEach(el => el.textContent = (p.comments || []).length);
 }
 function renderComments() {
   const p = S.posts.find(x => x.id === cmId); if (!p) return closeComments();
   const t = tlById(p.tl) || S.timelines[0];
+  if (cmDetail) paintDetailPost(p); else
   $("#cmTarget").innerHTML = `${tlAvatar(t, "mini-av")}<div><b>${esc(t.name)}</b> <span class="cm-time">${ago(p.at)}</span><div class="cm-tt">${esc(p.text || (p.embed ? p.embed.url : "（画像・動画）"))}</div></div>`;
   const list = p.comments || [], ids = new Set(list.map(c => c.id));
   /* ツリー: 返信（re）は親の下に線でつないで並べる。返信が多いときは最初の2件だけ見せて「続きを見る」 */
@@ -6397,11 +6493,11 @@ function closeCmLight(dir) { const box = $("#cmLight"); if (!box || box.hidden) 
   if (dir && el && !reduceMotion()) { el.style.transition = "transform .22s"; el.style.transform = `translateY(${dir * innerHeight}px)`; box.style.transition = "background-color .22s"; box.style.backgroundColor = "rgba(0,0,0,0)"; setTimeout(() => { box.style.transition = ""; done(); }, 220); } else done(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-cml]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const p = S.posts.find(x => (x.comments || []).some(c => c.id === b.dataset.cml)); const c = p && p.comments.find(c => c.id === b.dataset.cml); if (c) openCmLight(c, +b.dataset.i); }, true);
 function openComments(id) { if (cmId !== id) { cmReply = null; cmOpen.clear(); } cmId = id; renderComments(); $("#cmSheet").hidden = false; document.body.classList.add("sheet-open"); setTimeout(() => $("#cmText").focus(), 40); }
-function closeComments() { $("#cmSheet").hidden = true; cmId = null; if (!$("#viewer").hidden && vList[vIdx]) paintVBottom(vList[vIdx]); if ($("#lookSheet").hidden) document.body.classList.remove("sheet-open"); }
+function closeComments() { if (cmDetail) closeDetailPart(); $("#cmSheet").hidden = true; cmId = null; if (!$("#viewer").hidden && vList[vIdx]) paintVBottom(vList[vIdx]); if ($("#lookSheet").hidden) document.body.classList.remove("sheet-open"); }
 $("#cmClose").addEventListener("click", closeComments);
 $("#cmSheet").addEventListener("click", e => { if (e.target.id === "cmSheet") closeComments(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && cmId) closeComments(); });
-$("#cmText").addEventListener("input", e => { $("#cmSend").disabled = !e.target.value.trim() && !cmPend.length; });
+$("#cmText").addEventListener("input", e => { $("#cmSend").disabled = !e.target.value.trim() && !cmPend.length; e.target.closest(".cm-form").classList.toggle("has-text", !!e.target.value); });
 $("#cmText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("#cmForm").requestSubmit(); } });
 $("#cmForm").addEventListener("submit", e => {
   e.preventDefault(); const text = $("#cmText").value.trim(); const p = S.posts.find(x => x.id === cmId); if ((!text && !cmPend.length) || !p) return;
@@ -6611,6 +6707,7 @@ function closeViewer() {
   closeViewerNow(cur, backT);
 }
 function closeViewerNow(cur, backT) {
+  $("#cmSheet").classList.remove("under"); if (cmDetail) setTimeout(() => { const q = S.posts.find(x => x.id === cmId); if (q && cmDetail) paintDetailPost(q, true); }, 30); /* 全画面で見ていた位置から続ける */
   const stage = $("#vStage"); $("#vMenu").hidden = true; $("#viewer").classList.remove("dragging", "ui-off"); $("#viewer").style.backgroundColor = ""; stage.style.transform = ""; stage.style.transition = ""; [...players.keys()].forEach(k => { if (stage.contains(k)) { players.get(k).pause(); players.delete(k); } }); stage.innerHTML = "";
   stopSlide();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});

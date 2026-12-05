@@ -167,7 +167,10 @@ html,body{touch-action:pan-x pan-y}
 .embed-x .xhead{display:flex;align-items:center;gap:10px}
 .sort-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sort-bar .sel{font-size:13px;padding:4px 8px;border-radius:99px}.sort-dir{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.embed-x.xm{background:none;border:0;padding:0}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.embed-x.xm{background:none;border:0;padding:0}
+.embed-x .xtext.x-fold{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+.embed-x .x-more{display:inline-block;margin:2px 0 6px;padding:4px 0;border:0;background:none;color:var(--accent);font:700 14px system-ui,sans-serif;cursor:pointer}
+.cm-sheet.detail .embed-x .xtext.x-fold{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}.cm-sheet.detail .embed-x .x-more{display:none}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
 .ulink{color:var(--accent);text-decoration:none;word-break:break-all}.ulink:hover{text-decoration:underline}
 .embed-x .xlogo{margin-left:auto;font-weight:900;font-size:18px}
 .embed-x .xbody{color:var(--muted);font-size:14px}
@@ -437,6 +440,36 @@ body.picking #feed .post::before{content:"";position:absolute;left:12px;top:18px
 body.picking #feed .post.picked::before{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 body.picking #feed .post.picked{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 body.picking .fab{display:none}
+/* v1.9.1 メニューの重なり: 画像・動画の中のボタンや光の膜がメニューより前に出ないように */
+.media{isolation:isolate}
+#feed .post:has(.menu),#feed2 .post:has(.menu){position:relative;z-index:20}
+#app .post-body > .more-wrap:has(.menu){z-index:25}
+/* 長押しで文字選択が出ないように（文は長押しメニューの「文をコピー」で） */
+@media (pointer:coarse){#feed .post .post-text,#feed .post .xtext{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.lp-pop .rt-card hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.lp-pop .rt-card a{display:flex;align-items:center;gap:14px;padding:13px 18px;color:inherit;text-decoration:none;font:700 15px system-ui,sans-serif}
+.lp-pop .rt-card .sub{font-weight:500;font-size:14px;color:var(--muted)}
+/* まとめて選ぶ: 下のバーと、落とす場所 */
+.bulk .pk-row{display:flex;gap:8px;width:100%;align-items:center}
+.bulk .pk-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pk-zone{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;border:2px dashed var(--line-strong);background:var(--bg);color:var(--fg);font:800 13px system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.pk-zone .i{width:22px;height:22px}
+.pk-zone.trash{color:var(--danger,#f4212e)}
+.pk-zone.over{transform:scale(1.08);border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.pk-zone.trash.over{border-color:#f4212e;background:color-mix(in srgb,#f4212e 14%,var(--bg))}
+.bulk .pk-hint{width:100%;margin:0;font-size:11.5px;line-height:1.3;color:var(--muted);text-align:center}
+body.pk-dragging #feed .post.picked{opacity:.35}
+body.pk-dragging .toast{opacity:0!important;pointer-events:none!important} /* 持ち上げ中はお知らせで落とす場所が隠れないように */
+body.picking #feed{padding-bottom:230px}
+body.picking .toast{top:auto!important;bottom:calc(270px + env(safe-area-inset-bottom,0px))!important} /* お知らせが下のバーにかぶらないように */ /* 下のバーに隠れないところまでスクロールできるように */
+body.pk-dragging,body.pk-dragging *{-webkit-user-select:none;user-select:none}
+.pk-ghost{position:fixed;left:0;top:0;z-index:500;pointer-events:none;margin:-28px 0 0 -40px;padding:10px 14px;border-radius:14px;background:var(--accent);color:#fff;font:800 14px system-ui,sans-serif;box-shadow:0 14px 30px -8px rgba(0,0,0,.45);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-ghost small{display:block;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+.pk-line{position:fixed;z-index:499;height:4px;border-radius:2px;background:var(--accent);pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pk-tls{display:flex;flex-direction:column;gap:4px}
+.pk-tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:700 15px system-ui,sans-serif;text-align:left;cursor:pointer}
+.pk-tl small{margin-left:auto;color:var(--muted);font-weight:500}
+.pk-tl:disabled{opacity:.45}
 .offline-bar{position:fixed;z-index:90;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:#3a3a3a;color:#fff;font-size:13px;text-align:center}
 body.offline .embed-yt.live .yt-frame::after,body.offline .embed-x::after{content:"オフラインだよ。つながったら表示するね";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:700;z-index:4;text-align:center;padding:12px}
 body.offline .embed-x{position:relative}
@@ -1901,11 +1934,16 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   </div>
 </div>
 <div class="bulk" id="bulkBar" hidden role="toolbar" aria-label="まとめて操作">
-  <span id="bulkN">0件</span>
-  <select id="bulkMove" class="sel" aria-label="まとめて移動"></select>
+  <div class="pk-row"><span id="bulkN">0件</span>
+  <select id="bulkMove" class="sel" aria-label="まとめて移動" hidden></select>
   <button type="button" class="btn-ghost sm" id="bulkAll">全部選ぶ</button>
-  <button type="button" class="btn-ghost sm danger" id="bulkDel">ゴミ箱へ</button>
-  <button type="button" class="btn-accent" id="bulkDone">やめる</button>
+  <button type="button" class="btn-accent" id="bulkDone">やめる</button></div>
+  <div class="pk-zones">
+    <button type="button" class="pk-zone trash" id="bulkDel" data-zone="trash"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱</button>
+    <button type="button" class="pk-zone" id="bulkMoveBtn" data-zone="move"><svg class="i"><use href="#i-move"/></svg>移動</button>
+    <button type="button" class="pk-zone" id="bulkShare" data-zone="share"><svg class="i"><use href="#i-share"/></svg>共有</button>
+  </div>
+  <p class="pk-hint">長押しで持ち上げて上下に動かすと並べ替え・ここに落とすとまとめて操作</p>
 </div>
 <div class="offline-bar" id="offlineBar" hidden role="status">オフラインだよ。YouTube や X の埋め込みは、つながったら表示するね</div>
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -1929,7 +1967,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.0テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.1テスト2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2708,7 +2746,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.9.0テスト1";
+const DIAG_BUILD = "v1.9.1テスト2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2801,6 +2839,14 @@ function ttController(ifr) {
   return { want(p) { wantPlay = p; apply(); }, sound() { apply(); } };
 }
 let xScript = null;
+/* Xの文が長いとき（だいたい5行より長い）はたたんでおく。開いたものは覚えておく */
+const xOpen = new Set();
+function xTextHTML(id, t) { const long = t.length > 140 || (t.match(/\n/g) || []).length >= 5 || t.length + (t.match(/\n/g) || []).length * 28 > 170;
+  if (!long) return `<div class="xtext">${linkify(t)}</div>`; const open = xOpen.has(id);
+  return `<div class="xtext ${open ? "" : "x-fold"}">${linkify(t)}</div><button type="button" class="x-more" data-xmore="${esc(id)}" aria-expanded="${open}">${open ? "たたむ" : "もっと見る"}</button>`; }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-xmore]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.xmore, tx = b.previousElementSibling, open = tx.classList.contains("x-fold");
+  tx.classList.toggle("x-fold", !open); b.textContent = open ? "たたむ" : "もっと見る"; b.setAttribute("aria-expanded", open); if (open) xOpen.add(id); else { xOpen.delete(id); const r = b.closest(".post")?.getBoundingClientRect(); if (r && r.top < 0) b.closest(".post").scrollIntoView({ block: "start" }); } }, true);
 function loadX() { return xScript ||= new Promise(res => { const s = document.createElement("script"); s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.onload = () => res(window.twttr); s.onerror = () => res(null); document.head.append(s); }); }
 
 /* Xの投稿の中身（文・画像・動画）を受け取る。①Xの埋め込みが使っている置き場 ②fxtwitter（URLだけ送る） の順に試す */
@@ -2821,6 +2867,12 @@ async function xFetch(user, id) {
   return null;
 }
 const xQueue = new Set(); let xTimer = 0;
+/* Xの動画が読めなかったとき: 1回だけ取り直す（URLが変わっていることがある）→ だめならXの公式の埋め込みで表示する */
+const xVidTry = new Set();
+async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidBad || xVidTry.has(p.id)) return; xVidTry.add(p.id);
+  const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id).catch(() => null);
+  if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); renderFeedKeepScroll(); return; }
+  e.xVidBad = Date.now(); save(); renderFeedKeepScroll(); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
     if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
@@ -2887,15 +2939,16 @@ function buildEmbed(p, mode = "feed") {
     wrap.append(n);
     return { el: wrap, playEl: w, playable: true };
   }
-  if (e.kind === "x" && e.xm) {
+  if (e.kind === "x" && e.xm && !e.xVidBad) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
     if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; save(); clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); } }); }
     if (mode === "full" && med) return buildMedia({ ...p, media: med }, "full");
     const w = document.createElement("div"); w.className = "embed-x xm";
-    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? `<div class="xtext">${linkify(xm.text)}</div>` : ""}`;
+    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? xTextHTML(p.id, xm.text) : ""}`;
     if (!med) return { el: w, playable: false };
     const b = buildMedia({ ...p, media: med }, mode); w.append(b.el);
+    if (HOSTED && med.kind === "url-video") b.el.addEventListener("error", ev => { if (ev.target.tagName === "VIDEO" || ev.target.tagName === "SOURCE") xVidFail(p); }, true);
     return { el: w, playable: b.playable, playEl: b.playEl || b.el };
   }
   if (e.kind === "x") {
@@ -3569,25 +3622,14 @@ function feedClick(e) {
     const open = btn.parentElement.querySelector(".menu"); closeMenus(); if (open) return;
     const list = postsOf(p.tl), i = list.indexOf(p);
     btn.insertAdjacentHTML("afterend", `<div class="menu" role="menu">
-      <button data-act="top" role="menuitem" ${i === 0 && !p.reposted ? "" : ""}><svg class="i"><use href="#i-repost"/></svg>リツイートして一番上へ</button>
-      <button data-act="up" role="menuitem" ${i === 0 ? "disabled" : ""}><svg class="i"><use href="#i-up"/></svg>1つ上へ</button>
-      <button data-act="down" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-down"/></svg>1つ下へ</button>
-      <button data-act="bottom" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-bottom"/></svg>一番下へ</button>
-      <hr>
       <button data-act="pin" role="menuitem"><svg class="i"><use href="#i-pin"/></svg>${p.pinned ? "固定を外す" : "一番上に固定"}</button>
       <button data-act="edit" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文を編集</button>
-      ${p.text ? `<button data-act="copytext" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文をコピー</button>` : ""}
-      ${p.embed && p.embed.url ? `<button data-act="copy" role="menuitem"><svg class="i"><use href="#i-copy"/></svg>リンクをコピー</button>` : ""}
-      <button data-act="pick" role="menuitem"><svg class="i"><use href="#i-select"/></svg>まとめて選ぶ</button>
-      <button data-act="shot" role="menuitem"><svg class="i"><use href="#i-photo"/></svg>画像で保存</button>
-      ${p.embed && p.embed.url ? `<a role="menuitem" class="menu-a" href="${esc(p.embed.url)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-link"/></svg>元のページを開く</a>` : ""}
-      <label class="menu-move"><svg class="i"><use href="#i-move"/></svg>移動<select data-act="move" aria-label="移動先">${orderedTLs().map(x => `<option value="${x.id}" ${x.id === p.tl ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <button data-act="bottom" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-bottom"/></svg>一番下へ</button>
       <hr>
       <div class="menu-sub"><svg class="i"><use href="#i-snooze"/></svg>あとでまた見る</div>
       <div class="menu-row">${[[1, "明日"], [3, "3日後"], [7, "1週間後"]].map(([d, l]) => `<button data-act="snooze" data-d="${d}">${l}</button>`).join("")}</div>
       <div class="menu-sub"><svg class="i"><use href="#i-label"/></svg>色ラベル</div>
-      <div class="menu-row lbls">${Object.keys(LABEL_C).map(c => `<button data-act="label" data-c="${c}" class="lbl-pick ${p.label === c ? "on" : ""}" style="--c:${LABEL_C[c]}" aria-label="${LABEL_N[c]}"></button>`).join("")}<button data-act="label" data-c="" class="lbl-none" aria-label="ラベルを外す">なし</button></div>
-      <hr><button data-act="del" role="menuitem" class="menu-del"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱へ</button></div>`);
+      <div class="menu-row lbls">${Object.keys(LABEL_C).map(c => `<button data-act="label" data-c="${c}" class="lbl-pick ${p.label === c ? "on" : ""}" style="--c:${LABEL_C[c]}" aria-label="${LABEL_N[c]}"></button>`).join("")}<button data-act="label" data-c="" class="lbl-none" aria-label="ラベルを外す">なし</button></div></div>`);
     return;
   }
   if (["top", "up", "down", "bottom"].includes(act)) {
@@ -4168,8 +4210,15 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1";
 const NEWS = [
+  ["1.9.1", "2026-12-04", "長押しでまとめて整理", [
+    "⋯のメニューで押した所と違うボタンが反応することがあったのを直したよ。メニューは「一番上に固定・文を編集・一番下へ」と、あとでまた見る・色ラベルだけにすっきりさせたの",
+    "ツイートを長押し（PCは右クリック）すると「まとめて選ぶ・移動・ゴミ箱へ」が出るよ。文をコピー・画像で保存などもここにあるよ",
+    "まとめて選んだら、選んだツイートを長押しで持ち上げて上下に動かすと並べ替え。下の「ゴミ箱」「移動」「共有」に落とすとまとめて操作できるよ（移動は確認してから、共有はURLをひとまとめに）",
+    "Xから持ってきたツイートの文が長いときは5行でたたんで、「もっと見る」で全部見られるよ（拡大表示では最初から全部）",
+    "Xの動画が読めなかったときは、もう一度取り直して、それでもだめならXのプレーヤーで表示するよ"
+  ]],
   ["1.9.0", "2026-12-04", "ツイートを大きく見る", [
     "ツイートの文や名前のところを押すと、Xみたいにそのツイートだけを大きく出す画面になったよ。下にコメントが返信のツリーで並んで、スクロールで見られるの。いちばん下のらんからコメント・返信も書けるよ",
     "その画面でも動画は自動で再生されるよ。画像・動画を押すと全画面で、閉じると見ていた位置から続き",
@@ -4863,6 +4912,109 @@ $("#trEmpty").addEventListener("click", e => {
   forgetFiles(S.trash.map(x => x.p)); S.trash = []; save(); renderTrash(); toast("ゴミ箱を空にしたよ");
 });
 
+/* v1.9.1 ツイートの長押しメニュー（PCは右クリック）: まとめて選ぶ・移動・ゴミ箱へ */
+const postUrls = p => [...new Set([p.embed && p.embed.url, p.media && p.media.url, ...((p.text || "").match(/https?:\/\/[^\s<>"'）」]+/g) || [])].filter(Boolean))];
+function lpMenu(p, x, y) {
+  document.getElementById("lpPop")?.remove(); closeMenus(); const phone = matchMedia("(max-width:640px)").matches, url = p.embed && p.embed.url;
+  const el = document.createElement("div"); el.id = "lpPop"; el.className = "rt-pop lp-pop" + (phone ? " sheet" : "");
+  el.innerHTML = `<div class="rt-card" role="menu" aria-label="ツイートの操作">
+    <button type="button" data-lp="pick" role="menuitem"><svg class="i"><use href="#i-select"/></svg>まとめて選ぶ</button>
+    <button type="button" data-lp="move" role="menuitem"><svg class="i"><use href="#i-move"/></svg>移動</button>
+    <button type="button" data-lp="del" role="menuitem" class="danger"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱へ</button>
+    <hr>
+    ${p.text ? `<button type="button" data-lp="copytext" role="menuitem" class="sub"><svg class="i"><use href="#i-copy"/></svg>文をコピー</button>` : ""}
+    ${url ? `<button type="button" data-lp="copy" role="menuitem" class="sub"><svg class="i"><use href="#i-link"/></svg>リンクをコピー</button>` : ""}
+    <button type="button" data-lp="shot" role="menuitem" class="sub"><svg class="i"><use href="#i-photo"/></svg>画像で保存</button>
+    ${url ? `<a role="menuitem" class="sub" href="${esc(url)}" target="_blank" rel="noopener" data-lp="open"><svg class="i"><use href="#i-share"/></svg>元のページを開く</a>` : ""}
+    ${phone ? `<button type="button" class="rt-x" data-lp="x">やめる</button>` : ""}</div>`;
+  document.body.append(el); const card = el.firstElementChild; haptic("tick");
+  if (!phone) { const h = card.offsetHeight, w = card.offsetWidth; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px"; }
+  else if (!reduceMotion()) card.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.3,1)" });
+  const close = () => { el.remove(); document.removeEventListener("keydown", esc_); }, esc_ = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  const t0 = Date.now(); /* 指を離したときのクリックで、開いてすぐ閉じないように */
+  el.addEventListener("click", e => { if (e.isTrusted && Date.now() - t0 < 400) { e.preventDefault(); return; } const b = e.target.closest("[data-lp]"); if (!b) { if (e.target === el) close(); return; }
+    const k = b.dataset.lp; if (k === "open") { setTimeout(close, 0); return; } e.preventDefault(); close();
+    if (k === "pick") startPick(p.id);
+    else if (k === "move") pkMoveChooser([p]);
+    else if (k === "del") trashPosts([p]);
+    else if (k === "copytext") copyText(p.text || "", "文をコピーしたよ");
+    else if (k === "copy") copyText(url);
+    else if (k === "shot") saveShot(p); });
+}
+document.addEventListener("contextmenu", e => { const c = e.target.closest?.("#feed .post"); if (!c || document.body.classList.contains("picking") || swipeArmed || e.target.closest("a, input, textarea, select, .media, .edit-box")) return;
+  if (String(getSelection() || "").trim()) return; /* 文を選んでいるときはブラウザのメニュー */
+  const p = S.posts.find(x => x.id === c.dataset.id); if (!p) return; e.preventDefault(); lpMenu(p, e.clientX, e.clientY); });
+/* 移動先を選ぶ → 確認 → 移動 */
+function pkMoveChooser(list, after) {
+  list = list || S.posts.filter(p => picked.has(p.id)); if (!list.length) return toast("ツイートを押して選んでね");
+  const cur = new Set(list.map(p => p.tl));
+  hub.open("どのタイムラインへ移動する？", `<div class="pk-tls">${orderedTLs().map(t => `<button type="button" class="pk-tl" data-to="${t.id}" ${cur.size === 1 && cur.has(t.id) ? "disabled" : ""}>${tlAvatar(t, "mini-av")}<b>${esc(t.name)}</b><small>${cur.size === 1 && cur.has(t.id) ? "いまここ" : S.posts.filter(p => p.tl === t.id).length + "件"}</small></button>`).join("")}</div>`, b => {
+    b.querySelectorAll("[data-to]").forEach(x => x.addEventListener("click", () => { const t = tlById(x.dataset.to); if (!t) return;
+      hub.open("移動する？", `<div class="fd-box"><p style="margin:0">${list.length === 1 ? "このツイート" : `選んだ ${list.length} 件のツイート`}を「${esc(t.name)}」へ移動するよ。</p>
+        <div style="display:flex;gap:8px"><button type="button" class="btn-accent" id="pkMvOk">移動する</button><button type="button" class="btn-ghost sm" id="pkMvNo">やめる</button></div></div>`, c => {
+        c.querySelector("#pkMvNo").addEventListener("click", () => hub.close());
+        c.querySelector("#pkMvOk").addEventListener("click", () => { hub.close(); const from = list.map(p => [p, p.tl]); list.forEach(p => p.tl = t.id);
+          if (document.body.classList.contains("picking")) endPick(); save(); renderTabs(); renderFeedKeepScroll(); haptic("repost");
+          toast(`${list.length}件を「${t.name}」へ移動したよ`, () => { from.forEach(([p, tl]) => p.tl = tl); save(); renderTabs(); renderFeedKeepScroll(); }); after && after(); }); }); })); });
+}
+/* 選んだツイートのURLをまとめて共有 */
+function pkShare() {
+  const list = curPosts().filter(p => picked.has(p.id)); if (!list.length) return toast("ツイートを押して選んでね");
+  const urls = [...new Set(list.flatMap(postUrls))]; if (!urls.length) return toast("選んだツイートに共有できるURLがないよ");
+  const text = urls.join("\n");
+  if (navigator.share) navigator.share({ text }).then(() => endPick(), () => {}); else { copyText(text, `${urls.length}件のURLをまとめてコピーしたよ`); endPick(); }
+}
+/* 選んだツイートを、落とした場所へ並べ替え */
+function pkReorder(drop) {
+  if (mixOn()) return toast("グループをまとめて表示しているときは並べ替えできないよ。タイムラインを1つ開いてね");
+  const so = sortOf(S.active); if (so.k !== "own" || so.asc) return toast("並べ替えは、並び順が「自分で並べた順」のときにできるよ");
+  const list = postsOf(S.active), sel = list.filter(p => picked.has(p.id)); if (!sel.length || picked.has(drop.id)) return;
+  const rest = list.filter(p => !picked.has(p.id)); let i = rest.findIndex(p => p.id === drop.id); if (i < 0) return; if (drop.after) i++;
+  const above = rest[i - 1], below = rest[i], undo = list.map(p => [p, p.sortAt, p.pinned]);
+  const pin = !!(above || below) && (above ? !!above.pinned : true) && (below ? !!below.pinned : true);
+  sel.forEach(p => { if (pin) p.pinned = true; else delete p.pinned; });
+  const hi = above ? keyOf(above) : below ? keyOf(below) + (sel.length + 1) * 1000 : Date.now(), lo = below ? keyOf(below) : hi - (sel.length + 1) * 1000;
+  if (hi - lo > 1e-3 * (sel.length + 1)) { const st = (hi - lo) / (sel.length + 1); sel.forEach((p, j) => p.sortAt = hi - st * (j + 1)); }
+  else { let k = Math.max(Date.now(), keyOf(list[0]) + 1); [...rest.slice(0, i), ...sel, ...rest.slice(i)].forEach(p => { p.sortAt = k; k -= 1000; }); }
+  save(); renderFeedKeepScroll(); haptic("repost");
+  toast(`${sel.length}件を並べ替えたよ`, () => { undo.forEach(([p, k, pn]) => { if (k === undefined) delete p.sortAt; else p.sortAt = k; if (pn) p.pinned = pn; else delete p.pinned; }); save(); renderFeedKeepScroll(); });
+}
+/* 選ぶモードで、ツイートを長押しして持ち上げて動かす */
+let pkDragEnd = 0;
+(() => { let d = null;
+  function move(x, y) { d.x = x; d.y = y; d.g.style.transform = `translate(${x}px,${y}px)`;
+    document.querySelectorAll(".pk-zone.over").forEach(z => z.classList.remove("over"));
+    const els = document.elementsFromPoint(x, y).filter(e => !e.closest(".toast, .pk-ghost, .pk-line")), z = els.map(e => e.closest(".pk-zone")).find(Boolean) || null; d.zone = z; d.drop = null; d.line.hidden = true;
+    if (z) { z.classList.add("over"); return; }
+    if (els[0] && els[0].closest("#bulkBar")) return;
+    const pc = els.map(e => e.closest("#feed .post")).find(Boolean); if (!pc || picked.has(pc.dataset.id)) return;
+    const r = pc.getBoundingClientRect(), after = y > r.top + r.height / 2, fr = $("#feed").getBoundingClientRect();
+    d.drop = { id: pc.dataset.id, after }; d.line.hidden = false; d.line.style.left = fr.left + 8 + "px"; d.line.style.width = fr.width - 16 + "px"; d.line.style.top = (after ? r.bottom : r.top) - 2 + "px"; }
+  function auto() { if (!d || !d.on) return; const top = 70, bar = $("#bulkBar").getBoundingClientRect().top;
+    if (d.y < top) scrollBy(0, -Math.ceil((top - d.y) / 5)); else if (d.y > bar - 60 && d.y < bar) scrollBy(0, Math.ceil((d.y - bar + 60) / 5));
+    move(d.x, d.y); d.raf = requestAnimationFrame(auto); }
+  function lift() { if (!d) return; d.on = true; if (!picked.has(d.id)) { picked.add(d.id); paintPicked(); }
+    document.body.classList.add("pk-dragging"); try { getSelection().removeAllRanges(); } catch {}
+    const first = curPosts().find(p => picked.has(p.id)), nm = first ? (first.text || (first.embed && (first.embed.title || first.embed.url)) || "画像・動画").replace(/\s+/g, " ").slice(0, 24) : "";
+    d.g = document.createElement("div"); d.g.className = "pk-ghost"; d.g.innerHTML = `${picked.size}件のツイート<small>${esc(nm)}${picked.size > 1 ? " ほか" : ""}</small>`; document.body.append(d.g);
+    d.line = document.createElement("div"); d.line.className = "pk-line"; d.line.hidden = true; document.body.append(d.line);
+    haptic("tick"); move(d.x, d.y); d.raf = requestAnimationFrame(auto); }
+  function end(ok) { if (!d) return; clearTimeout(d.t); cancelAnimationFrame(d.raf); const was = d; d = null; if (!was.on) return;
+    pkDragEnd = Date.now(); document.body.classList.remove("pk-dragging"); was.g.remove(); was.line.remove(); document.querySelectorAll(".pk-zone.over").forEach(z => z.classList.remove("over"));
+    if (!ok) return;
+    if (was.zone) { const k = was.zone.dataset.zone; if (k === "trash") { const list = S.posts.filter(p => picked.has(p.id)); endPick(); trashPosts(list); } else if (k === "move") pkMoveChooser(); else if (k === "share") pkShare(); }
+    else if (was.drop) pkReorder(was.drop); }
+  document.addEventListener("pointerdown", e => { if (e.button > 0 || !document.body.classList.contains("picking")) return;
+    const card = e.target.closest?.("#feed .post"); if (!card || e.target.closest("input, select, textarea")) return;
+    d = { id: card.dataset.id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false }; d.t = setTimeout(lift, 320); }, true);
+  addEventListener("pointermove", e => { if (!d) return; if (!d.on) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 10) { clearTimeout(d.t); d = null; } return; } move(e.clientX, e.clientY); }, true);
+  addEventListener("pointerup", () => end(true), true); addEventListener("pointercancel", () => end(d && d.on), true);
+  document.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+  addEventListener("click", e => { if (Date.now() - pkDragEnd < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", e => { if (document.body.classList.contains("picking") && e.target.closest?.("#feed .post")) e.preventDefault(); });
+})();
+
 /* K10 まとめて操作: 選ぶモードではツイートを押すと選択/解除 */
 const picked = new Set();
 function startPick(id) {
@@ -4879,6 +5031,7 @@ document.addEventListener("click", e => {
 }, true);
 $("#bulkAll").addEventListener("click", () => { document.querySelectorAll("#feed .post").forEach(el => picked.add(el.dataset.id)); document.querySelectorAll("#feed .grid-tile").forEach(el => picked.add(el.dataset.gopen)); paintPicked(); });
 $("#bulkDone").addEventListener("click", endPick);
+$("#bulkMoveBtn").addEventListener("click", () => pkMoveChooser()); $("#bulkShare").addEventListener("click", pkShare);
 $("#bulkDel").addEventListener("click", () => { if (!picked.size) return toast("ツイートを押して選んでね"); const list = S.posts.filter(p => picked.has(p.id)); endPick(); trashPosts(list); });
 $("#bulkMove").addEventListener("change", e => {
   const to = e.target.value; if (!to) return; if (!picked.size) { e.target.value = ""; return toast("ツイートを押して選んでね"); }
@@ -5670,17 +5823,17 @@ function toLater(p, quiet) {
 }
 (() => { let st = null;
   const clean = () => { if (!st) return; const c = st.card; c.classList.remove("sw-armed", "sw-l", "sw-r"); c.style.removeProperty("--sx"); c.querySelectorAll(".sw-hint").forEach(h => h.remove()); clearTimeout(st.t); document.body.classList.remove("no-select"); st = null; setTimeout(() => { swipeArmed = false; }, 60); };
-  document.addEventListener("pointerdown", e => { if (e.button > 0) return; const card = e.target.closest?.("#feed .post"); if (!card || document.body.classList.contains("picking") || e.target.closest(".media, button, a, select, input, textarea, label, .vol, .seek, .tag, .tl-av, .stcard, .linkcard, .post-text, .xtext")) return; /* 本文は長押しで文字を選べるように */
-    st = { card, x0: e.clientX, y0: e.clientY, armed: false, dx: 0 };
+  document.addEventListener("pointerdown", e => { if (e.button > 0) return; const card = e.target.closest?.("#feed .post"); if (!card || document.body.classList.contains("picking") || e.target.closest(".media, button, a, select, input, textarea, label, .vol, .seek, .tag, .tl-av, .stcard, .linkcard, .edit-box") || (e.pointerType === "mouse" && e.target.closest(".post-text, .xtext"))) return; /* PCのマウスは文を選べるように（PCは右クリックでメニュー） */
+    st = { card, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, armed: false, dx: 0 };
     st.t = setTimeout(() => { if (!st) return; st.armed = true; swipeArmed = true; document.body.classList.add("no-select"); try { getSelection().removeAllRanges(); } catch {} const p = S.posts.find(x => x.id === card.dataset.id), inLater = p && p.tl === findLater().id;
       card.classList.add("sw-armed"); card.insertAdjacentHTML("afterbegin", `<div class="sw-hint l"><span>${inLater ? "" : "⏰ あとで見る"}</span></div><div class="sw-hint r"><span>🗑 ゴミ箱</span></div>`); haptic("tick"); }, 280); }, true);
-  addEventListener("pointermove", e => { if (!st) return; const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+  addEventListener("pointermove", e => { if (!st) return; const dx = e.clientX - st.x0, dy = e.clientY - st.y0; st.lx = e.clientX; st.ly = e.clientY;
     if (!st.armed) { if (Math.hypot(dx, dy) > 10) { clearTimeout(st.t); st = null; } return; }
     const p = S.posts.find(x => x.id === st.card.dataset.id), inLater = p && p.tl === findLater().id; st.dx = inLater ? Math.min(0, dx) : dx;
     st.card.style.setProperty("--sx", st.dx + "px"); st.card.classList.toggle("sw-l", st.dx > 90); st.card.classList.toggle("sw-r", st.dx < -90); }, true);
   const up = () => { if (!st) return; if (!st.armed) { clearTimeout(st.t); st = null; return; }
-    const card = st.card, dx = st.dx, p = S.posts.find(x => x.id === card.dataset.id); card._swiped = Date.now(); clean(); if (!p) return;
-    if (dx < -90) trashPosts([p]); else if (dx > 90) toLater(p); };
+    const card = st.card, dx = st.dx, lx = st.lx, ly = st.ly, p = S.posts.find(x => x.id === card.dataset.id); card._swiped = Date.now(); clean(); if (!p) return;
+    if (dx < -90) trashPosts([p]); else if (dx > 90) toLater(p); else if (Math.abs(dx) < 14) lpMenu(p, lx, ly); };
   addEventListener("pointerup", up, true); addEventListener("pointercancel", () => { if (st && !st.armed) { clearTimeout(st.t); st = null; } else up(); }, true);
   document.addEventListener("touchmove", e => { if (swipeArmed && st && st.armed) e.preventDefault(); }, { passive: false });
   document.addEventListener("click", e => { const c = e.target.closest?.("#feed .post"); if (c && c._swiped && Date.now() - c._swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -6391,7 +6544,7 @@ $("#optStealth").addEventListener("change", e => { S.opts.secretStealth = e.targ
 const GUIDE = [
   ["▶", "真ん中の動画だけ動くよ", "スクロールして画面の真ん中に来た動画だけが自動で再生されるの。タップで一時停止、長押しで2倍速、長押しのまま下にずらすと2倍速のまま固定だよ"],
   ["⇆", "左右でタイムラインを切り替え", "スマホは左右にスワイプ、PCはトラックパッドの横スクロールか ← → キー。タブを長押しして別のタブに重ねるとグループにまとまるよ。シークレットで隠したりもできるよ"],
-  ["⋯", "ツイートの整理", "右上の ⋯ ボタンから、固定・編集・あとでまた見る・色ラベル・まとめて選ぶ・画像で保存ができるよ。消したツイートは30日間ゴミ箱に残るの"],
+  ["⋯", "ツイートの整理", "右上の ⋯ ボタンから、固定・編集・一番下へ・あとでまた見る・色ラベル。ツイートを長押し（PCは右クリック）すると、まとめて選ぶ・移動・ゴミ箱へ。まとめて選んだら、長押しで持ち上げて並べ替えたり、下のゴミ箱・移動・共有に落とせるよ。消したツイートは30日間ゴミ箱に残るの"],
   ["⛨", "データはこの端末の中", "ツイートはこのブラウザだけに保存されるよ。ブラウザのデータを消すと一緒に消えちゃうから、ときどき「ファイルで保存」でバックアップしてね。やり方は、左上のアイコン →「データの守り方」にまとめてあるよ"],
 ];
 let gIdx = 0;

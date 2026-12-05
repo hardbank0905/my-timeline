@@ -167,7 +167,10 @@ html,body{touch-action:pan-x pan-y}
 .embed-x .xhead{display:flex;align-items:center;gap:10px}
 .sort-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sort-bar .sel{font-size:13px;padding:4px 8px;border-radius:99px}.sort-dir{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.embed-x.xm{background:none;border:0;padding:0}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.embed-x.xm{background:none;border:0;padding:0}
+.embed-x .xtext.x-fold{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+.embed-x .x-more{display:inline-block;margin:2px 0 6px;padding:4px 0;border:0;background:none;color:var(--accent);font:700 14px system-ui,sans-serif;cursor:pointer}
+.cm-sheet.detail .embed-x .xtext.x-fold{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}.cm-sheet.detail .embed-x .x-more{display:none}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
 .ulink{color:var(--accent);text-decoration:none;word-break:break-all}.ulink:hover{text-decoration:underline}
 .embed-x .xlogo{margin-left:auto;font-weight:900;font-size:18px}
 .embed-x .xbody{color:var(--muted);font-size:14px}
@@ -1964,7 +1967,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.1テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.1テスト2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2743,7 +2746,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.9.1テスト1";
+const DIAG_BUILD = "v1.9.1テスト2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2836,6 +2839,14 @@ function ttController(ifr) {
   return { want(p) { wantPlay = p; apply(); }, sound() { apply(); } };
 }
 let xScript = null;
+/* Xの文が長いとき（だいたい5行より長い）はたたんでおく。開いたものは覚えておく */
+const xOpen = new Set();
+function xTextHTML(id, t) { const long = t.length > 140 || (t.match(/\n/g) || []).length >= 5 || t.length + (t.match(/\n/g) || []).length * 28 > 170;
+  if (!long) return `<div class="xtext">${linkify(t)}</div>`; const open = xOpen.has(id);
+  return `<div class="xtext ${open ? "" : "x-fold"}">${linkify(t)}</div><button type="button" class="x-more" data-xmore="${esc(id)}" aria-expanded="${open}">${open ? "たたむ" : "もっと見る"}</button>`; }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-xmore]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.xmore, tx = b.previousElementSibling, open = tx.classList.contains("x-fold");
+  tx.classList.toggle("x-fold", !open); b.textContent = open ? "たたむ" : "もっと見る"; b.setAttribute("aria-expanded", open); if (open) xOpen.add(id); else { xOpen.delete(id); const r = b.closest(".post")?.getBoundingClientRect(); if (r && r.top < 0) b.closest(".post").scrollIntoView({ block: "start" }); } }, true);
 function loadX() { return xScript ||= new Promise(res => { const s = document.createElement("script"); s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.onload = () => res(window.twttr); s.onerror = () => res(null); document.head.append(s); }); }
 
 /* Xの投稿の中身（文・画像・動画）を受け取る。①Xの埋め込みが使っている置き場 ②fxtwitter（URLだけ送る） の順に試す */
@@ -2856,6 +2867,12 @@ async function xFetch(user, id) {
   return null;
 }
 const xQueue = new Set(); let xTimer = 0;
+/* Xの動画が読めなかったとき: 1回だけ取り直す（URLが変わっていることがある）→ だめならXの公式の埋め込みで表示する */
+const xVidTry = new Set();
+async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidBad || xVidTry.has(p.id)) return; xVidTry.add(p.id);
+  const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id).catch(() => null);
+  if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); renderFeedKeepScroll(); return; }
+  e.xVidBad = Date.now(); save(); renderFeedKeepScroll(); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
     if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
@@ -2922,15 +2939,16 @@ function buildEmbed(p, mode = "feed") {
     wrap.append(n);
     return { el: wrap, playEl: w, playable: true };
   }
-  if (e.kind === "x" && e.xm) {
+  if (e.kind === "x" && e.xm && !e.xVidBad) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
     if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; save(); clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); } }); }
     if (mode === "full" && med) return buildMedia({ ...p, media: med }, "full");
     const w = document.createElement("div"); w.className = "embed-x xm";
-    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? `<div class="xtext">${linkify(xm.text)}</div>` : ""}`;
+    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? xTextHTML(p.id, xm.text) : ""}`;
     if (!med) return { el: w, playable: false };
     const b = buildMedia({ ...p, media: med }, mode); w.append(b.el);
+    if (HOSTED && med.kind === "url-video") b.el.addEventListener("error", ev => { if (ev.target.tagName === "VIDEO" || ev.target.tagName === "SOURCE") xVidFail(p); }, true);
     return { el: w, playable: b.playable, playEl: b.playEl || b.el };
   }
   if (e.kind === "x") {
@@ -4197,7 +4215,9 @@ const NEWS = [
   ["1.9.1", "2026-12-04", "長押しでまとめて整理", [
     "⋯のメニューで押した所と違うボタンが反応することがあったのを直したよ。メニューは「一番上に固定・文を編集・一番下へ」と、あとでまた見る・色ラベルだけにすっきりさせたの",
     "ツイートを長押し（PCは右クリック）すると「まとめて選ぶ・移動・ゴミ箱へ」が出るよ。文をコピー・画像で保存などもここにあるよ",
-    "まとめて選んだら、選んだツイートを長押しで持ち上げて上下に動かすと並べ替え。下の「ゴミ箱」「移動」「共有」に落とすとまとめて操作できるよ（移動は確認してから、共有はURLをひとまとめに）"
+    "まとめて選んだら、選んだツイートを長押しで持ち上げて上下に動かすと並べ替え。下の「ゴミ箱」「移動」「共有」に落とすとまとめて操作できるよ（移動は確認してから、共有はURLをひとまとめに）",
+    "Xから持ってきたツイートの文が長いときは5行でたたんで、「もっと見る」で全部見られるよ（拡大表示では最初から全部）",
+    "Xの動画が読めなかったときは、もう一度取り直して、それでもだめならXのプレーヤーで表示するよ"
   ]],
   ["1.9.0", "2026-12-04", "ツイートを大きく見る", [
     "ツイートの文や名前のところを押すと、Xみたいにそのツイートだけを大きく出す画面になったよ。下にコメントが返信のツリーで並んで、スクロールで見られるの。いちばん下のらんからコメント・返信も書けるよ",

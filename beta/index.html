@@ -1576,6 +1576,18 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 body.kb-open .share{top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100dvh)}
 body.kb-open .share-card{max-height:calc(var(--vvh,100dvh) * .96 / var(--uiz,1.12))}
 body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--uiz,1.12));max-height:none}
+/* longtext2: 書く画面の上にもツイートボタン */
+.comp-top{display:none}
+@media (max-width:640px){
+  body.composing .composer{flex-wrap:wrap;padding-top:0;row-gap:4px}
+  body.composing .comp-top{display:flex;align-items:center;gap:8px;flex:0 0 100%;position:sticky;top:0;z-index:3;background:var(--bg);
+    margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));box-sizing:content-box}
+  body.composing.kb-open .comp-top{padding-top:8px}
+  .comp-top .comp-x{font-size:24px;line-height:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--fg);background:transparent}
+  .comp-top .grow{flex:1}
+  .comp-top .comp-n{font-size:13px;color:var(--muted);font-weight:700}
+}
 </style>
 
 <div class="app" id="app">
@@ -1607,6 +1619,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
     </div>
 
     <form class="composer" id="composer" autocomplete="off">
+      <div class="comp-top" id="compTop"><button type="button" class="comp-x" id="compClose" aria-label="閉じる">×</button><span class="grow"></span><span class="comp-n" id="compTopN"></span><button type="button" class="btn-accent sm" id="compPostTop" disabled>ツイート</button></div>
       <div class="avatar" id="compAvatar">私</div>
       <div class="composer-body">
         <textarea id="compText" rows="2" placeholder="URLを貼る、またはひとこと（例: https://youtu.be/...）"></textarea>
@@ -2002,7 +2015,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト2（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト3（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2876,7 +2889,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.0テスト2";
+const DIAG_BUILD = "v1.10.0テスト3";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -7204,6 +7217,17 @@ Promise.race([idb.all(), new Promise((_, rej) => setTimeout(() => rej(new Error(
   vv.addEventListener("resize", go); vv.addEventListener("scroll", go);
   document.addEventListener("focusin", () => setTimeout(go, 50)); document.addEventListener("focusout", () => setTimeout(go, 120));
   addEventListener("resize", go); go();
+})();
+</script>
+
+<script>
+/* longtext2: 上の「ツイート」は下の本物のボタンと同じ働き（押せる・押せないも同じにする） */
+(function () {
+  const top = document.getElementById("compPostTop"), real = document.getElementById("compPost"), n = document.getElementById("compTopN"); if (!top || !real) return;
+  const sync = () => { top.disabled = real.disabled; const l = real.getAttribute("aria-label") || ""; const m = l.match(/(\d+)件に分けて/); n.textContent = m ? m[1] + "件" : ""; top.setAttribute("aria-label", l || "ツイート"); };
+  new MutationObserver(sync).observe(real, { attributes: true, attributeFilter: ["disabled", "aria-label"] }); sync();
+  top.addEventListener("click", () => { if (!real.disabled) real.click(); });
+  document.getElementById("compClose").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); document.getElementById("composeBackdrop").click(); });
 })();
 </script>
 

@@ -1556,6 +1556,26 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   body.hd-img #mManage.ring-none{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.3)}
   body.hd-img-tl .tl-banner{display:none!important}
 }
+/* longtext: 長文でも投稿ボタンに届く */
+/* 書く画面の下の列（ツイートボタンのある列）を、文が長くても画面の下にくっつけて見えたままにする */
+.composer-bar{position:sticky;bottom:0;z-index:2;background:var(--bg);padding-bottom:6px}
+.composer{scroll-padding-bottom:72px}
+.composer-body>*{flex-shrink:0} /* 高さに上限がついても、文の欄をつぶさない（つぶれると中で小さくスクロールするだけになる） */
+@media (max-width:640px){
+  /* スマホの書く画面: 見えている高さ（キーボードを除いた高さ）までにして、はみ出た分は中でスクロール */
+  body.composing .composer{max-height:var(--vvh,100dvh);top:var(--vvtop,0px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.composing .composer{padding-bottom:0}
+  body.composing .composer-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  /* キーボードが出ている間は見える所が狭いので、ボタンの列はくっつけず、文の下までスクロールすると出るようにする */
+  body.composing.kb-open .composer-bar{position:static;padding-bottom:12px}
+}
+/* 共有シート・引用リツイートなどの下からのシート: ボタンの列を下にくっつける */
+#shForm .share-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);margin:0 -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#shText{max-height:none}
+/* キーボードが出ている間は、シートをキーボードの上の見えている所に収める */
+body.kb-open .share{top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100dvh)}
+body.kb-open .share-card{max-height:calc(var(--vvh,100dvh) * .96 / var(--uiz,1.12))}
+body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--uiz,1.12));max-height:none}
 </style>
 
 <div class="app" id="app">
@@ -1982,7 +2002,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2856,7 +2876,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.0テスト1";
+const DIAG_BUILD = "v1.10.0テスト2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -7167,6 +7187,23 @@ Promise.race([idb.all(), new Promise((_, rej) => setTimeout(() => rej(new Error(
   .then(m => m.forEach((blob, k) => { k = String(k); if (k.endsWith(THUMB)) fileThumbs.set(k.slice(0, -THUMB.length), URL.createObjectURL(blob)); else fileUrls.set(k, URL.createObjectURL(blob)); }))
   .catch(() => {})
   .finally(() => imgBoot.finally(() => { S.posts = S.posts.filter(p => !isFilePost(p) || hasFiles(p)); boot(); setTimeout(save, 1200); /* 前の版で本体に入っていた画像を、大きな置き場へ移す */ }));
+})();
+</script>
+
+<script>
+/* longtext: キーボードを除いた「見えている高さ」を CSS の --vvh / --vvtop に入れる（iPhone はキーボードでページの高さが変わらないため） */
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  const root = document.documentElement; let raf = 0;
+  const fit = () => { raf = 0; const h = Math.round(vv.height), t = Math.max(0, Math.round(vv.offsetTop));
+    root.style.setProperty("--vvh", h + "px"); root.style.setProperty("--vvtop", t + "px");
+    const kb = innerHeight - h > 120 && !!document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && vv.scale < 1.05;
+    document.body.classList.toggle("kb-open", kb);
+    if (kb) { const a = document.activeElement, box = a.closest(".composer, .share-card"); if (box && box.scrollHeight > box.clientHeight) { const r = a.getBoundingClientRect(); if (r.top < 0 || r.top > h) a.scrollIntoView({ block: "nearest" }); } } };
+  const go = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  vv.addEventListener("resize", go); vv.addEventListener("scroll", go);
+  document.addEventListener("focusin", () => setTimeout(go, 50)); document.addEventListener("focusout", () => setTimeout(go, 120));
+  addEventListener("resize", go); go();
 })();
 </script>
 

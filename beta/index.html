@@ -13,12 +13,18 @@
 <meta name="apple-mobile-web-app-title" content="TLテスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style id="bootHide">body{visibility:hidden}html{background:#fff}@media (prefers-color-scheme:dark){html{background:#000}}</style><script>setTimeout(function(){var e=document.getElementById("bootHide");if(e)e.remove();},3000);</script>
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#mzBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9000;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--panel,#fff);color:var(--text,#0f1419);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;font-weight:700;pointer-events:none}
+#mzBar[hidden]{display:none}#mzBar small{font-weight:400;opacity:.7}
+.mz-spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mzs 1s linear infinite}
+@keyframes mzs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mz-spin{animation:none}}
+.mz-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.mz-row .sel{max-width:100%}.mz-note{font-size:13px;opacity:.75}
+</style>
 <script>window.MYTL_HOSTED = true;</script>
 <title>【テスト版】マイタイムライン</title>
 </head>
 <body>
 <div id="betaRibbon" aria-hidden="true" style="position:fixed;left:0;right:0;top:0;height:3px;background:#ff7a00;z-index:9999;pointer-events:none"></div>
+<div id="mzBar" role="status" aria-live="polite" hidden></div>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1730,6 +1736,15 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <div class="week-box" id="weekSide"></div>
       <div id="stats"></div>
     </section>
+    <section class="card" id="mzCard">
+      <h2>貼った写真・動画を軽くする</h2>
+      <p>端末から貼った写真や動画を、ツイートしたあと裏で<b>軽くして保存</b>するよ。スマホで見るぶんには見た目はほぼそのままで、置き場をたくさん空けられるの。YouTubeやXのリンクはそのままだよ。</p>
+      <label class="mz-row" for="optMz">軽くする強さ <select id="optMz" class="sel"><option value="normal">ふつう（おすすめ）</option><option value="light">軽さ優先</option><option value="high">きれい優先</option><option value="off">軽くしない</option></select></label>
+      <p class="mz-note">ふつう＝写真 1600px・動画 720p ／ 軽さ優先＝1280px・480p ／ きれい優先＝2048px・1080p</p>
+      <p class="mz-note">このアプリの中のファイルが軽い版に置き換わるよ（写真アプリやフォルダにある元のファイルはそのまま）。動画を軽くできない端末では元のまま保存するね。</p>
+      <div class="bk-acts"><button type="button" class="btn-ghost" id="mzOld">前に貼った分も軽くする</button></div>
+      <p id="mzInfo" class="last-save" role="status"></p>
+    </section>
     <section class="card" id="bkCard">
       <h2>バックアップ</h2>
       <p>このアプリのデータを<b>まるごと1つのファイル</b>にするよ。タイムライン・ツイート・設定・下書き・ゴミ箱、<b>手元から追加した画像や動画</b>まで全部入るの。別の端末やブラウザで「バックアップを読み込み」すると、そっくりそのまま引き継げるよ。</p>
@@ -1967,7 +1982,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.9.1テスト2（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2273,7 +2288,7 @@ S.me ||= { id: "me", name: "私", color: "#1d9bf0" }; S.me.id = "me";
 S.presets ||= [];
 function optDefaults() { S.opts.sound ??= true; S.opts.preview ??= 120; S.opts.auto ??= true; S.opts.wifiOnly ??= true; S.opts.strictNet ??= false; S.opts.lazy ??= true; S.opts.fullEnd ??= "loop"; S.opts.slideAuto ??= true; S.opts.slideSec ??= 10; S.rules ||= []; S.opts.grid ??= false; S.opts.amb ??= true; S.opts.seasonLight ??= true; S.opts.face ??= ""; S.opts.tod ??= true; S.opts.tilt ??= true; S.opts.shakeScope ??= "all"; S.opts.pipCorner ??= "br"; S.hist ||= []; S.opts.autoColor ??= "raw"; S.opts.pip ??= true; S.opts.shake ??= !(/iP(hone|ad|od)/.test(navigator.userAgent)); S.goals ||= { seen: 10, hearts: 5, cms: 2 }; S.opts.sfx ??= false; S.cheer ||= {}; S.opts.collapsed ||= {}; S.opts.calm ??= false; S.opts.startTl ??= ""; S.opts.split ??= false; S.opts.splitTl ??= ""; S.opts.secretStealth ??= false; S.opts.volume ??= 100; S.opts.fontSize ??= "m"; S.opts.oneHand ??= false; S.trash ||= []; S.opts.modeTime ??= false; S.opts.nightFrom ??= 19; S.opts.nightTo ??= 6; S.firstUseAt ??= S.lastExportAt || Date.now(); if (!S.exportReal) delete S.lastExportAt; S.opts.tlMotion ??= "spring"; S.opts.vibe ??= true; S.opts.resume ??= true; S.pos ||= {}; }
 optDefaults();
-const fileUrls = new Map(); // 手元から追加したファイル（IndexedDB から復元）
+const fileUrls = new Map(), fileThumbs = new Map(); // 手元から追加したファイル（IndexedDB から復元）
 let otherTabNewer = false;
 /* v1.8 IMG: 画像の置き場。本体（localStorage）は多くのブラウザで約5MBしかないので、大きな画像（4KB以上の data:image）は
    ブラウザの大きな置き場（IndexedDB "mytl-imgs"）に入れて、本体には "mytlimg:番号" の目印だけを書く。
@@ -2309,11 +2324,106 @@ const idb = (() => {
   const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("files", mode); fn(t.objectStore("files")); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }));
   return {
     put: (k, v) => run("readwrite", st => st.put(v, k)),
-    del: k => run("readwrite", st => st.delete(k)).catch(() => {}),
+    del: k => { const t = fileThumbs.get(k); if (t) { URL.revokeObjectURL(t); fileThumbs.delete(k); } return run("readwrite", st => { st.delete(k); st.delete(k + "#s"); }).catch(() => {}); },
     clear: () => run("readwrite", st => st.clear()).catch(() => {}),
     all: () => open().then(db => new Promise((res, rej) => { const out = new Map(); const t = db.transaction("files"); const c = t.objectStore("files").openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.set(cur.key, cur.value); cur.continue(); } }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }))
   };
 })();
+/* v1.10 貼った写真・動画を軽くする（XやInstagramと同じ考え方）。
+   ツイートしたらまず元のまま出して、裏で軽くしてから置き換える。写真は 大（タイムライン・全画面用）＋小（グリッドや表紙用）、
+   動画は 720p の MP4 ＋ 表紙1コマ。小さいほうは「キー#s」で同じ置き場に入れる */
+const THUMB = "#s", MB_URL = "../lib/mediabunny-1.66.2.min.mjs";
+const MZ = {
+  light: { name: "軽さ優先", L: 1280, Lq: .70, S: 400, Sq: .60, v: 480, vb: 1.0e6, ab: 64e3 },
+  normal: { name: "ふつう", L: 1600, Lq: .80, S: 480, Sq: .70, v: 720, vb: 2.0e6, ab: 96e3 },
+  high: { name: "きれい優先", L: 2048, Lq: .88, S: 600, Sq: .78, v: 1080, vb: 4.0e6, ab: 128e3 }
+};
+const mzLevel = () => (S && S.opts && S.opts.mz) || "normal";
+const mzMB = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
+let mzChain = Promise.resolve(), mzLeft = 0, mzNow = null, mzSum = { o: 0, c: 0, n: 0 }, mbMod = null;
+const mzBlob = (c, t, q) => new Promise(r => { try { c.toBlob(r, t, q); } catch { r(null); } });
+async function mzDraw(src, w, h, max, q) {
+  const s = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+  let b = await mzBlob(c, "image/webp", q); if (!b || b.type !== "image/webp") b = await mzBlob(c, "image/jpeg", q); // iPhone は WebP で保存できないから JPEG
+  c.width = c.height = 0; return b;
+}
+async function mzDecode(f) {
+  try { return await createImageBitmap(f, { imageOrientation: "from-image" }); } catch {}
+  const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); } return im;
+}
+async function mzImage(f, p) {
+  const src = await mzDecode(f), w = src.width || src.naturalWidth, h = src.height || src.naturalHeight; if (!w || !h) throw new Error("size");
+  const main = Math.max(w, h) > p.L || f.size > 500e3 ? await mzDraw(src, w, h, p.L, p.Lq) : null;
+  const thumb = await mzDraw(src, w, h, p.S, p.Sq); try { src.close && src.close(); } catch {}
+  return { main: main && main.size < f.size * .9 ? main : null, thumb };
+}
+/* 動画の表紙: 1秒目（短い動画は1/3のところ）の1コマ */
+function mzPoster(blob, p) { return new Promise(res => {
+  const u = URL.createObjectURL(blob), v = document.createElement("video"); let done = false;
+  const fin = b => { if (done) return; done = true; clearTimeout(tm); v.removeAttribute("src"); try { v.load(); } catch {} URL.revokeObjectURL(u); res(b); };
+  const tm = setTimeout(() => fin(null), 15000);
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  v.onerror = () => fin(null);
+  v.onloadedmetadata = () => { try { v.currentTime = Math.min(1, (v.duration || 3) / 3); } catch { fin(null); } };
+  v.onseeked = async () => { try { fin(v.videoWidth ? await mzDraw(v, v.videoWidth, v.videoHeight, p.S, p.Sq) : null); } catch { fin(null); } };
+  v.src = u; }); }
+async function mzVideo(f, p, onp) {
+  let main = null, why = "";
+  try {
+    if (typeof VideoEncoder === "undefined") throw new Error("noenc");
+    const MB = await (mbMod ||= import(new URL(MB_URL, location.href).href).catch(e => { mbMod = null; throw new Error("nolib"); }));
+    const input = new MB.Input({ source: new MB.BlobSource(f), formats: MB.ALL_FORMATS });
+    const vt = await input.getPrimaryVideoTrack(); if (!vt) throw new Error("novideo");
+    const dw = await vt.getDisplayWidth(), dh = await vt.getDisplayHeight(), dur = await input.computeDuration().catch(() => 0);
+    const sh = Math.min(dw, dh), sc = sh > p.v ? p.v / sh : 1, ev = n => Math.max(2, Math.round(n * sc / 2) * 2);
+    if (sc === 1 && dur > 0 && f.size * 8 / dur < p.vb * 1.3) throw new Error("light"); // もう十分軽い
+    const out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: "in-memory" }), target: new MB.BufferTarget() });
+    const conv = await MB.Conversion.init({ input, output: out, showWarnings: false,
+      video: { ...(sc < 1 ? { width: ev(dw), height: ev(dh), fit: "contain" } : {}), codec: "avc", bitrate: p.vb, forceTranscode: true },
+      audio: { bitrate: p.ab } });
+    if (!conv.isValid) throw new Error("noenc");
+    if (conv.discardedTracks.some(d => d.track && d.track.type === "audio" && d.reason !== "discarded_by_user")) throw new Error("noaudio"); // 音が消えるくらいなら元のまま
+    conv.onProgress = x => onp(x); await conv.execute();
+    const b = new Blob([out.target.buffer], { type: "video/mp4" }); if (b.size < f.size * .9) main = b; else why = "light";
+  } catch (e) { why = String(e && e.message || e); }
+  const thumb = await mzPoster(main || f, p);
+  return { main, thumb, why };
+}
+const MZ_WHY = { noenc: "この端末では動画を軽くできないから、元のまま保存したよ", nolib: "動画を軽くする道具を読み込めなかったよ（電波がないかも）。元のまま保存したよ", noaudio: "軽くすると音が消えちゃう端末だから、元のまま保存したよ", light: "", novideo: "" };
+function mzPaint(x) { const el = $("#mzBar"); if (!el) return; el.hidden = !mzLeft; if (!mzLeft) return;
+  el.innerHTML = `<span class="mz-spin" aria-hidden="true"></span>${mzNow === "video" ? `動画を軽くしてるよ${x != null ? ` ${Math.round(x * 100)}%` : "…"}` : "写真を軽くしてるよ…"}${mzLeft > 1 ? `<small>あと${mzLeft - 1}個</small>` : ""}`; }
+/* 1つ軽くして置き場を入れ替える。待っている間にツイートが消されたら何もしない */
+async function mzOne(k, f, quiet) {
+  const p = MZ[mzLevel()] || MZ.normal, vid = f.type.startsWith("video"), t0 = performance.now(); mzNow = vid ? "video" : "image"; mzPaint();
+  const r = vid ? await mzVideo(f, p, x => mzPaint(x)) : await mzImage(f, p);
+  if (!fileUrls.has(k)) return 0;
+  if (r.thumb) { await idb.put(k + THUMB, r.thumb); const o = fileThumbs.get(k); fileThumbs.set(k, URL.createObjectURL(r.thumb)); if (o) URL.revokeObjectURL(o); }
+  if (r.main) { await idb.put(k, r.main); fileUrls.set(k, URL.createObjectURL(r.main)); } // 前のURLは画面で使っているかもしれないので消さない
+  const c = r.main ? r.main.size : f.size; mzSum.o += f.size; mzSum.c += c; mzSum.n++;
+  if (vid && !quiet) { const s = Math.round((performance.now() - t0) / 1000); toast(r.main ? `動画を軽くしたよ（${mzMB(f.size)} → ${mzMB(r.main.size)}・${s}秒）` : MZ_WHY[r.why] || (r.why ? "動画は元のまま保存したよ" : "")); if (r.main) mzSum = { o: 0, c: 0, n: 0 }; }
+  return f.size - c;
+}
+function mzLater(k, f) {
+  if (mzLevel() === "off" || !f || f.type === "image/gif" || !/^(image|video)\//.test(f.type || "")) return;
+  mzLeft++; mzPaint();
+  mzChain = mzChain.then(() => mzOne(k, f)).catch(() => {}).then(() => { mzLeft--; mzPaint();
+    if (!mzLeft) { if (mzSum.n && mzSum.o - mzSum.c > 100e3) toast(`写真を軽くしたよ（${mzMB(mzSum.o)} → ${mzMB(mzSum.c)}）`); mzSum = { o: 0, c: 0, n: 0 }; } });
+}
+/* 設定: 軽くする強さ と「前に貼った分も軽くする」 */
+$("#optMz")?.addEventListener("change", e => { const v = e.target.value; S.opts.mz = v; save(); toast(v === "off" ? "これからは元のまま保存するよ" : `これからは「${MZ[v].name}」で軽くするよ`); mzOldInfo(); });
+$("#mzOld")?.addEventListener("click", () => mzOldRun());
+/* 設定の「データと安全」を開いたときに、いまの値と まだ軽くしていない数を出す（起動を重くしないように開いたときだけ） */
+document.addEventListener("click", e => { if (!e.target.closest('[data-cat="data"], [data-setgo^="data"]')) return; const sel = $("#optMz"); if (sel) sel.value = mzLevel(); mzOldInfo(); });
+async function mzOldList() { const m = await idb.all().catch(() => new Map()), out = [];
+  m.forEach((b, k) => { k = String(k); if (k.endsWith(THUMB) || m.has(k + THUMB) || !fileUrls.has(k) || !b || b.type === "image/gif" || !/^(image|video)\//.test(b.type || "")) return; out.push([k, b]); }); return out; }
+async function mzOldInfo() { const el = $("#mzInfo"); if (!el) return; const L = await mzOldList(); $("#mzOld").disabled = !L.length || mzLevel() === "off";
+  el.textContent = L.length ? `まだ軽くしていない写真・動画が ${L.length}個（${mzMB(L.reduce((a, [, b]) => a + b.size, 0))}）あるよ` : "前に貼った分もぜんぶ軽くしてあるよ"; }
+async function mzOldRun() { const b = $("#mzOld"), el = $("#mzInfo"), L = await mzOldList(); if (!L.length || mzLevel() === "off") return; b.disabled = true;
+  let i = 0, saved = 0; for (const [k, f] of L) { el.textContent = `軽くしてるよ… ${++i} / ${L.length}（この画面のままにしてね）`; mzLeft++; try { saved += await mzOne(k, new File([f], k, { type: f.type }), true); } catch {} mzLeft--; mzPaint(); }
+  mzSum = { o: 0, c: 0, n: 0 }; el.textContent = `できたよ！ ${mzMB(Math.max(0, saved))} 空いたよ`; toast(`前に貼った写真・動画を軽くしたよ（${mzMB(Math.max(0, saved))} 空いた）`); renderAll(); setTimeout(mzOldInfo, 4000); }
+
 const isFilePost = p => p.media && p.media.kind.startsWith("file-");
 /* 画像まとめ投稿（file-gallery）は1枚ずつ「ツイートのid~番号」で保存する */
 const fileBase = p => p.fileId || p.id; // 切り抜きツイート（N3）は元のツイートのファイルを使う
@@ -2675,7 +2785,7 @@ function buildMedia(p, mode = "feed") {
   if (m.kind === "file-video" || m.kind === "url-video") {
     const w = mediaChrome(!!m.vertical); const vid = document.createElement("video");
     vid.src = m.kind === "file-video" ? (fileUrls.get(fileBase(p)) || "") : m.src;
-    vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster;
+    vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster; else if (m.kind === "file-video" && fileThumbs.get(fileBase(p))) vid.poster = fileThumbs.get(fileBase(p));
     const dur = () => vid.duration > 0 && isFinite(vid.duration) ? vid.duration : (m.dur || 0);
     w.prepend(vid); const upd = wireBadges(w, () => vid.currentTime || 0, dur, lim);
     attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { const go = () => { try { vid.currentTime = sec; } catch {} upd(); }; if (vid.readyState >= 1) go(); else { vid.addEventListener("loadedmetadata", go, { once: true }); upd(); } });
@@ -2746,7 +2856,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.9.1テスト2";
+const DIAG_BUILD = "v1.10.0テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3496,9 +3606,9 @@ $("#composer").addEventListener("submit", e => {
   if (many.length > 1 && !pendingFile) { p.embed = parseUrl(many[0]); p.embeds = many.slice(1).map(parseUrl); }
   if (pendingFiles.length > 1) {
     const id = uid(); p.id = id; p.media = { kind: "file-gallery", n: pendingFiles.length, title: `画像 ${pendingFiles.length} 枚` }; const gifs = pendingFiles.map((f, i) => f.type === "image/gif" ? i : -1).filter(i => i >= 0); if (gifs.length) p.media.gifs = gifs;
-    pendingFiles.forEach((f, i) => { const k = `${id}~${i}`; fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); });
+    pendingFiles.forEach((f, i) => { const k = `${id}~${i}`; fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(k, f); });
   } else if (pendingFile) {
-    const id = uid(); fileUrls.set(id, URL.createObjectURL(pendingFile)); idb.put(id, pendingFile).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう"));
+    const id = uid(); fileUrls.set(id, URL.createObjectURL(pendingFile)); idb.put(id, pendingFile).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(id, pendingFile);
     p.id = id; p.media = { kind: pendingFile.type.startsWith("video") ? "file-video" : "file-image", title: pendingFile.name }; if (pendingFile.type === "image/gif") p.media.gif = true;
   } else if (url && !p.embed) p.embed = parseUrl(url);
   if (!p.text && !p.media && !p.embed) return;
@@ -4210,8 +4320,13 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.9.1";
+const APP_VERSION = "1.10.0";
 const NEWS = [
+  ["1.10.0", "2026-12-06", "貼った写真・動画を軽く", [
+    "端末から貼った写真や動画を、ツイートしたあと裏で軽くして保存するようにしたよ。写真は1600pxのWebP、動画は720pのMP4になって、だいたい5〜10分の1の大きさになるの",
+    "グリッド表示や動画の表紙には、小さい見本の画像を使うから、パッと出るよ",
+    "設定 → データと安全 →「貼った写真・動画を軽くする」で強さを選んだり、前に貼った分もまとめて軽くできるよ"
+  ]],
   ["1.9.1", "2026-12-04", "長押しでまとめて整理", [
     "⋯のメニューで押した所と違うボタンが反応することがあったのを直したよ。メニューは「一番上に固定・文を編集・一番下へ」と、あとでまた見る・色ラベルだけにすっきりさせたの",
     "ツイートを長押し（PCは右クリック）すると「まとめて選ぶ・移動・ゴミ箱へ」が出るよ。文をコピー・画像で保存などもここにあるよ",
@@ -4443,7 +4558,7 @@ async function makeBackup(pw) {
   for (const [k, blob] of files) { if (!(blob instanceof Blob)) continue; i++;
     if (key) { bkProg(`パスワードをかけてるよ… ${i} / ${files.size}`); const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await blob.arrayBuffer())); parts.push(ct); head.files.push({ k: String(k), type: blob.type, size: ct.byteLength, iv: b64u(iv) }); }
     else { parts.push(blob); head.files.push({ k: String(k), type: blob.type, size: blob.size }); } }
-  head.count.files = head.files.length;
+  head.count.files = head.files.filter(x => !String(x.k).endsWith("#s")).length;
   const hj = new TextEncoder().encode(JSON.stringify(head));
   return { blob: new Blob([BK_MAGIC + String(hj.byteLength).padStart(10, "0"), hj, ...parts], { type: "application/octet-stream" }), head };
 }
@@ -5196,9 +5311,10 @@ function gridOffForPost() { if (!S.opts.grid) return ""; S.opts.grid = false; re
 function setGrid(on) { if (!!S.opts.grid === on) return; S.opts.grid = on; save(); const y = scrollY; renderFeed(); if (!reduceMotion()) $("#feed").animate([{ opacity: .3, transform: `scale(${on ? 1.06 : .94})` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" }); scrollTo(0, on ? 0 : y); toast(on ? "グリッド表示にしたよ（広げると戻るよ）" : "いつもの表示に戻したよ"); }
 function thumbOf(p) {
   const m = p.media, e = p.embed;
-  if (m) { if (m.kind === "sample-image") return { src: getImg(m.seed, m.title, m.vertical) }; if (m.kind === "file-image") return { src: fileUrls.get(fileBase(p)) };
-    if (m.kind === "file-gallery") return { src: fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
+  if (m) { if (m.kind === "sample-image") return { src: getImg(m.seed, m.title, m.vertical) }; if (m.kind === "file-image") return { src: fileThumbs.get(fileBase(p)) || fileUrls.get(fileBase(p)) };
+    if (m.kind === "file-gallery") return { src: fileThumbs.get(`${fileBase(p)}~0`) || fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
     if (m.kind === "sample-video") { const v = makeFakeVideo(m.seed, m.vertical, m.title, 10); return { canvas: v.el, video: true }; }
+    if (m.kind === "file-video" && fileThumbs.get(fileBase(p))) return { src: fileThumbs.get(fileBase(p)), video: true };
     if (m.kind === "file-video" || m.kind === "url-video") return { vsrc: m.kind === "file-video" ? fileUrls.get(fileBase(p)) : m.src, video: true }; }
   if (e && e.kind === "youtube" && !e.id) return { label: "プレイリスト", video: true };
   if (e && e.kind === "youtube") return HOSTED ? { src: `https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg`, video: true } : { label: e.shorts ? "Shorts" : "YouTube", video: true };
@@ -6133,7 +6249,7 @@ const SET_CATS = [
   ["play", "▶", "再生と音", [["自動再生", ["optAuto", "wifiRow", "strictRow", "netNote", "optLazy", "optPreview", "previewCustomRow"]], ["画像", ["optSlide", "slideSecRow"]], ["全画面と小窓", ["optFullEnd", "optResume", "optPip"]], ["音", ["optSound", "optVol"]]]],
   ["move", "✨", "動き", [["動きの強さ", ["optMotion", "optBounce", "optCalm"]], ["ポップアップ", ["optPopWay", "optPopSpeed"]], ["さわったとき", ["optVibe", "optSfx", "optOneHand"]], ["振る・傾ける", ["optShake", "optShakeScope", "optTilt"]], ["季節と時間", ["optAmb", "optTod"]]]],
   ["tl", "☰", "タイムライン", [["開いたとき", ["optStart"]], ["表示", ["optCenter", "splitRow"]], ["自動振り分け", ["@自動振り分け"]], ["見られなくなった投稿", ["@見られなくなった投稿"]], ["貼れるURL", ["@貼れるURL"]]]],
-  ["data", "⛨", "データと安全", [["バックアップ", ["@バックアップ"]], ["データ", ["@データ"]], ["シークレット", ["@シークレット"]]]],
+  ["data", "⛨", "データと安全", [["バックアップ", ["@バックアップ"]], ["データ", ["@データ"]], ["写真・動画を軽くする", ["@貼った写真・動画を軽くする"]], ["シークレット", ["@シークレット"]]]],
 ];
 let setPage = "";
 function setExtras() {
@@ -6655,7 +6771,7 @@ $("#cmText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.meta
 $("#cmForm").addEventListener("submit", e => {
   e.preventDefault(); const text = $("#cmText").value.trim(); const p = S.posts.find(x => x.id === cmId); if ((!text && !cmPend.length) || !p) return;
   const c = { id: uid(), text, at: Date.now() };
-  if (cmPend.length) { c.media = cmPend.map((f, i) => { const k = cmKey(c, i); fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); return { t: f.type.startsWith("video") ? "video" : f.type === "image/gif" ? "gif" : "image" }; }); cmPend = []; paintCmPend(); } if (cmReply) { c.re = cmReply; cmOpen.add(cmReply); } (p.comments ||= []).push(c); dayAdd("cms"); save(); cmReply = null;
+  if (cmPend.length) { c.media = cmPend.map((f, i) => { const k = cmKey(c, i); fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(k, f); return { t: f.type.startsWith("video") ? "video" : f.type === "image/gif" ? "gif" : "image" }; }); cmPend = []; paintCmPend(); } if (cmReply) { c.re = cmReply; cmOpen.add(cmReply); } (p.comments ||= []).push(c); dayAdd("cms"); save(); cmReply = null;
   $("#cmText").value = ""; $("#cmSend").disabled = true; renderComments(); refreshPostComments(p); rollNum(document.querySelector(`#feed .post[data-id="${p.id}"] .act.cm`), 1); sfx("pop");
   $(`#cmList [data-c="${c.id}"]`)?.scrollIntoView({ block: "nearest" });
 });
@@ -7048,7 +7164,7 @@ const imgBoot = Promise.race([imgStore.all(), new Promise((_, rej) => setTimeout
   .then(m => { m.forEach((v, k) => imgKnown.set(k, v)); const miss = imgHydrate(S); if (miss) setTimeout(() => toast(`画像が${miss}個見つからなかったよ。設定 → データ →「自動の控え」から戻せるかも`), 1500); })
   .catch(() => { if (rawBoot && rawBoot.includes(IMG_REF)) { bootNewer = true; setTimeout(() => toast("画像の置き場を読めなかったよ。壊さないように、この画面では保存しないでおくね。開き直してみてね"), 1500); } });
 Promise.race([idb.all(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))])
-  .then(m => m.forEach((blob, k) => fileUrls.set(k, URL.createObjectURL(blob))))
+  .then(m => m.forEach((blob, k) => { k = String(k); if (k.endsWith(THUMB)) fileThumbs.set(k.slice(0, -THUMB.length), URL.createObjectURL(blob)); else fileUrls.set(k, URL.createObjectURL(blob)); }))
   .catch(() => {})
   .finally(() => imgBoot.finally(() => { S.posts = S.posts.filter(p => !isFilePost(p) || hasFiles(p)); boot(); setTimeout(save, 1200); /* 前の版で本体に入っていた画像を、大きな置き場へ移す */ }));
 })();

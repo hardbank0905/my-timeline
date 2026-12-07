@@ -2017,7 +2017,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト2（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト3（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2891,7 +2891,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.1テスト2";
+const DIAG_BUILD = "v1.10.1テスト3";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3138,11 +3138,13 @@ function buildEmbed(p, mode = "feed") {
     w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${esc(e.user[0].toUpperCase())}</div><div><b>@${esc(e.user)}</b><div style="color:var(--muted);font-size:13px">X のツイート</div></div><span class="xlogo">𝕏</span></div>
       <div class="xbody${xWait ? " x-wait" : ""}">${HOSTED ? "読み込み中…" : `ツイート ID ${esc(e.id)} の本文・画像・動画がここに表示されます（公開版では X の埋め込みで表示）。`}</div>
       <div class="xfoot"><span>埋め込み表示</span><a href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>`;
+    /* XF13 読めなかった理由と「もう一度読む」を描く。前に読めなかったものは最初から出しておく */
+    const paintFail = msg => { const xb = w.querySelector(".xbody"); if (!xb) return; xb.innerHTML = `${esc(msg)}<small class="x-why">${esc(xWhy.get(e.id) || e.xWhy || "")}</small><span class="x-retry-row"><button type="button" class="btn-ghost sm" data-xretry="${esc(p.id)}">もう一度読む</button><a class="btn-ghost sm" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る ↗</a></span>`; };
+    if (HOSTED && !xWait && e.xTried) paintFail("Xのツイートを読み込めなかったよ");
     /* XF3 公式の埋め込み（重い）は、自前で取れなかったときだけ */
     if (HOSTED && !xWait) whenNear(w, () => { lazyHooks.delete(w); lazyIO?.unobserve(w);
       /* XF9 12秒たっても出ないときは、理由と「もう一度読む」を出す */
-      let shown = false; const giveUp = msg => { if (shown || !w.isConnected) return; const xb = w.querySelector(".xbody"); if (!xb) return; w.querySelector(".x-official")?.remove();
-        xb.innerHTML = `${esc(msg)}<small class="x-why">${esc(xWhy.get(e.id) || e.xWhy || "")}</small><span class="x-retry-row"><button type="button" class="btn-ghost sm" data-xretry="${esc(p.id)}">もう一度読む</button><a class="btn-ghost sm" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る ↗</a></span>`; };
+      let shown = false; const giveUp = msg => { if (shown || !w.isConnected) return; w.querySelector(".x-official")?.remove(); paintFail(msg); };
       const to = setTimeout(() => giveUp("Xのツイートを読み込めなかったよ"), 12000);
       loadX().then(tw => {
       if (!tw?.widgets) { clearTimeout(to); giveUp("X の埋め込みを読み込めなかったよ"); return; }

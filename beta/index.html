@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- XF14 Xの動画はリファラー付きだと断られるので送らない（YouTube等の iframe には個別に付ける） -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="自分専用のX風タイムライン">
@@ -2017,7 +2019,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト3（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト4（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2891,7 +2893,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.1テスト3";
+const DIAG_BUILD = "v1.10.1テスト4";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3050,10 +3052,10 @@ function xRefreshCard(id) { const p = S.posts.find(x => x.id === id); const old 
 const xQueue = new Set(); let xTimer = 0;
 /* Xの動画が読めなかったとき: 1回だけ取り直す（URLが変わっていることがある）→ だめならXの公式の埋め込みで表示する */
 const xVidTry = new Set();
-async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidBad || xVidTry.has(p.id)) return; xVidTry.add(p.id);
+async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidNg || xVidTry.has(p.id)) return; xVidTry.add(p.id);
   const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id, true).catch(() => null);
   if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); xRefreshCard(p.id); return; }
-  e.xVidBad = Date.now(); save(); xRefreshCard(p.id); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
+  e.xVidNg = Date.now(); save(); xRefreshCard(p.id); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
     if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; delete qe.xWhy; } else qe.xWhy = xWhy.get(qe.id) || ""; xSaveSoon(); xRefreshCard(p.id); }, 0); }
@@ -3077,7 +3079,7 @@ function buildEmbed(p, mode = "feed") {
       const ytHref = t => ytUrlOf(e, t);
       const openLink = !isTT && e.id ? `<a class="yt-open" href="${esc(ytHref(0))}" target="_blank" rel="noopener" aria-label="YouTubeで開く">▶ YouTubeで開く ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
-      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${openLink}${plLink}</div>${chromeHTML()}`;
+      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${openLink}${plLink}</div>${chromeHTML()}`;
       if (isTT) w.classList.add("no-seek");
       const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
@@ -3120,7 +3122,7 @@ function buildEmbed(p, mode = "feed") {
     wrap.append(n);
     return { el: wrap, playEl: w, playable: true };
   }
-  if (e.kind === "x" && e.xm && !e.xVidBad) {
+  if (e.kind === "x" && e.xm && !e.xVidNg) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
     if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id, true).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; xSaveSoon(); xRefreshCard(p.id); } }); }
@@ -4402,7 +4404,8 @@ const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
 const APP_VERSION = "1.10.1";
 const NEWS = [
-  ["1.10.1", "2026-12-07", "Xの貼り付けが速く・軽く", [
+  ["1.10.1", "2026-12-07", "Xの動画が見られない不具合を直した・Xの貼り付けが速く", [
+    "Xの動画つきツイートがずっと「読み込み中」になっていたのを直したよ。Xの動画の置き場が、ほかのサイトから来た頼みを断るようになっていたのが原因だったの",
     "XのURLを書く画面に貼った時点で、裏で中身を取りに行くようにしたよ。ツイートしたときには、もう画像や文が出ていることが多いの",
     "読み込み中に、Xの公式の埋め込み（とても重い）を一緒に読み込んでいたのをやめたよ。公式の埋め込みは、中身が取れなかったときだけ使うね",
     "Xの中身が届いたとき、タイムライン全部を作り直さず、そのツイートだけ作り直すようにしたよ。見ている位置もずれないよ",

@@ -21,6 +21,7 @@
 </style>
 <script>window.MYTL_HOSTED = true;</script>
 <title>【テスト版】マイタイムライン</title>
+<style>/* XF 読み込み中のXのツイート */ .embed-x .xbody.x-wait{color:var(--muted);background:linear-gradient(90deg,transparent,rgba(127,127,127,.12),transparent) 0 0/200% 100%;animation:xwait 1.2s linear infinite;border-radius:8px;min-height:3em} @keyframes xwait{to{background-position:-200% 0}} @media (prefers-reduced-motion:reduce){.embed-x .xbody.x-wait{animation:none}}</style>
 </head>
 <body>
 <div id="betaRibbon" aria-hidden="true" style="position:fixed;left:0;right:0;top:0;height:3px;background:#ff7a00;z-index:9999;pointer-events:none"></div>
@@ -2015,7 +2016,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.0テスト3（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト1（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2558,7 +2559,7 @@ function createAutoplay(root) {
     if (!root && document.hidden) { if (current) players.get(current)?.pause(); current = null; return; }
     /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
     if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open") || (cmDetail && !$("#cmSheet").hidden && !$("#cmSheet").classList.contains("under")))) { if (current) players.get(current)?.pause(); current = null; return; }
-    if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
+    if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (!m || !el.isConnected) { candidates.delete(el); return; } if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
   (root || window).addEventListener("scroll", schedule, { passive: true });
@@ -2889,7 +2890,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.0テスト3";
+const DIAG_BUILD = "v1.10.1テスト1";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2998,27 +2999,45 @@ function xMediaOf(p) { const xm = p && p.embed && p.embed.kind === "x" && p.embe
   if (xm.photos && xm.photos.length > 1) return { kind: "url-gallery", srcs: xm.photos.slice(0, 10) };
   if (xm.photos && xm.photos.length) return { kind: "url-image", src: xm.photos[0] }; return null; }
 const xToken = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
-async function xFetch(user, id) {
-  const get = async u => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(t); } };
+/* XF Xの中身の取りに行き方（v1.10.1）
+   ・Xの置き場（syndication）は、ブラウザからだとCORS（ほかのサイトからの読み取りを断るしくみ）で毎回断られていたので、fxtwitter を先に聞く
+   ・同じツイートを同時に何回も取りに行かない（貼った瞬間の先読みと、ツイート後の取りに行きを1回にまとめる） */
+const xPend = new Map();
+const xPickMp4 = list => { const v = (list || []).filter(x => x && x.url && (!x.content_type || x.content_type === "video/mp4")).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0)); return v.find(x => (x.bitrate || 0) && x.bitrate <= 2200000) || v[v.length - 1]; };
+function xFetch(user, id, fresh) { if (!fresh && xPend.has(id)) return xPend.get(id);
+  const pr = xFetch0(user, id); xPend.set(id, pr); pr.then(v => { if (!v) xPend.delete(id); else setTimeout(() => { if (xPend.get(id) === pr) xPend.delete(id); }, 120e3); }); return pr; }
+async function xFetch0(user, id) {
+  const get = async u => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 7000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(t); } };
+  try { const j = await get(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${id}`); const t = j && j.tweet; if (t) return { text: t.text || "", name: t.author?.name, handle: t.author?.screen_name, avatar: t.author?.avatar_url,
+      photos: (t.media?.photos || []).map(x => x.url), videos: (t.media?.videos || []).map(x => { const alt = xPickMp4(x.variants || x.formats); return { src: (alt && alt.url) || x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1), dur: x.duration || undefined }; }), src: "fx" }; } catch {}
   try { const j = await get(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=ja&token=${xToken(id)}`); if (j && (j.text || j.mediaDetails)) {
     const md = j.mediaDetails || [];
     return { text: (j.text || "").replace(/\s*https:\/\/t\.co\/\w+$/, ""), name: j.user?.name, handle: j.user?.screen_name, avatar: j.user?.profile_image_url_https,
       photos: md.filter(m => m.type === "photo").map(m => m.media_url_https),
-      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const v = (m.video_info?.variants || []).filter(x => x.content_type === "video/mp4").sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0)); const pick = v.find(x => (x.bitrate || 0) <= 2200000) || v[0]; return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1), dur: (m.video_info?.duration_millis || 0) / 1000 || undefined }; }).filter(Boolean), src: "x" }; } } catch {}
-  try { const j = await get(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${id}`); const t = j && j.tweet; if (t) return { text: t.text || "", name: t.author?.name, handle: t.author?.screen_name, avatar: t.author?.avatar_url,
-      photos: (t.media?.photos || []).map(x => x.url), videos: (t.media?.videos || []).map(x => ({ src: x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1), dur: x.duration || undefined })), src: "fx" }; } catch {}
+      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const pick = xPickMp4(m.video_info?.variants); return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1), dur: (m.video_info?.duration_millis || 0) / 1000 || undefined }; }).filter(Boolean), src: "x" }; } } catch {}
   return null;
 }
+/* XF2 書く画面・共有シートにXのURLが入ったら、ツイートする前から裏で取りに行く */
+function xPrefetch(text) { if (!HOSTED || !text) return; let n = 0; for (const u of (String(text).match(URL_RE) || [])) { let r = null; try { r = parseUrl(u); } catch {} if (r && r.kind === "x" && r.id && !xPend.has(r.id) && n++ < 12) xFetch(r.user, r.id); } }
+/* XF4 Xの中身が届いたら、そのツイートだけ作り直す（タイムライン全部は作り直さない）。保存もまとめて1回 */
+let xSaveT = 0; const xSaveSoon = () => { clearTimeout(xSaveT); xSaveT = setTimeout(save, 600); };
+function xRefreshCard(id) { const p = S.posts.find(x => x.id === id); const old = document.querySelector(`#feed > article.post[data-id="${id}"]`); if (!p || !old) return;
+  if (old.querySelector(".edit-box") || old.contains(document.activeElement)) { clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); return; }
+  old.querySelectorAll("*").forEach(el => { const o = players.get(el); if (o) { try { o.pause(); } catch {} players.delete(el); } });
+  /* 見ている位置がずれないように、画面に見えているツイートを目印にして、作り直した後に同じ所へ戻す */
+  let card; try { card = postCard(p); } catch { return; } let anc = null, at = 0;
+  if (old.getBoundingClientRect().top < 0) for (const a of document.querySelectorAll("#feed > article.post")) { const r = a.getBoundingClientRect(); if (r.bottom > 0 && a !== old) { anc = a; at = r.top; break; } }
+  old.replaceWith(card); if (anc) { const d = anc.getBoundingClientRect().top - at; if (Math.abs(d) > 1) scrollBy(0, d); } feedAP.refresh(); if (document.body.classList.contains("picking")) paintPicked(); }
 const xQueue = new Set(); let xTimer = 0;
 /* Xの動画が読めなかったとき: 1回だけ取り直す（URLが変わっていることがある）→ だめならXの公式の埋め込みで表示する */
 const xVidTry = new Set();
 async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidBad || xVidTry.has(p.id)) return; xVidTry.add(p.id);
-  const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id).catch(() => null);
-  if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); renderFeedKeepScroll(); return; }
-  e.xVidBad = Date.now(); save(); renderFeedKeepScroll(); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
+  const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id, true).catch(() => null);
+  if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); xRefreshCard(p.id); return; }
+  e.xVidBad = Date.now(); save(); xRefreshCard(p.id); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
-    if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
+    if (xm && (xm.text || xm.photos.length || xm.videos.length)) qe.xm = xm; xSaveSoon(); xRefreshCard(p.id); }, 0); }
 /* 文の中のURLを押せるリンクにする（http(s) だけ） */
 function linkify(t) { return withLinks(t, esc); }
 function buildEmbed(p, mode = "feed") {
@@ -3085,7 +3104,7 @@ function buildEmbed(p, mode = "feed") {
   if (e.kind === "x" && e.xm && !e.xVidBad) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
-    if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; save(); clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); } }); }
+    if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id, true).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; xSaveSoon(); xRefreshCard(p.id); } }); }
     if (mode === "full" && med) return buildMedia({ ...p, media: med }, "full");
     const w = document.createElement("div"); w.className = "embed-x xm";
     w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? xTextHTML(p.id, xm.text) : ""}`;
@@ -3095,12 +3114,13 @@ function buildEmbed(p, mode = "feed") {
     return { el: w, playable: b.playable, playEl: b.playEl || b.el };
   }
   if (e.kind === "x") {
-    if (HOSTED && (!e.xTried || Date.now() - e.xTried > 864e5)) xFetchLater(p);
+    const xWait = HOSTED && (!e.xTried || Date.now() - e.xTried > 864e5); if (xWait) xFetchLater(p);
     const w = document.createElement("div"); w.className = "embed-x";
     w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${esc(e.user[0].toUpperCase())}</div><div><b>@${esc(e.user)}</b><div style="color:var(--muted);font-size:13px">X のツイート</div></div><span class="xlogo">𝕏</span></div>
-      <div class="xbody">${HOSTED ? "読み込み中…" : `ツイート ID ${esc(e.id)} の本文・画像・動画がここに表示されます（公開版では X の埋め込みで表示）。`}</div>
+      <div class="xbody${xWait ? " x-wait" : ""}">${HOSTED ? "読み込み中…" : `ツイート ID ${esc(e.id)} の本文・画像・動画がここに表示されます（公開版では X の埋め込みで表示）。`}</div>
       <div class="xfoot"><span>埋め込み表示</span><a href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>`;
-    if (HOSTED) whenNear(w, () => { lazyHooks.delete(w); lazyIO?.unobserve(w); loadX().then(tw => {
+    /* XF3 公式の埋め込み（重い）は、自前で取れなかったときだけ */
+    if (HOSTED && !xWait) whenNear(w, () => { lazyHooks.delete(w); lazyIO?.unobserve(w); loadX().then(tw => {
       if (!tw?.widgets) { w.querySelector(".xbody").textContent = "X の埋め込みを読み込めなかったよ。「X で見る」から開いてね。"; return; }
       const box = document.createElement("div");
       tw.widgets.createTweet(e.id, box, { theme: document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light", dnt: true, lang: "ja" })
@@ -3597,7 +3617,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#compThumb
   let L = pendingFiles.length > 1 ? pendingFiles.slice() : [pendingFile];
   if (k === "x") L.splice(i, 1); else { const j = k === "l" ? i - 1 : i + 1; [L[i], L[j]] = [L[j], L[i]]; }
   pendingFiles = L.length > 1 ? L : []; pendingFile = L[0] || null; updateDetect(); });
-compText.addEventListener("input", () => { compText.style.height = "auto"; compText.style.height = compText.scrollHeight + "px"; updateDetect(); saveDraft(); maybeTitle(); });
+compText.addEventListener("input", () => { xPrefetch(compText.value); compText.style.height = "auto"; compText.style.height = compText.scrollHeight + "px"; updateDetect(); saveDraft(); maybeTitle(); });
 /* K14 下書き: 書きかけの文を覚えておく */
 /* U7 下書きは3つまで。投稿欄の下のチップで切り替え */
 const DRAFT_MAX = 3; let curDraft = null;
@@ -4353,12 +4373,19 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.10.0";
+const APP_VERSION = "1.10.1";
 const NEWS = [
-  ["1.10.0", "2026-12-06", "貼った写真・動画を軽く", [
+  ["1.10.1", "2026-12-07", "Xの貼り付けが速く・軽く", [
+    "XのURLを書く画面に貼った時点で、裏で中身を取りに行くようにしたよ。ツイートしたときには、もう画像や文が出ていることが多いの",
+    "読み込み中に、Xの公式の埋め込み（とても重い）を一緒に読み込んでいたのをやめたよ。公式の埋め込みは、中身が取れなかったときだけ使うね",
+    "Xの中身が届いたとき、タイムライン全部を作り直さず、そのツイートだけ作り直すようにしたよ。見ている位置もずれないよ",
+    "Xの動画は、重すぎない画質（だいたい720p）を選ぶようにしたよ"
+  ]],
+  ["1.10.0", "2026-12-07", "貼った写真・動画を軽く・長文でも投稿しやすく", [
     "端末から貼った写真や動画を、ツイートしたあと裏で軽くして保存するようにしたよ。写真は1600pxのWebP、動画は720pのMP4になって、だいたい5〜10分の1の大きさになるの",
     "グリッド表示や動画の表紙には、小さい見本の画像を使うから、パッと出るよ",
-    "設定 → データと安全 →「貼った写真・動画を軽くする」で強さを選んだり、前に貼った分もまとめて軽くできるよ"
+    "設定 → データと安全 →「貼った写真・動画を軽くする」で強さを選んだり、前に貼った分もまとめて軽くできるよ",
+    "スマホで長い文やURLをたくさん貼ったとき、「ツイート」ボタンが画面の外に出て押せなかったのを直したよ。書く画面の上にも「×」と「ツイート」を置いたから、いつでもすぐ投稿できるよ"
   ]],
   ["1.9.1", "2026-12-04", "長押しでまとめて整理", [
     "⋯のメニューで押した所と違うボタンが反応することがあったのを直したよ。メニューは「一番上に固定・文を編集・一番下へ」と、あとでまた見る・色ラベルだけにすっきりさせたの",
@@ -6247,7 +6274,7 @@ const HELP = [
   ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「バックアップを実行」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → バックアップ →「バックアップを実行」（手元の画像・動画も全部入るよ）。戻すときや別の端末へ移すときは「バックアップを読み込み」。1日1回の「自動の控え」からも戻せるよ。</p>`],
   ["secret", "シークレットとロック", `<div class="warn"><p><b>どちらも「目隠し」だよ。</b>データはブラウザの中に普通に保存されているから、詳しい人が調べれば見えるの。本当に守りたいものは、パスワードをかけて共有したファイルにしてね（本物の暗号化だよ）。</p></div><ul><li><b>シークレット</b>: 選んだタイムラインを、ふつうのホームのタブ・検索・今日の1本のどこにも出さないようにする。合言葉はタイムラインごとに、4桁の番号か好きな文字で決められるよ。合言葉を入れると「シークレットのホーム」に切り替わって、同じ合言葉のタイムラインだけが並ぶの</li><li><b>合言葉を忘れたら</b>: 取り出す方法はないの。シークレットのページの「合言葉を忘れたとき」から、開けないタイムラインを中身ごと消すことだけできるよ</li><li><b>かんたんロック</b>: 開くときに4桁の番号を聞く。忘れると開けなくなるから、先に共有しておいてね</li></ul>`],
   ["share", "ほかのアプリから送る", `<p><b>Android</b>: ホーム画面に追加したあと、YouTube や X の「共有」→「タイムライン」で送れるよ。</p><p><b>iPhone</b>: ホーム画面に追加したアプリは、iPhone の決まりで共有メニューに出られないの（ショートカットAppから開くと Safari 側で開いて、データが別になっちゃう）。だから、<b>リンクをコピー → このアプリを開く → 書く画面の 📋 を押す</b> がいちばん早いよ。</p>`],
-  ["net", "外のサービスに送るもの", `<ul><li><b>noembed.com</b>: リンクのタイトルを調べるときに、URLだけを送るよ</li><li><b>Xの投稿</b>: 画像や動画を表示するために、Xの置き場（取れないときは fxtwitter）に投稿のURLだけを送るよ</li><li>ツイートの文やほかのデータは、どこにも送らないよ</li></ul>`],
+  ["net", "外のサービスに送るもの", `<ul><li><b>noembed.com</b>: リンクのタイトルを調べるときに、URLだけを送るよ</li><li><b>Xの投稿</b>: 画像や動画を表示するために、fxtwitter（取れないときはXの置き場）に投稿のURLだけを送るよ。書く画面にXのURLを貼った時点で先に取りに行くよ</li><li>ツイートの文やほかのデータは、どこにも送らないよ</li></ul>`],
   ["iphone", "iPhoneで使うとき", `<ul><li>さわったときの軽い振動は、iPhoneのブラウザは対応していないよ（Androidは対応）</li><li>音量はページから変えられないことがあるの。本体のボタンで変えてね</li><li>「振ってシャッフル」は最初はオフ。設定 → 動き で、オンにできるよ</li></ul>`],
   ["stream", "配信サービスのリンク", `<p>Netflix などの配信サービスは、作品の説明を外から取り出せないの。カードの「あらすじ」に自分でメモを書いてね。</p>`],
   ["files", "手元の写真・動画", `<p>端末から追加した画像・動画は、大きいので共有には入らないよ。元の写真は端末に残しておいてね。</p>`],
@@ -7139,7 +7166,7 @@ function openShare(d) {
   let text = [d.title, d.text].filter(Boolean).join("\n").replace(url, "").trim();
   if (d.title && d.text && d.text.includes(d.title)) text = d.text.replace(url, "").trim();
   if (urls.length > 1) text = stripUrls(text);
-  shareData = { url, urls: urls.length > 1 ? urls : null };
+  shareData = { url, urls: urls.length > 1 ? urls : null }; xPrefetch(urls.join("\n"));
   const r = url && parseUrl(url);
   $("#shDetect").innerHTML = r ? `<span class="chip">${KIND_LABEL[r.kind]}</span> として表示されます` : "";
   $("#shUrl").textContent = urls.length > 1 ? urls.join("\n") : url; $("#shUrl").style.whiteSpace = urls.length > 1 ? "pre-line" : "";

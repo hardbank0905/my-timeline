@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>見本：ブログにタイムラインを埋め込む</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ea;color:#333;font:16px/1.8 "Hiragino Mincho ProN","Yu Mincho",serif}
+.top{background:#3d5a4c;color:#fff;padding:18px 20px}
+.top b{font-size:22px;letter-spacing:.05em}
+.top small{display:block;opacity:.8;font:13px sans-serif}
+.note{background:#fff8d6;border-bottom:1px solid #e6d98f;font:13px/1.6 sans-serif;padding:8px 20px;color:#5c5020}
+.wrap{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 320px;gap:24px}
+article,.side>section{background:#fff;border-radius:6px;padding:22px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1{font-size:24px;margin:0 0 4px}
+.date{color:#888;font:13px sans-serif;margin-bottom:16px}
+h2{font-size:18px;border-left:4px solid #3d5a4c;padding-left:10px;margin:26px 0 10px}
+.side{display:flex;flex-direction:column;gap:16px;font:14px/1.6 sans-serif}
+.side h3{margin:0 0 10px;font-size:15px}
+.emb{display:block;margin:12px auto;max-width:100%;border:0}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+input[type=number],select{width:110px;padding:4px 6px;font:14px sans-serif}
+textarea{width:100%;font:13px/1.5 ui-monospace,monospace;padding:8px;border:1px solid #ccc;border-radius:6px;resize:vertical}
+button{font:700 14px sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#1d9bf0;color:#fff;cursor:pointer}
+button.sub{background:#e8eaed;color:#333}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.app{border:2px dashed #1d9bf0}
+.app p{margin:0 0 8px;color:#555;font-size:13px}
+#msg{font-size:12px;color:#00a06a;min-height:1em}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;padding:12px}article,.side>section{padding:16px}}
+</style>
+</head>
+<body>
+<div class="top"><b>ゆるっと日記</b><small>ダミーのブログ（埋め込みの見本用）</small></div>
+<div class="note">🧪 見本ページ：ブログの記事の中に「マイタイムライン」を貼ったときの見え方を試すページです。中身はダミーデータです。</div>
+<div class="wrap">
+  <article>
+    <h1>最近の写真まとめ</h1>
+    <div class="date">2026年12月6日</div>
+    <p>今月撮った写真や見つけた動画は、ぜんぶ自分のタイムラインアプリにまとめています。ブログにもそのまま貼れるようにしてみました。</p>
+    <h2>わたしのタイムライン</h2>
+    <p>下の枠がアプリのタイムラインです。枠の中だけスクロールできます。アプリでツイートすると、ここにも自動で出てきます。</p>
+    <iframe id="emb" class="emb" title="マイタイムライン" loading="lazy"></iframe>
+    <h2>おわりに</h2>
+    <p>Googleマップを貼るのと同じように、コード1行で貼れます。右の「埋め込みコード」で大きさや色を変えて試せます。</p>
+  </article>
+  <div class="side">
+    <section class="app">
+      <h3>📱 アプリ側（ダミー）</h3>
+      <p>ここでツイートすると、左の埋め込みに数秒以内で出るか試せます。（本物のアプリの代わり）</p>
+      <textarea id="tw" rows="3" placeholder="いまどうしてる？"></textarea>
+      <label>つける物 <select id="att"><option value="">なし</option><option value="image">写真1枚</option><option value="image2">写真2枚</option><option value="video">動画</option><option value="youtube">YouTube</option></select></label>
+      <div class="row"><button id="post">ツイートする</button><button class="sub" id="del">いちばん新しいのを消す</button><button class="sub" id="reset">最初に戻す</button></div>
+      <div id="msg"></div>
+    </section>
+    <section>
+      <h3>🔗 埋め込みコード</h3>
+      <label>横幅 <input type="number" id="w" value="520" min="250" max="1000" step="10"></label>
+      <label>高さ <input type="number" id="h" value="620" min="250" max="1200" step="10"></label>
+      <label>色 <select id="th"><option value="light">ライト</option><option value="dark">ダーク</option><option value="auto">端末に合わせる</option></select></label>
+      <label>表示する件数 <input type="number" id="lim" value="20" min="1" max="50"></label>
+      <textarea id="code" rows="4" readonly></textarea>
+      <div class="row"><button id="copy">コードをコピー</button></div>
+    </section>
+  </div>
+</div>
+<script>
+const KEY = "mytl-embed-demo";
+const $ = id => document.getElementById(id);
+const emb = $("emb");
+const base = new URL("embed.html", location.href).href;
+function apply() {
+  const w = +$("w").value || 520, h = +$("h").value || 620;
+  const src = `${base}?tl=tl-trip&theme=${$("th").value}&limit=${+$("lim").value || 20}`;
+  if (emb.getAttribute("src") !== src) emb.src = src;
+  emb.width = w; emb.height = h; emb.style.width = w + "px"; emb.style.height = h + "px";
+  $("code").value = `<iframe src="${src}" width="${w}" height="${h}" style="border:0;max-width:100%" loading="lazy" title="マイタイムライン"></iframe>`;
+}
+["w", "h", "th", "lim"].forEach(id => $(id).addEventListener("input", apply));
+apply();
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("code").value); say("コピーしたよ"); } catch (e) { $("code").select(); document.execCommand("copy"); say("コピーしたよ"); } };
+
+function data() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.posts)) return d; } catch (e) {}
+  const f = emb.contentWindow && emb.contentWindow.MYTL_DUMMY;
+  return f ? JSON.parse(JSON.stringify(f())) : { timeline: { id: "tl-trip", name: "旅行と日常" }, posts: [] };
+}
+function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+function say(t) { $("msg").textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $("msg").textContent = "", 2500); }
+const hue = () => Math.floor(Math.random() * 360);
+$("post").onclick = () => {
+  const text = $("tw").value.trim(), a = $("att").value, P = emb.contentWindow.MYTL_PIC;
+  if (!text && !a) return say("文か添付を入れてね");
+  const media = [];
+  if (a === "image") media.push({ kind: "image", thumb: P(hue(), hue(), "新しい写真") });
+  if (a === "image2") media.push({ kind: "image", thumb: P(hue(), hue(), "写真A", 600, 600) }, { kind: "image", thumb: P(hue(), hue(), "写真B", 600, 600) });
+  if (a === "video") media.push({ kind: "video", thumb: P(hue(), hue(), "新しい動画 0:15"), url: "https://hardbank0905.github.io/my-timeline/" });
+  if (a === "youtube") media.push({ kind: "youtube", thumb: "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg", url: "https://www.youtube.com/watch?v=jNQXAC9IVRw", title: "YouTube の動画" });
+  const d = data();
+  d.posts.push({ id: "p" + Date.now().toString(36), at: Date.now(), text, media });
+  save(d); $("tw").value = ""; say("ツイートしたよ → 埋め込みを見てね");
+  if (innerWidth <= 860) emb.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("del").onclick = () => { const d = data(); if (!d.posts.length) return; d.posts.sort((a, b) => a.at - b.at).pop(); save(d); say("消したよ"); };
+$("reset").onclick = () => { localStorage.removeItem(KEY); emb.contentWindow.location.reload(); say("最初の状態に戻したよ"); };
+</script>
+</body>
+</html>

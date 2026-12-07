@@ -21,6 +21,7 @@
 </style>
 <script>window.MYTL_HOSTED = true;</script>
 <title>【テスト版】マイタイムライン</title>
+<style>/* XF9 */ .embed-x .x-why{display:block;margin-top:4px;color:var(--muted);font-size:12px} .embed-x .x-why:empty{display:none} .embed-x .x-retry-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}</style>
 <style>/* XF 読み込み中のXのツイート */ .embed-x .xbody.x-wait{color:var(--muted);background:linear-gradient(90deg,transparent,rgba(127,127,127,.12),transparent) 0 0/200% 100%;animation:xwait 1.2s linear infinite;border-radius:8px;min-height:3em} @keyframes xwait{to{background-position:-200% 0}} @media (prefers-reduced-motion:reduce){.embed-x .xbody.x-wait{animation:none}}</style>
 </head>
 <body>
@@ -2016,7 +2017,7 @@ body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--
   <div class="share-card acct-card">
     <div id="acBanner" hidden></div>
     <div class="ac-top"><span id="acAv"></span><span class="ac-top-r"><button type="button" class="ac-mini" id="acEdit" aria-label="アイコンとヘッダーを変える" title="アイコンとヘッダーを変える"><svg class="i"><use href="#i-brush"/></svg></button><button type="button" class="ac-mini" id="acClose" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></span></div>
-    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト1（本番とはデータ別）</em></span></div>
+    <div class="ac-name"><b id="acTitle">私</b><span>@me ・ <em style="color:#ff7a00;font-style:normal;font-weight:800">テスト版 v1.10.1テスト2（本番とはデータ別）</em></span></div>
     <div class="ac-stats" id="acStats"></div>
     <nav class="ac-big" aria-label="メニュー">
       <button type="button" class="ac-item" id="acRec" aria-expanded="false"><svg class="i"><use href="#i-target"/></svg><b>今日の記録</b><small id="acRecSub"></small></button>
@@ -2890,7 +2891,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.10.1テスト1";
+const DIAG_BUILD = "v1.10.1テスト2";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -3002,21 +3003,39 @@ const xToken = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\
 /* XF Xの中身の取りに行き方（v1.10.1）
    ・Xの置き場（syndication）は、ブラウザからだとCORS（ほかのサイトからの読み取りを断るしくみ）で毎回断られていたので、fxtwitter を先に聞く
    ・同じツイートを同時に何回も取りに行かない（貼った瞬間の先読みと、ツイート後の取りに行きを1回にまとめる） */
-const xPend = new Map();
+/* XF7 取れなかった理由（ツイートIDごと） */
+const xPend = new Map(), xWhy = new Map();
+const xErrTxt = (who, e) => `${who}: ${e && e.name === "AbortError" ? "時間切れ" : e && /^HTTP/.test(e.message || "") ? e.message : "つながらない"}`;
 const xPickMp4 = list => { const v = (list || []).filter(x => x && x.url && (!x.content_type || x.content_type === "video/mp4")).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0)); return v.find(x => (x.bitrate || 0) && x.bitrate <= 2200000) || v[v.length - 1]; };
 function xFetch(user, id, fresh) { if (!fresh && xPend.has(id)) return xPend.get(id);
   const pr = xFetch0(user, id); xPend.set(id, pr); pr.then(v => { if (!v) xPend.delete(id); else setTimeout(() => { if (xPend.get(id) === pr) xPend.delete(id); }, 120e3); }); return pr; }
 async function xFetch0(user, id) {
-  const get = async u => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 7000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(t); } };
-  try { const j = await get(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${id}`); const t = j && j.tweet; if (t) return { text: t.text || "", name: t.author?.name, handle: t.author?.screen_name, avatar: t.author?.avatar_url,
-      photos: (t.media?.photos || []).map(x => x.url), videos: (t.media?.videos || []).map(x => { const alt = xPickMp4(x.variants || x.formats); return { src: (alt && alt.url) || x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1), dur: x.duration || undefined }; }), src: "fx" }; } catch {}
+  const get = async u => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 7000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally { clearTimeout(t); } };
+  const why = []; xWhy.delete(id);
+  /* XF11 写真は大きすぎない大きさで */
+  const ph = u => !u ? u : /[?&]name=/.test(u) ? u.replace(/([?&]name=)\w+/, "$1medium") : /pbs\.twimg\.com\/media\//.test(u) ? u + (u.includes("?") ? "&" : "?") + "name=medium" : u;
+  const fx = async () => { try { const j = await get(`https://api.fxtwitter.com/${encodeURIComponent(user)}/status/${id}`); const t = j && j.tweet; if (t) return { text: t.text || "", name: t.author?.name, handle: t.author?.screen_name, avatar: t.author?.avatar_url,
+      photos: (t.media?.photos || []).map(x => ph(x.url)), videos: (t.media?.videos || []).map(x => { const alt = xPickMp4(x.variants || x.formats); return { src: (alt && alt.url) || x.url, poster: x.thumbnail_url, vertical: (x.height || 0) > (x.width || 1), dur: x.duration || undefined }; }), src: "fx" }; why.push("fxtwitter: 中身なし"); } catch (er) { why.push(xErrTxt("fxtwitter", er)); } return null; };
+  const vx = async () => { try { const j = await get(`https://api.vxtwitter.com/${encodeURIComponent(user)}/status/${id}`); if (j && (j.text != null || j.media_extended)) { const me = j.media_extended || [];
+      return { text: (j.text || "").replace(/\s*https:\/\/t\.co\/\w+$/, ""), name: j.user_name, handle: j.user_screen_name, avatar: j.user_profile_image_url,
+        photos: me.filter(m => m.type === "image").map(m => ph(m.url)), videos: me.filter(m => m.type === "video" || m.type === "gif").map(m => ({ src: m.url, poster: m.thumbnail_url, vertical: (m.size?.height || 0) > (m.size?.width || 1), dur: m.duration_millis ? m.duration_millis / 1000 : undefined })), src: "vx" }; } why.push("vxtwitter: 中身なし"); } catch (er) { why.push(xErrTxt("vxtwitter", er)); } return null; };
+  const first = await new Promise(res => { let n = 0, vxOn = false, done = false; let tm = 0;
+    const end = v => { if (done) return; if (v) { done = true; clearTimeout(tm); return res(v); } n--; if (!vxOn) startVx(); else if (n <= 0) { done = true; res(null); } };
+    const run = f => { n++; f().then(end, () => end(null)); };
+    const startVx = () => { if (vxOn) return; vxOn = true; run(vx); };
+    run(fx); tm = setTimeout(startVx, 1500); });
+  if (first) return first;
   try { const j = await get(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=ja&token=${xToken(id)}`); if (j && (j.text || j.mediaDetails)) {
     const md = j.mediaDetails || [];
     return { text: (j.text || "").replace(/\s*https:\/\/t\.co\/\w+$/, ""), name: j.user?.name, handle: j.user?.screen_name, avatar: j.user?.profile_image_url_https,
-      photos: md.filter(m => m.type === "photo").map(m => m.media_url_https),
-      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const pick = xPickMp4(m.video_info?.variants); return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1), dur: (m.video_info?.duration_millis || 0) / 1000 || undefined }; }).filter(Boolean), src: "x" }; } } catch {}
-  return null;
+      photos: md.filter(m => m.type === "photo").map(m => ph(m.media_url_https)),
+      videos: md.filter(m => m.type === "video" || m.type === "animated_gif").map(m => { const pick = xPickMp4(m.video_info?.variants); return pick && { src: pick.url, poster: m.media_url_https, vertical: (m.original_info?.height || 0) > (m.original_info?.width || 1), dur: (m.video_info?.duration_millis || 0) / 1000 || undefined }; }).filter(Boolean), src: "x" }; } } catch (er) { why.push(xErrTxt("Xの置き場", er)); }
+  xWhy.set(id, why.join(" ／ ")); return null;
 }
+/* XF9 「もう一度読む」: 覚えていた失敗を消して取り直す */
+document.addEventListener("click", ev => { const b = ev.target.closest?.("[data-xretry]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const p = S.posts.find(x => x.id === b.dataset.xretry); if (!p) return;
+  [p.embed, ...(p.embeds || [])].forEach((x, i) => { if (x && x.kind === "x" && !x.xm) { delete x.xTried; xPend.delete(x.id); xQueue.delete(i === 0 ? p.id : p.id + "~" + (i - 1)); } });
+  b.blur(); b.disabled = true; b.textContent = "読み込み中…"; save(); xRefreshCard(p.id); }, true);
 /* XF2 書く画面・共有シートにXのURLが入ったら、ツイートする前から裏で取りに行く */
 function xPrefetch(text) { if (!HOSTED || !text) return; let n = 0; for (const u of (String(text).match(URL_RE) || [])) { let r = null; try { r = parseUrl(u); } catch {} if (r && r.kind === "x" && r.id && !xPend.has(r.id) && n++ < 12) xFetch(r.user, r.id); } }
 /* XF4 Xの中身が届いたら、そのツイートだけ作り直す（タイムライン全部は作り直さない）。保存もまとめて1回 */
@@ -3037,7 +3056,7 @@ async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xV
   e.xVidBad = Date.now(); save(); xRefreshCard(p.id); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
-    if (xm && (xm.text || xm.photos.length || xm.videos.length)) qe.xm = xm; xSaveSoon(); xRefreshCard(p.id); }, 0); }
+    if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; delete qe.xWhy; } else qe.xWhy = xWhy.get(qe.id) || ""; xSaveSoon(); xRefreshCard(p.id); }, 0); }
 /* 文の中のURLを押せるリンクにする（http(s) だけ） */
 function linkify(t) { return withLinks(t, esc); }
 function buildEmbed(p, mode = "feed") {
@@ -3114,17 +3133,23 @@ function buildEmbed(p, mode = "feed") {
     return { el: w, playable: b.playable, playEl: b.playEl || b.el };
   }
   if (e.kind === "x") {
-    const xWait = HOSTED && (!e.xTried || Date.now() - e.xTried > 864e5); if (xWait) xFetchLater(p);
+    const xWait = HOSTED && (!e.xTried || Date.now() - e.xTried > 6e5); if (xWait) xFetchLater(p);
     const w = document.createElement("div"); w.className = "embed-x";
     w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${esc(e.user[0].toUpperCase())}</div><div><b>@${esc(e.user)}</b><div style="color:var(--muted);font-size:13px">X のツイート</div></div><span class="xlogo">𝕏</span></div>
       <div class="xbody${xWait ? " x-wait" : ""}">${HOSTED ? "読み込み中…" : `ツイート ID ${esc(e.id)} の本文・画像・動画がここに表示されます（公開版では X の埋め込みで表示）。`}</div>
       <div class="xfoot"><span>埋め込み表示</span><a href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>`;
     /* XF3 公式の埋め込み（重い）は、自前で取れなかったときだけ */
-    if (HOSTED && !xWait) whenNear(w, () => { lazyHooks.delete(w); lazyIO?.unobserve(w); loadX().then(tw => {
-      if (!tw?.widgets) { w.querySelector(".xbody").textContent = "X の埋め込みを読み込めなかったよ。「X で見る」から開いてね。"; return; }
-      const box = document.createElement("div");
+    if (HOSTED && !xWait) whenNear(w, () => { lazyHooks.delete(w); lazyIO?.unobserve(w);
+      /* XF9 12秒たっても出ないときは、理由と「もう一度読む」を出す */
+      let shown = false; const giveUp = msg => { if (shown || !w.isConnected) return; const xb = w.querySelector(".xbody"); if (!xb) return; w.querySelector(".x-official")?.remove();
+        xb.innerHTML = `${esc(msg)}<small class="x-why">${esc(xWhy.get(e.id) || e.xWhy || "")}</small><span class="x-retry-row"><button type="button" class="btn-ghost sm" data-xretry="${esc(p.id)}">もう一度読む</button><a class="btn-ghost sm" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る ↗</a></span>`; };
+      const to = setTimeout(() => giveUp("Xのツイートを読み込めなかったよ"), 12000);
+      loadX().then(tw => {
+      if (!tw?.widgets) { clearTimeout(to); giveUp("X の埋め込みを読み込めなかったよ"); return; }
+      /* XF8 枠の中（画面に入っている所）で作る。できあがるまでは見えないようにしておく */
+      const box = document.createElement("div"); box.className = "x-official"; box.style.cssText = "position:absolute;left:0;top:0;width:100%;opacity:0;pointer-events:none"; w.style.position = "relative"; w.append(box);
       tw.widgets.createTweet(e.id, box, { theme: document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light", dnt: true, lang: "ja" })
-        .then(el => { if (el) { w.replaceWith(box); } else w.querySelector(".xbody").textContent = "このツイートは表示できないよ（削除・非公開かも）。"; });
+        .then(el => { clearTimeout(to); if (shown) return; if (el) { shown = true; box.style.cssText = ""; box.className = ""; w.replaceWith(box); } else giveUp("このツイートは表示できないよ（削除・非公開かも）"); });
     }); });
     return { el: w, playable: false };
   }
@@ -6274,7 +6299,7 @@ const HELP = [
   ["data", "データの守り方", `<p>データはこの端末のブラウザの中だけにあるよ。ほかの端末とは同期しないの。</p><ul><li><b>ブラウザのデータを消すと消える</b> → 消す前に「バックアップを実行」</li><li><b>iPhoneでSafariのまま7日ほど開かないと消えることがある</b> → ホーム画面に追加して開く</li><li><b>URLが変わると別の箱になる</b> → 共有して、新しいURLで読み込む</li><li><b>端末の故障</b> → iCloud Drive などにファイルを置いておく</li></ul><p>保存は 設定 → データと安全 → バックアップ →「バックアップを実行」（手元の画像・動画も全部入るよ）。戻すときや別の端末へ移すときは「バックアップを読み込み」。1日1回の「自動の控え」からも戻せるよ。</p>`],
   ["secret", "シークレットとロック", `<div class="warn"><p><b>どちらも「目隠し」だよ。</b>データはブラウザの中に普通に保存されているから、詳しい人が調べれば見えるの。本当に守りたいものは、パスワードをかけて共有したファイルにしてね（本物の暗号化だよ）。</p></div><ul><li><b>シークレット</b>: 選んだタイムラインを、ふつうのホームのタブ・検索・今日の1本のどこにも出さないようにする。合言葉はタイムラインごとに、4桁の番号か好きな文字で決められるよ。合言葉を入れると「シークレットのホーム」に切り替わって、同じ合言葉のタイムラインだけが並ぶの</li><li><b>合言葉を忘れたら</b>: 取り出す方法はないの。シークレットのページの「合言葉を忘れたとき」から、開けないタイムラインを中身ごと消すことだけできるよ</li><li><b>かんたんロック</b>: 開くときに4桁の番号を聞く。忘れると開けなくなるから、先に共有しておいてね</li></ul>`],
   ["share", "ほかのアプリから送る", `<p><b>Android</b>: ホーム画面に追加したあと、YouTube や X の「共有」→「タイムライン」で送れるよ。</p><p><b>iPhone</b>: ホーム画面に追加したアプリは、iPhone の決まりで共有メニューに出られないの（ショートカットAppから開くと Safari 側で開いて、データが別になっちゃう）。だから、<b>リンクをコピー → このアプリを開く → 書く画面の 📋 を押す</b> がいちばん早いよ。</p>`],
-  ["net", "外のサービスに送るもの", `<ul><li><b>noembed.com</b>: リンクのタイトルを調べるときに、URLだけを送るよ</li><li><b>Xの投稿</b>: 画像や動画を表示するために、fxtwitter（取れないときはXの置き場）に投稿のURLだけを送るよ。書く画面にXのURLを貼った時点で先に取りに行くよ</li><li>ツイートの文やほかのデータは、どこにも送らないよ</li></ul>`],
+  ["net", "外のサービスに送るもの", `<ul><li><b>noembed.com</b>: リンクのタイトルを調べるときに、URLだけを送るよ</li><li><b>Xの投稿</b>: 画像や動画を表示するために、fxtwitter（だめ・遅いときは vxtwitter、それでもだめならXの置き場）に投稿のURLだけを送るよ。書く画面にXのURLを貼った時点で先に取りに行くよ</li><li>ツイートの文やほかのデータは、どこにも送らないよ</li></ul>`],
   ["iphone", "iPhoneで使うとき", `<ul><li>さわったときの軽い振動は、iPhoneのブラウザは対応していないよ（Androidは対応）</li><li>音量はページから変えられないことがあるの。本体のボタンで変えてね</li><li>「振ってシャッフル」は最初はオフ。設定 → 動き で、オンにできるよ</li></ul>`],
   ["stream", "配信サービスのリンク", `<p>Netflix などの配信サービスは、作品の説明を外から取り出せないの。カードの「あらすじ」に自分でメモを書いてね。</p>`],
   ["files", "手元の写真・動画", `<p>端末から追加した画像・動画は、大きいので共有には入らないよ。元の写真は端末に残しておいてね。</p>`],

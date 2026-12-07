@@ -13,11 +13,17 @@
 <meta name="apple-mobile-web-app-title" content="タイムライン">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style id="bootHide">body{visibility:hidden}html{background:#fff}@media (prefers-color-scheme:dark){html{background:#000}}</style><script>setTimeout(function(){var e=document.getElementById("bootHide");if(e)e.remove();},3000);</script>
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#mzBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9000;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--panel,#fff);color:var(--text,#0f1419);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;font-weight:700;pointer-events:none}
+#mzBar[hidden]{display:none}#mzBar small{font-weight:400;opacity:.7}
+.mz-spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mzs 1s linear infinite}
+@keyframes mzs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mz-spin{animation:none}}
+.mz-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.mz-row .sel{max-width:100%}.mz-note{font-size:13px;opacity:.75}
+</style>
 <script>window.MYTL_HOSTED = true;</script>
 <title>マイタイムライン</title>
 </head>
 <body>
+<div id="mzBar" role="status" aria-live="polite" hidden></div>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,6 +145,10 @@ html,body{touch-action:pan-x pan-y}
 .ptr-lbl{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:95;width:max-content;font-size:12px;font-weight:700;color:var(--fg);background:var(--bg);border-radius:99px;padding:3px 10px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateX(-50%)}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 .yt-pl{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;text-decoration:none}
+.yt-open{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.66);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;text-decoration:none;-webkit-tap-highlight-color:transparent}.yt-open:active{background:rgba(255,0,51,.85)}.yt-open + .yt-pl{top:40px}
+.v-stage .yt-open{display:none}
+.vc-yt{text-decoration:none}.vc-yt[hidden]{display:none}.vc-yt .i{width:28px;height:28px}
+.viewer.ui-off .v-nav,.viewer.ui-off .v-marks,.viewer.ui-off .v-stage .media .badge,.viewer.ui-off .v-stage .media .seek,.viewer.ui-off .v-stage .media .snd-btn,.viewer.ui-off .v-stage .media .vol,.viewer.ui-off .v-stage .media .yt-pl{opacity:0;pointer-events:none;transition:opacity .2s}
 .yt-pl-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff0033,#7a0019);color:#fff;font-weight:800;font-size:18px}
 .embed-yt.loaded .yt-pl-ph{display:none}.v-stage,.v-stage *{touch-action:none}
 .progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
@@ -162,7 +172,10 @@ html,body{touch-action:pan-x pan-y}
 .embed-x .xhead{display:flex;align-items:center;gap:10px}
 .sort-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:6px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sort-bar .sel{font-size:13px;padding:4px 8px;border-radius:99px}.sort-dir{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.embed-x.xm{background:none;border:0;padding:0}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.embed-x.xm{background:none;border:0;padding:0}
+.embed-x .xtext.x-fold{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+.embed-x .x-more{display:inline-block;margin:2px 0 6px;padding:4px 0;border:0;background:none;color:var(--accent);font:700 14px system-ui,sans-serif;cursor:pointer}
+.cm-sheet.detail .embed-x .xtext.x-fold{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}.cm-sheet.detail .embed-x .x-more{display:none}.embed-x .xlink{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}.embed-x .xtext{white-space:pre-wrap;font-size:15px;line-height:1.6}
 .ulink{color:var(--accent);text-decoration:none;word-break:break-all}.ulink:hover{text-decoration:underline}
 .embed-x .xlogo{margin-left:auto;font-weight:900;font-size:18px}
 .embed-x .xbody{color:var(--muted);font-size:14px}
@@ -432,6 +445,36 @@ body.picking #feed .post::before{content:"";position:absolute;left:12px;top:18px
 body.picking #feed .post.picked::before{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 body.picking #feed .post.picked{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 body.picking .fab{display:none}
+/* v1.9.1 メニューの重なり: 画像・動画の中のボタンや光の膜がメニューより前に出ないように */
+.media{isolation:isolate}
+#feed .post:has(.menu),#feed2 .post:has(.menu){position:relative;z-index:20}
+#app .post-body > .more-wrap:has(.menu){z-index:25}
+/* 長押しで文字選択が出ないように（文は長押しメニューの「文をコピー」で） */
+@media (pointer:coarse){#feed .post .post-text,#feed .post .xtext{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.lp-pop .rt-card hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.lp-pop .rt-card a{display:flex;align-items:center;gap:14px;padding:13px 18px;color:inherit;text-decoration:none;font:700 15px system-ui,sans-serif}
+.lp-pop .rt-card .sub{font-weight:500;font-size:14px;color:var(--muted)}
+/* まとめて選ぶ: 下のバーと、落とす場所 */
+.bulk .pk-row{display:flex;gap:8px;width:100%;align-items:center}
+.bulk .pk-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pk-zone{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;border:2px dashed var(--line-strong);background:var(--bg);color:var(--fg);font:800 13px system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.pk-zone .i{width:22px;height:22px}
+.pk-zone.trash{color:var(--danger,#f4212e)}
+.pk-zone.over{transform:scale(1.08);border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.pk-zone.trash.over{border-color:#f4212e;background:color-mix(in srgb,#f4212e 14%,var(--bg))}
+.bulk .pk-hint{width:100%;margin:0;font-size:11.5px;line-height:1.3;color:var(--muted);text-align:center}
+body.pk-dragging #feed .post.picked{opacity:.35}
+body.pk-dragging .toast{opacity:0!important;pointer-events:none!important} /* 持ち上げ中はお知らせで落とす場所が隠れないように */
+body.picking #feed{padding-bottom:230px}
+body.picking .toast{top:auto!important;bottom:calc(270px + env(safe-area-inset-bottom,0px))!important} /* お知らせが下のバーにかぶらないように */ /* 下のバーに隠れないところまでスクロールできるように */
+body.pk-dragging,body.pk-dragging *{-webkit-user-select:none;user-select:none}
+.pk-ghost{position:fixed;left:0;top:0;z-index:500;pointer-events:none;margin:-28px 0 0 -40px;padding:10px 14px;border-radius:14px;background:var(--accent);color:#fff;font:800 14px system-ui,sans-serif;box-shadow:0 14px 30px -8px rgba(0,0,0,.45);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-ghost small{display:block;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+.pk-line{position:fixed;z-index:499;height:4px;border-radius:2px;background:var(--accent);pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pk-tls{display:flex;flex-direction:column;gap:4px}
+.pk-tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:700 15px system-ui,sans-serif;text-align:left;cursor:pointer}
+.pk-tl small{margin-left:auto;color:var(--muted);font-weight:500}
+.pk-tl:disabled{opacity:.45}
 .offline-bar{position:fixed;z-index:90;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:#3a3a3a;color:#fff;font-size:13px;text-align:center}
 body.offline .embed-yt.live .yt-frame::after,body.offline .embed-x::after{content:"オフラインだよ。つながったら表示するね";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:700;z-index:4;text-align:center;padding:12px}
 body.offline .embed-x{position:relative}
@@ -1075,6 +1118,40 @@ body.searching .tab.on::after{opacity:.25}
 .cm-more{color:var(--muted);font-size:13px}
 .post-actions .act.cm:hover{color:var(--accent)}
 .cm-sheet{z-index:130}
+/* detail-copy */
+.cm-sheet.detail .post-body > .more-wrap{position:absolute;top:-6px;right:-8px;z-index:3}
+.cm-sheet.detail .more-wrap .menu{right:0;left:auto;top:calc(100% + 4px);bottom:auto;max-height:70vh;overflow-y:auto;z-index:30}
+.cm-sheet.detail .post-actions{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin-top:8px;color:var(--muted);font-size:13px}
+.cm-sheet.detail .post-actions .act,.cm-sheet.detail .more-btn{background:transparent;border:0;box-shadow:none;border-radius:999px;padding:6px 7px;gap:4px;position:relative;isolation:isolate;color:var(--muted);transition:color .2s}
+.cm-sheet.detail .post-actions .act::before,.cm-sheet.detail .more-btn::before{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:currentColor;opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:-1;pointer-events:none}
+.cm-sheet.detail .post-actions .act:has(.num:not(:empty))::before{left:17px}
+.cm-sheet.detail .post-actions .act:hover::before,.cm-sheet.detail .more-btn:hover::before{opacity:.1;transform:scale(1)}
+.cm-sheet.detail .post-actions .act:active::before,.cm-sheet.detail .more-btn:active::before{opacity:.18;transform:scale(.9);transition-duration:.08s}
+.cm-sheet.detail .post-actions .cm:hover{color:var(--accent)}.cm-sheet.detail .post-actions .rt:hover,.cm-sheet.detail .post-actions .rt.on{color:#00ba7c}.cm-sheet.detail .post-actions .like:hover{color:#f91880}.cm-sheet.detail .post-actions .vw:hover,.cm-sheet.detail .post-actions .bm:hover,.cm-sheet.detail .post-actions .sh:hover{color:var(--accent)}
+.cm-sheet.detail .post-actions .bm.on{color:var(--accent)}.cm-sheet.detail .post-actions .bm.on svg{fill:currentColor}
+.cm-sheet.detail .post-actions .num{font-size:13px;min-width:1ch}
+.cm-sheet.detail .post-actions{justify-content:flex-start}
+.cm-sheet.detail .post-actions>.act{flex:1 1 0;justify-content:flex-start;white-space:nowrap}
+.cm-sheet.detail .post-actions .act>svg.i{flex-shrink:0}
+.cm-sheet.detail .post-actions>.act::before{left:16px}
+.cm-sheet.detail .post-actions .act-end{flex:0 0 auto;display:flex;gap:12px}
+.cm-sheet.detail .post-actions .rt .num,.cm-sheet.detail .post-actions .like .num,.post-actions .act.rt .num,.post-actions .act.like .num{display:none!important}
+.cm-sheet.detail .cm-peek{display:none}.cm-sheet.detail .post-body{position:relative}
+.cm-back{display:none}
+.cm-sheet.detail{background:var(--bg);place-items:stretch center;padding-top:0}
+.cm-sheet.detail.under{z-index:80}
+.cm-sheet.detail .share-card{height:calc(100vh / var(--uiz,1.12));height:calc(100dvh / var(--uiz,1.12));max-height:none;width:min(600px,100%);border-radius:0;padding-top:0;padding-bottom:0;gap:0;box-shadow:none;border-inline:1px solid var(--line)}
+.cm-sheet.detail .lk-head{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);justify-content:flex-start;gap:14px;margin:0 -18px;padding:calc(8px + env(safe-area-inset-top,0px)) 18px 8px}
+.cm-sheet.detail .lk-head h2{font-size:20px}
+.cm-sheet.detail .cm-back{display:grid}.cm-sheet.detail #cmClose{display:none}
+.cm-sheet.detail .cm-target{display:block;padding:0;border-radius:0;background:none;margin:0 -18px;font-size:inherit}
+.cm-sheet.detail .cm-target .post{border-bottom:1px solid var(--line)}
+.cm-sheet.detail .detail-post .post-text{font-size:1.28em;line-height:1.5}
+.cm-sheet.detail .cm-list{max-height:none;overflow:visible;padding:14px 0 18px;flex:1 0 auto}
+.cm-sheet.detail .post .menu{z-index:6}.cm-sheet.detail .cm-target:has(.menu){position:relative;z-index:4} /* ⋯のメニューが下のコメント欄に隠れない */
+.cm-sheet.detail .cm-form textarea{height:42px;min-height:0;transition:height .15s}.cm-sheet.detail .cm-form textarea:focus,.cm-sheet.detail .cm-form.has-text textarea{height:92px}
+.cm-sheet.detail .cm-form{align-items:center;position:sticky;bottom:0;z-index:3;background:var(--bg);margin:0 -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px))}
+.cm-sheet.detail .cm-replyto,.cm-sheet.detail .cm-pend{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:3;background:var(--bg)}
 .cm-target{display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg-hover);font-size:14px}
 .cm-tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cm-time{color:var(--muted);font-size:12px;margin-left:4px}
@@ -1453,7 +1530,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 
 .v-volrow{display:flex;align-items:center;gap:10px}.v-volrow input{flex:1;accent-color:#fff}
 .viewer .v-bottom,.viewer .v-top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.viewer .v-cap{-webkit-user-select:text;user-select:text}
-.viewer.ui-off .v-top,.viewer.ui-off .v-bottom,.viewer.ui-off .v-timer{opacity:0;pointer-events:none;transition:opacity .2s}.viewer .v-top,.viewer .v-bottom{transition:opacity .2s}
+.viewer.ui-off .v-top,.viewer.ui-off .v-bottom,.viewer.ui-off .v-timer,.viewer.ui-off .v-top>*{opacity:0;pointer-events:none;transition:opacity .2s}.viewer .v-top,.viewer .v-bottom{transition:opacity .2s}
 .v-acts button{flex:1 1 0;min-width:0;height:46px;border-radius:99px;border:0;background:#202327;color:#e7e9ea;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .v-acts button.sq{flex:0 0 46px}.v-acts .i{width:21px;height:21px}.v-acts button.on{color:#f91880}.v-acts button.bm.on{color:#1d9bf0}
 .v-reply{height:48px;border-radius:99px;border:0;background:#202327;color:#8b98a5;font:inherit;font-size:16px;text-align:left;padding:0 20px;cursor:text}
@@ -1477,6 +1554,38 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   body.hd-img .head-top > *{position:relative}
   body.hd-img #mManage.ring-none{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.3)}
   body.hd-img-tl .tl-banner{display:none!important}
+}
+/* longtext: 長文でも投稿ボタンに届く */
+/* 書く画面の下の列（ツイートボタンのある列）を、文が長くても画面の下にくっつけて見えたままにする */
+.composer-bar{position:sticky;bottom:0;z-index:2;background:var(--bg);padding-bottom:6px}
+.composer{scroll-padding-bottom:72px}
+.composer-body>*{flex-shrink:0} /* 高さに上限がついても、文の欄をつぶさない（つぶれると中で小さくスクロールするだけになる） */
+@media (max-width:640px){
+  /* スマホの書く画面: 見えている高さ（キーボードを除いた高さ）までにして、はみ出た分は中でスクロール */
+  body.composing .composer{max-height:var(--vvh,100dvh);top:var(--vvtop,0px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.composing .composer{padding-bottom:0}
+  body.composing .composer-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  /* キーボードが出ている間は見える所が狭いので、ボタンの列はくっつけず、文の下までスクロールすると出るようにする */
+  body.composing.kb-open .composer-bar{position:static;padding-bottom:12px}
+}
+/* 共有シート・引用リツイートなどの下からのシート: ボタンの列を下にくっつける */
+#shForm .share-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:2;background:var(--bg);margin:0 -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#shText{max-height:none}
+/* キーボードが出ている間は、シートをキーボードの上の見えている所に収める */
+body.kb-open .share{top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100dvh)}
+body.kb-open .share-card{max-height:calc(var(--vvh,100dvh) * .96 / var(--uiz,1.12))}
+body.kb-open .cm-sheet.detail .share-card{height:calc(var(--vvh,100dvh) / var(--uiz,1.12));max-height:none}
+/* longtext2: 書く画面の上にもツイートボタン */
+.comp-top{display:none}
+@media (max-width:640px){
+  body.composing .composer{flex-wrap:wrap;padding-top:0;row-gap:4px}
+  body.composing .comp-top{display:flex;align-items:center;gap:8px;flex:0 0 100%;position:sticky;top:0;z-index:3;background:var(--bg);
+    margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));box-sizing:content-box}
+  body.composing.kb-open .comp-top{padding-top:8px}
+  .comp-top .comp-x{font-size:24px;line-height:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--fg);background:transparent}
+  .comp-top .grow{flex:1}
+  .comp-top .comp-n{font-size:13px;color:var(--muted);font-weight:700}
 }
 </style>
 
@@ -1509,6 +1618,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
     </div>
 
     <form class="composer" id="composer" autocomplete="off">
+      <div class="comp-top" id="compTop"><button type="button" class="comp-x" id="compClose" aria-label="閉じる">×</button><span class="grow"></span><span class="comp-n" id="compTopN"></span><button type="button" class="btn-accent sm" id="compPostTop" disabled>ツイート</button></div>
       <div class="avatar" id="compAvatar">私</div>
       <div class="composer-body">
         <textarea id="compText" rows="2" placeholder="URLを貼る、またはひとこと（例: https://youtu.be/...）"></textarea>
@@ -1658,6 +1768,15 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
       <div class="week-box" id="weekSide"></div>
       <div id="stats"></div>
     </section>
+    <section class="card" id="mzCard">
+      <h2>貼った写真・動画を軽くする</h2>
+      <p>端末から貼った写真や動画を、ツイートしたあと裏で<b>軽くして保存</b>するよ。スマホで見るぶんには見た目はほぼそのままで、置き場をたくさん空けられるの。YouTubeやXのリンクはそのままだよ。</p>
+      <label class="mz-row" for="optMz">軽くする強さ <select id="optMz" class="sel"><option value="normal">ふつう（おすすめ）</option><option value="light">軽さ優先</option><option value="high">きれい優先</option><option value="off">軽くしない</option></select></label>
+      <p class="mz-note">ふつう＝写真 1600px・動画 720p ／ 軽さ優先＝1280px・480p ／ きれい優先＝2048px・1080p</p>
+      <p class="mz-note">このアプリの中のファイルが軽い版に置き換わるよ（写真アプリやフォルダにある元のファイルはそのまま）。動画を軽くできない端末では元のまま保存するね。</p>
+      <div class="bk-acts"><button type="button" class="btn-ghost" id="mzOld">前に貼った分も軽くする</button></div>
+      <p id="mzInfo" class="last-save" role="status"></p>
+    </section>
     <section class="card" id="bkCard">
       <h2>バックアップ</h2>
       <p>このアプリのデータを<b>まるごと1つのファイル</b>にするよ。タイムライン・ツイート・設定・下書き・ゴミ箱、<b>手元から追加した画像や動画</b>まで全部入るの。別の端末やブラウザで「バックアップを読み込み」すると、そっくりそのまま引き継げるよ。</p>
@@ -1791,6 +1910,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
         <button type="button" class="vc" id="vcMark" aria-label="いまの場面に印を付ける" title="いまの場面に印を付ける（バーの黄色い点。押すとそこへ、長押しでメモ・消す）"><svg class="i"><use href="#i-flag"/></svg><b class="vc-plus">+</b></button>
         <span class="vc-snd"><button type="button" class="vc" id="vcSnd" aria-label="音声"><svg class="i"><use href="#i-vol"/></svg></button><span class="vc-vol" id="vcVol"></span></span>
         
+        <a class="vc vc-yt" id="vcYT" hidden href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTubeで開く" title="YouTubeで開く（いま見ているところから）"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4.5" fill="#ff0033"/><path d="M10 9.2l5.2 2.8-5.2 2.8z" fill="#fff"/></svg></a>
         <button type="button" class="vc" id="vcLoop" aria-label="見終わったとき"><svg class="i"><use href="#i-repost"/></svg></button>
       </div>
     </div>
@@ -1861,11 +1981,16 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
   </div>
 </div>
 <div class="bulk" id="bulkBar" hidden role="toolbar" aria-label="まとめて操作">
-  <span id="bulkN">0件</span>
-  <select id="bulkMove" class="sel" aria-label="まとめて移動"></select>
+  <div class="pk-row"><span id="bulkN">0件</span>
+  <select id="bulkMove" class="sel" aria-label="まとめて移動" hidden></select>
   <button type="button" class="btn-ghost sm" id="bulkAll">全部選ぶ</button>
-  <button type="button" class="btn-ghost sm danger" id="bulkDel">ゴミ箱へ</button>
-  <button type="button" class="btn-accent" id="bulkDone">やめる</button>
+  <button type="button" class="btn-accent" id="bulkDone">やめる</button></div>
+  <div class="pk-zones">
+    <button type="button" class="pk-zone trash" id="bulkDel" data-zone="trash"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱</button>
+    <button type="button" class="pk-zone" id="bulkMoveBtn" data-zone="move"><svg class="i"><use href="#i-move"/></svg>移動</button>
+    <button type="button" class="pk-zone" id="bulkShare" data-zone="share"><svg class="i"><use href="#i-share"/></svg>共有</button>
+  </div>
+  <p class="pk-hint">長押しで持ち上げて上下に動かすと並べ替え・ここに落とすとまとめて操作</p>
 </div>
 <div class="offline-bar" id="offlineBar" hidden role="status">オフラインだよ。YouTube や X の埋め込みは、つながったら表示するね</div>
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -1966,7 +2091,7 @@ body.tl-picking .tab.picked,body.tl-picking .tab-grp.picked,body.tl-picking .nav
 </div>
 <div class="share cm-sheet" id="cmSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
   <div class="share-card">
-    <div class="lk-head"><h2 id="cmTitle">コメント</h2><button type="button" class="icon-btn" id="cmClose" aria-label="閉じる" style="color:var(--fg)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="lk-head"><button type="button" class="icon-btn cm-back" id="cmBack" aria-label="戻る" style="color:var(--fg)"><svg class="i"><use href="#i-left"/></svg></button><h2 id="cmTitle">コメント</h2><button type="button" class="icon-btn" id="cmClose" aria-label="閉じる" style="color:var(--fg)"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="cm-target" id="cmTarget"></div>
     <ul class="cm-list" id="cmList"></ul>
     <div class="cm-replyto" id="cmReplyTo" hidden></div>
@@ -2195,7 +2320,7 @@ S.me ||= { id: "me", name: "私", color: "#1d9bf0" }; S.me.id = "me";
 S.presets ||= [];
 function optDefaults() { S.opts.sound ??= true; S.opts.preview ??= 120; S.opts.auto ??= true; S.opts.wifiOnly ??= true; S.opts.strictNet ??= false; S.opts.lazy ??= true; S.opts.fullEnd ??= "loop"; S.opts.slideAuto ??= true; S.opts.slideSec ??= 10; S.rules ||= []; S.opts.grid ??= false; S.opts.amb ??= true; S.opts.seasonLight ??= true; S.opts.face ??= ""; S.opts.tod ??= true; S.opts.tilt ??= true; S.opts.shakeScope ??= "all"; S.opts.pipCorner ??= "br"; S.hist ||= []; S.opts.autoColor ??= "raw"; S.opts.pip ??= true; S.opts.shake ??= !(/iP(hone|ad|od)/.test(navigator.userAgent)); S.goals ||= { seen: 10, hearts: 5, cms: 2 }; S.opts.sfx ??= false; S.cheer ||= {}; S.opts.collapsed ||= {}; S.opts.calm ??= false; S.opts.startTl ??= ""; S.opts.split ??= false; S.opts.splitTl ??= ""; S.opts.secretStealth ??= false; S.opts.volume ??= 100; S.opts.fontSize ??= "m"; S.opts.oneHand ??= false; S.trash ||= []; S.opts.modeTime ??= false; S.opts.nightFrom ??= 19; S.opts.nightTo ??= 6; S.firstUseAt ??= S.lastExportAt || Date.now(); if (!S.exportReal) delete S.lastExportAt; S.opts.tlMotion ??= "spring"; S.opts.vibe ??= true; S.opts.resume ??= true; S.pos ||= {}; }
 optDefaults();
-const fileUrls = new Map(); // 手元から追加したファイル（IndexedDB から復元）
+const fileUrls = new Map(), fileThumbs = new Map(); // 手元から追加したファイル（IndexedDB から復元）
 let otherTabNewer = false;
 /* v1.8 IMG: 画像の置き場。本体（localStorage）は多くのブラウザで約5MBしかないので、大きな画像（4KB以上の data:image）は
    ブラウザの大きな置き場（IndexedDB "mytl-imgs"）に入れて、本体には "mytlimg:番号" の目印だけを書く。
@@ -2231,11 +2356,106 @@ const idb = (() => {
   const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("files", mode); fn(t.objectStore("files")); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }));
   return {
     put: (k, v) => run("readwrite", st => st.put(v, k)),
-    del: k => run("readwrite", st => st.delete(k)).catch(() => {}),
+    del: k => { const t = fileThumbs.get(k); if (t) { URL.revokeObjectURL(t); fileThumbs.delete(k); } return run("readwrite", st => { st.delete(k); st.delete(k + "#s"); }).catch(() => {}); },
     clear: () => run("readwrite", st => st.clear()).catch(() => {}),
     all: () => open().then(db => new Promise((res, rej) => { const out = new Map(); const t = db.transaction("files"); const c = t.objectStore("files").openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.set(cur.key, cur.value); cur.continue(); } }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }))
   };
 })();
+/* v1.10 貼った写真・動画を軽くする（XやInstagramと同じ考え方）。
+   ツイートしたらまず元のまま出して、裏で軽くしてから置き換える。写真は 大（タイムライン・全画面用）＋小（グリッドや表紙用）、
+   動画は 720p の MP4 ＋ 表紙1コマ。小さいほうは「キー#s」で同じ置き場に入れる */
+const THUMB = "#s", MB_URL = "lib/mediabunny-1.66.2.min.mjs";
+const MZ = {
+  light: { name: "軽さ優先", L: 1280, Lq: .70, S: 400, Sq: .60, v: 480, vb: 1.0e6, ab: 64e3 },
+  normal: { name: "ふつう", L: 1600, Lq: .80, S: 480, Sq: .70, v: 720, vb: 2.0e6, ab: 96e3 },
+  high: { name: "きれい優先", L: 2048, Lq: .88, S: 600, Sq: .78, v: 1080, vb: 4.0e6, ab: 128e3 }
+};
+const mzLevel = () => (S && S.opts && S.opts.mz) || "normal";
+const mzMB = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
+let mzChain = Promise.resolve(), mzLeft = 0, mzNow = null, mzSum = { o: 0, c: 0, n: 0 }, mbMod = null;
+const mzBlob = (c, t, q) => new Promise(r => { try { c.toBlob(r, t, q); } catch { r(null); } });
+async function mzDraw(src, w, h, max, q) {
+  const s = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+  let b = await mzBlob(c, "image/webp", q); if (!b || b.type !== "image/webp") b = await mzBlob(c, "image/jpeg", q); // iPhone は WebP で保存できないから JPEG
+  c.width = c.height = 0; return b;
+}
+async function mzDecode(f) {
+  try { return await createImageBitmap(f, { imageOrientation: "from-image" }); } catch {}
+  const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); } return im;
+}
+async function mzImage(f, p) {
+  const src = await mzDecode(f), w = src.width || src.naturalWidth, h = src.height || src.naturalHeight; if (!w || !h) throw new Error("size");
+  const main = Math.max(w, h) > p.L || f.size > 500e3 ? await mzDraw(src, w, h, p.L, p.Lq) : null;
+  const thumb = await mzDraw(src, w, h, p.S, p.Sq); try { src.close && src.close(); } catch {}
+  return { main: main && main.size < f.size * .9 ? main : null, thumb };
+}
+/* 動画の表紙: 1秒目（短い動画は1/3のところ）の1コマ */
+function mzPoster(blob, p) { return new Promise(res => {
+  const u = URL.createObjectURL(blob), v = document.createElement("video"); let done = false;
+  const fin = b => { if (done) return; done = true; clearTimeout(tm); v.removeAttribute("src"); try { v.load(); } catch {} URL.revokeObjectURL(u); res(b); };
+  const tm = setTimeout(() => fin(null), 15000);
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  v.onerror = () => fin(null);
+  v.onloadedmetadata = () => { try { v.currentTime = Math.min(1, (v.duration || 3) / 3); } catch { fin(null); } };
+  v.onseeked = async () => { try { fin(v.videoWidth ? await mzDraw(v, v.videoWidth, v.videoHeight, p.S, p.Sq) : null); } catch { fin(null); } };
+  v.src = u; }); }
+async function mzVideo(f, p, onp) {
+  let main = null, why = "";
+  try {
+    if (typeof VideoEncoder === "undefined") throw new Error("noenc");
+    const MB = await (mbMod ||= import(new URL(MB_URL, location.href).href).catch(e => { mbMod = null; throw new Error("nolib"); }));
+    const input = new MB.Input({ source: new MB.BlobSource(f), formats: MB.ALL_FORMATS });
+    const vt = await input.getPrimaryVideoTrack(); if (!vt) throw new Error("novideo");
+    const dw = await vt.getDisplayWidth(), dh = await vt.getDisplayHeight(), dur = await input.computeDuration().catch(() => 0);
+    const sh = Math.min(dw, dh), sc = sh > p.v ? p.v / sh : 1, ev = n => Math.max(2, Math.round(n * sc / 2) * 2);
+    if (sc === 1 && dur > 0 && f.size * 8 / dur < p.vb * 1.3) throw new Error("light"); // もう十分軽い
+    const out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: "in-memory" }), target: new MB.BufferTarget() });
+    const conv = await MB.Conversion.init({ input, output: out, showWarnings: false,
+      video: { ...(sc < 1 ? { width: ev(dw), height: ev(dh), fit: "contain" } : {}), codec: "avc", bitrate: p.vb, forceTranscode: true },
+      audio: { bitrate: p.ab } });
+    if (!conv.isValid) throw new Error("noenc");
+    if (conv.discardedTracks.some(d => d.track && d.track.type === "audio" && d.reason !== "discarded_by_user")) throw new Error("noaudio"); // 音が消えるくらいなら元のまま
+    conv.onProgress = x => onp(x); await conv.execute();
+    const b = new Blob([out.target.buffer], { type: "video/mp4" }); if (b.size < f.size * .9) main = b; else why = "light";
+  } catch (e) { why = String(e && e.message || e); }
+  const thumb = await mzPoster(main || f, p);
+  return { main, thumb, why };
+}
+const MZ_WHY = { noenc: "この端末では動画を軽くできないから、元のまま保存したよ", nolib: "動画を軽くする道具を読み込めなかったよ（電波がないかも）。元のまま保存したよ", noaudio: "軽くすると音が消えちゃう端末だから、元のまま保存したよ", light: "", novideo: "" };
+function mzPaint(x) { const el = $("#mzBar"); if (!el) return; el.hidden = !mzLeft; if (!mzLeft) return;
+  el.innerHTML = `<span class="mz-spin" aria-hidden="true"></span>${mzNow === "video" ? `動画を軽くしてるよ${x != null ? ` ${Math.round(x * 100)}%` : "…"}` : "写真を軽くしてるよ…"}${mzLeft > 1 ? `<small>あと${mzLeft - 1}個</small>` : ""}`; }
+/* 1つ軽くして置き場を入れ替える。待っている間にツイートが消されたら何もしない */
+async function mzOne(k, f, quiet) {
+  const p = MZ[mzLevel()] || MZ.normal, vid = f.type.startsWith("video"), t0 = performance.now(); mzNow = vid ? "video" : "image"; mzPaint();
+  const r = vid ? await mzVideo(f, p, x => mzPaint(x)) : await mzImage(f, p);
+  if (!fileUrls.has(k)) return 0;
+  if (r.thumb) { await idb.put(k + THUMB, r.thumb); const o = fileThumbs.get(k); fileThumbs.set(k, URL.createObjectURL(r.thumb)); if (o) URL.revokeObjectURL(o); }
+  if (r.main) { await idb.put(k, r.main); fileUrls.set(k, URL.createObjectURL(r.main)); } // 前のURLは画面で使っているかもしれないので消さない
+  const c = r.main ? r.main.size : f.size; mzSum.o += f.size; mzSum.c += c; mzSum.n++;
+  if (vid && !quiet) { const s = Math.round((performance.now() - t0) / 1000); toast(r.main ? `動画を軽くしたよ（${mzMB(f.size)} → ${mzMB(r.main.size)}・${s}秒）` : MZ_WHY[r.why] || (r.why ? "動画は元のまま保存したよ" : "")); if (r.main) mzSum = { o: 0, c: 0, n: 0 }; }
+  return f.size - c;
+}
+function mzLater(k, f) {
+  if (mzLevel() === "off" || !f || f.type === "image/gif" || !/^(image|video)\//.test(f.type || "")) return;
+  mzLeft++; mzPaint();
+  mzChain = mzChain.then(() => mzOne(k, f)).catch(() => {}).then(() => { mzLeft--; mzPaint();
+    if (!mzLeft) { if (mzSum.n && mzSum.o - mzSum.c > 100e3) toast(`写真を軽くしたよ（${mzMB(mzSum.o)} → ${mzMB(mzSum.c)}）`); mzSum = { o: 0, c: 0, n: 0 }; } });
+}
+/* 設定: 軽くする強さ と「前に貼った分も軽くする」 */
+$("#optMz")?.addEventListener("change", e => { const v = e.target.value; S.opts.mz = v; save(); toast(v === "off" ? "これからは元のまま保存するよ" : `これからは「${MZ[v].name}」で軽くするよ`); mzOldInfo(); });
+$("#mzOld")?.addEventListener("click", () => mzOldRun());
+/* 設定の「データと安全」を開いたときに、いまの値と まだ軽くしていない数を出す（起動を重くしないように開いたときだけ） */
+document.addEventListener("click", e => { if (!e.target.closest('[data-cat="data"], [data-setgo^="data"]')) return; const sel = $("#optMz"); if (sel) sel.value = mzLevel(); mzOldInfo(); });
+async function mzOldList() { const m = await idb.all().catch(() => new Map()), out = [];
+  m.forEach((b, k) => { k = String(k); if (k.endsWith(THUMB) || m.has(k + THUMB) || !fileUrls.has(k) || !b || b.type === "image/gif" || !/^(image|video)\//.test(b.type || "")) return; out.push([k, b]); }); return out; }
+async function mzOldInfo() { const el = $("#mzInfo"); if (!el) return; const L = await mzOldList(); $("#mzOld").disabled = !L.length || mzLevel() === "off";
+  el.textContent = L.length ? `まだ軽くしていない写真・動画が ${L.length}個（${mzMB(L.reduce((a, [, b]) => a + b.size, 0))}）あるよ` : "前に貼った分もぜんぶ軽くしてあるよ"; }
+async function mzOldRun() { const b = $("#mzOld"), el = $("#mzInfo"), L = await mzOldList(); if (!L.length || mzLevel() === "off") return; b.disabled = true;
+  let i = 0, saved = 0; for (const [k, f] of L) { el.textContent = `軽くしてるよ… ${++i} / ${L.length}（この画面のままにしてね）`; mzLeft++; try { saved += await mzOne(k, new File([f], k, { type: f.type }), true); } catch {} mzLeft--; mzPaint(); }
+  mzSum = { o: 0, c: 0, n: 0 }; el.textContent = `できたよ！ ${mzMB(Math.max(0, saved))} 空いたよ`; toast(`前に貼った写真・動画を軽くしたよ（${mzMB(Math.max(0, saved))} 空いた）`); renderAll(); setTimeout(mzOldInfo, 4000); }
+
 const isFilePost = p => p.media && p.media.kind.startsWith("file-");
 /* 画像まとめ投稿（file-gallery）は1枚ずつ「ツイートのid~番号」で保存する */
 const fileBase = p => p.fileId || p.id; // 切り抜きツイート（N3）は元のツイートのファイルを使う
@@ -2332,10 +2552,11 @@ function createAutoplay(root) {
     const box = root ? root.getBoundingClientRect() : { top: 0, height: innerHeight };
     const cy = box.top + box.height / 2; let best = null, bd = Infinity;
     const sticky = !root && pipHold(); if (sticky) return;
+    if (root && root.closest("#cmSheet") && (document.hidden || !$("#viewer").hidden || !cmDetail)) { if (current) players.get(current)?.pause(); current = null; return; }
     /* RESUME: ページを離れている間（ほかのアプリ・別のタブ・画面オフ）は止める。戻ったら止めた位置から続ける */
     if (!root && document.hidden) { if (current) players.get(current)?.pause(); current = null; return; }
     /* v1.5.1: 全画面・縦スワイプの裏では、タイムラインの動画を動かさない */
-    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open"))) { if (current) players.get(current)?.pause(); current = null; return; }
+    if (!root && (!$("#viewer").hidden || $("#tt").classList.contains("open") || (cmDetail && !$("#cmSheet").hidden && !$("#cmSheet").classList.contains("under")))) { if (current) players.get(current)?.pause(); current = null; return; }
     if (canAutoplay()) candidates.forEach(el => { const m = players.get(el); if (m?.broken || m?.manual) return; const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - cy); if (d < bd) { bd = d; best = el; } });
     if (best !== current) { if (current) players.get(current)?.pause(); current = best; if (current) players.get(current)?.play(); }
   }
@@ -2394,6 +2615,29 @@ function wireBadges(w, getT, getDur, lim) {
     st.textContent = w.classList.contains("is-playing") ? "再生中" : "停止中";
   };
 }
+/* 動画の「見ていた位置」を覚える。全画面から戻った時も、ページを更新した後も続きから再生する
+   （投稿ごとに秒数だけ保存。新しい順に60件まで） */
+const POS_KEY = "mytl-pos";
+const posMem = (() => { try { return new Map(Object.entries(JSON.parse(localStorage.getItem(POS_KEY) || "{}"))); } catch { return new Map(); } })();
+let posDirty = false;
+function posSave() { if (!posDirty) return; posDirty = false; try { localStorage.setItem(POS_KEY, JSON.stringify(Object.fromEntries([...posMem].slice(-60)))); } catch {} }
+function posSet(id, t) { if (!id || !(t >= 0)) return; t = Math.floor(t * 10) / 10; const old = posMem.get(id); if (t > 1 && old != null && Math.abs(old - t) < 0.5) return; if (t <= 1 && old == null) return; posMem.delete(id); if (t > 1) posMem.set(id, t); posDirty = true; }
+const posGet = id => +posMem.get(id) || 0;
+/* YouTubeの動画ページのURL（t秒から） */
+const ytUrlOf = (e, t) => e.shorts ? `https://www.youtube.com/shorts/${encodeURIComponent(e.id)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}${e.list ? `&list=${encodeURIComponent(e.list)}` : ""}${t > 1 ? `&t=${Math.floor(t)}s` : ""}`;
+/* アプリの外（YouTubeなど）へ飛ぶ。スマホは同じ画面のまま移動する（新しいタブだとYouTubeアプリが開かないことがあるため）。PCは新しいタブ */
+function openOut(url) { players.forEach(o => { if (o.playing) o.pause(); }); posSave();
+  if (matchMedia("(pointer: coarse)").matches) location.href = url; else window.open(url, "_blank", "noopener"); }
+/* 指で触ったら（動かさずに離したら）すぐ飛ぶリンク。ほかのタップ処理には渡さない */
+function tapLink(el, getUrl) {
+  let t0 = null, done = 0;
+  const go = ev => { ev.preventDefault(); ev.stopPropagation(); if (Date.now() - done < 800) return; done = Date.now(); const u = getUrl(); if (el.tagName === "A") el.href = u; openOut(u); };
+  el.addEventListener("touchstart", ev => { ev.stopPropagation(); const t = ev.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  el.addEventListener("touchend", ev => { const t = ev.changedTouches[0]; if (t0 && Math.hypot(t.clientX - t0.x, t.clientY - t0.y) < 12) go(ev); t0 = null; });
+  ["pointerdown", "mousedown"].forEach(k => el.addEventListener(k, ev => ev.stopPropagation()));
+  el.addEventListener("click", go);
+}
+setInterval(posSave, 4000); addEventListener("pagehide", posSave); document.addEventListener("visibilitychange", () => { if (document.hidden) posSave(); });
 /* シークバー: ドラッグ・タップ・矢印キーで移動。範囲は 0〜表示する長さ */
 function attachSeek(w, getSpan, getT, seekTo) {
   w._span = getSpan; w._getT = getT; w._seekTo = seekTo;
@@ -2573,14 +2817,15 @@ function buildMedia(p, mode = "feed") {
   if (m.kind === "file-video" || m.kind === "url-video") {
     const w = mediaChrome(!!m.vertical); const vid = document.createElement("video");
     vid.src = m.kind === "file-video" ? (fileUrls.get(fileBase(p)) || "") : m.src;
-    vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster;
+    vid.muted = true; vid.defaultMuted = true; vid.setAttribute("muted", ""); vid.playsInline = true; vid.preload = "metadata"; vid.setAttribute("playsinline", ""); vid.setAttribute("webkit-playsinline", ""); if (m.poster) vid.poster = m.poster; else if (m.kind === "file-video" && fileThumbs.get(fileBase(p))) vid.poster = fileThumbs.get(fileBase(p));
     const dur = () => vid.duration > 0 && isFinite(vid.duration) ? vid.duration : (m.dur || 0);
     w.prepend(vid); const upd = wireBadges(w, () => vid.currentTime || 0, dur, lim);
     attachSeek(w, () => spanOf(dur(), lim), () => vid.currentTime || 0, sec => { const go = () => { try { vid.currentTime = sec; } catch {} upd(); }; if (vid.readyState >= 1) go(); else { vid.addEventListener("loadedmetadata", go, { once: true }); upd(); } });
     vid.addEventListener("loadedmetadata", () => { if (vid.videoHeight > vid.videoWidth) w.classList.add("vertical"); upd(); });
     vid.addEventListener("durationchange", upd);
-    const restart = () => { try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
-    vid.addEventListener("timeupdate", () => { if (vid.currentTime >= lim) reachedEnd(players.get(w), restart); upd(); });
+    const restart = () => { posSet(p.id, 0); try { vid.currentTime = 0; } catch {} if (players.get(w)?.playing) vid.play().catch(() => {}); };
+    const r0 = posGet(p.id); if (r0 > 1 && r0 < lim - 1) vid.addEventListener("loadedmetadata", () => { if (vid.currentTime < 0.5 && r0 < dur() - 0.5) { try { vid.currentTime = r0; } catch {} upd(); } }, { once: true });
+    vid.addEventListener("timeupdate", () => { if (vid.currentTime >= lim) reachedEnd(players.get(w), restart); else if (vid.currentTime > 1) posSet(p.id, vid.currentTime); upd(); });
     vid.addEventListener("ended", () => reachedEnd(players.get(w), restart));
     /* iPhone は「音あり」の自動再生を止めるから、まず音なしで始めて、動き出してから音を出す。
        音なしでも止められたら（省電力モードなど）、次に画面をさわったときにもう一度動かす */
@@ -2643,7 +2888,7 @@ try { (navigator.connection || {}).addEventListener?.("change", () => { updateNe
 const ytByWin = new Map();
 /* 自動再生の診断用（URLの最後に #diag） */
 const ytStat = { msg: 0, ready: 0, muted: 0, st: "-", t: 0 };
-const DIAG_BUILD = "v1.6.1";
+const DIAG_BUILD = "v1.10.0";
 /* iPhone は、動き出した YouTube に「音を出して」と言うと止めることがある。一度そうなったら、この後は音なしで動かす（スピーカーを押すと試し直す） */
 let ytMuteOnly = false;
 addEventListener("message", ev => {
@@ -2687,7 +2932,7 @@ function ytController(ifr, lim, onInfo = () => {}, onLimit = () => false, onErr 
     const now = Date.now(); if (now - lastLoop < 1500) return; lastLoop = now;
     if (onLimit()) return;
     if (ifr.dataset.pl && info.playerState === 0) { send("nextVideo"); return; }
-    send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0;
+    send("seekTo", [0, true]); send("playVideo"); info.currentTime = 0; c.onLoop?.();
   }
   ifr.addEventListener("load", () => {
     if (!ifr.src || ifr.src === "about:blank") return;
@@ -2736,6 +2981,14 @@ function ttController(ifr) {
   return { want(p) { wantPlay = p; apply(); }, sound() { apply(); } };
 }
 let xScript = null;
+/* Xの文が長いとき（だいたい5行より長い）はたたんでおく。開いたものは覚えておく */
+const xOpen = new Set();
+function xTextHTML(id, t) { const long = t.length > 140 || (t.match(/\n/g) || []).length >= 5 || t.length + (t.match(/\n/g) || []).length * 28 > 170;
+  if (!long) return `<div class="xtext">${linkify(t)}</div>`; const open = xOpen.has(id);
+  return `<div class="xtext ${open ? "" : "x-fold"}">${linkify(t)}</div><button type="button" class="x-more" data-xmore="${esc(id)}" aria-expanded="${open}">${open ? "たたむ" : "もっと見る"}</button>`; }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-xmore]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.xmore, tx = b.previousElementSibling, open = tx.classList.contains("x-fold");
+  tx.classList.toggle("x-fold", !open); b.textContent = open ? "たたむ" : "もっと見る"; b.setAttribute("aria-expanded", open); if (open) xOpen.add(id); else { xOpen.delete(id); const r = b.closest(".post")?.getBoundingClientRect(); if (r && r.top < 0) b.closest(".post").scrollIntoView({ block: "start" }); } }, true);
 function loadX() { return xScript ||= new Promise(res => { const s = document.createElement("script"); s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.onload = () => res(window.twttr); s.onerror = () => res(null); document.head.append(s); }); }
 
 /* Xの投稿の中身（文・画像・動画）を受け取る。①Xの埋め込みが使っている置き場 ②fxtwitter（URLだけ送る） の順に試す */
@@ -2756,6 +3009,12 @@ async function xFetch(user, id) {
   return null;
 }
 const xQueue = new Set(); let xTimer = 0;
+/* Xの動画が読めなかったとき: 1回だけ取り直す（URLが変わっていることがある）→ だめならXの公式の埋め込みで表示する */
+const xVidTry = new Set();
+async function xVidFail(p) { const e = p.embed; if (!e || e.kind !== "x" || e.xVidBad || xVidTry.has(p.id)) return; xVidTry.add(p.id);
+  const old = e.xm?.videos?.[0]?.src, n = await xFetch(e.user, e.id).catch(() => null);
+  if (n?.videos?.[0]?.src && n.videos[0].src !== old && !e.xRefetchAt) { e.xRefetchAt = Date.now(); e.xm = n; save(); xVidTry.delete(p.id); renderFeedKeepScroll(); return; }
+  e.xVidBad = Date.now(); save(); renderFeedKeepScroll(); toast("Xの動画を直接読めなかったから、Xのプレーヤーで表示するね"); }
 function xFetchLater(p) { const ei = p._ei, key = ei == null ? p.id : p.id + "~" + ei; if (xQueue.has(key)) return; xQueue.add(key);
   setTimeout(async () => { const q = S.posts.find(x => x.id === p.id), qe = q && (ei == null ? q.embed : q.embeds && q.embeds[ei]); if (!qe || qe.kind !== "x" || qe.xm) return; const xm = await xFetch(qe.user, qe.id); qe.xTried = Date.now();
     if (xm && (xm.text || xm.photos.length || xm.videos.length)) { qe.xm = xm; save(); clearTimeout(xTimer); xTimer = setTimeout(() => { renderFeedKeepScroll(); }, 400); } else save(); }, 50); }
@@ -2775,23 +3034,29 @@ function buildEmbed(p, mode = "feed") {
         : `https://www.youtube-nocookie.com/embed/${e.id ? encodeURIComponent(e.id) : "videoseries"}?${e.list ? `list=${encodeURIComponent(e.list)}&` : ""}enablejsapi=1&playsinline=1&rel=0&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&cc_lang_pref=none&origin=${encodeURIComponent(location.origin)}`;
       const thumb = isTT ? "" : e.id ? `<img class="yt-thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg">` : `<div class="yt-pl-ph">▤ プレイリスト</div>`;
       const plLink = !isTT && e.list ? `<a class="yt-pl" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="プレイリストをYouTubeで開く">▤ プレイリスト ↗</a>` : "";
+      /* YouTubeのサイト・アプリで開く（スマホはYouTubeアプリが入っていればアプリが開く）。押した時に見ていた秒数を付ける */
+      const ytHref = t => ytUrlOf(e, t);
+      const openLink = !isTT && e.id ? `<a class="yt-open" href="${esc(ytHref(0))}" target="_blank" rel="noopener" aria-label="YouTubeで開く">▶ YouTubeで開く ↗</a>` : "";
       // 埋め込みの上に透明な板（tap-layer）を重ねて、タップはこのアプリが受け取る。YouTube の画面には触れないので別タブは開かない
-      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${plLink}</div>${chromeHTML()}`;
+      w.innerHTML = `<div class="yt-frame">${thumb}<iframe title="${label}" tabindex="-1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe><div class="tap-layer"></div>${openLink}${plLink}</div>${chromeHTML()}`;
       if (isTT) w.classList.add("no-seek");
       const ifr = w.querySelector("iframe"); if (e.list) ifr.dataset.pl = "1";
       // 近づいたら読み込み、遠ざかったら外す（全画面表示では最初から読み込む）
-      const load = () => { if (ifr.getAttribute("src") !== src) ifr.setAttribute("src", src); w.classList.add("loaded"); };
+      const load = () => { if (!ifr.getAttribute("src")) { const r0 = isTT || e.list ? 0 : Math.floor(posGet(p.id)); ifr.setAttribute("src", r0 > 1 && r0 < lim - 1 ? `${src}&start=${r0}` : src); } w.classList.add("loaded"); };
       const unload = () => { if (ifr.getAttribute("src")) { ifr.removeAttribute("src"); try { ytByWin.delete(ifr.contentWindow); } catch {} w.classList.remove("loaded"); } };
       if (mode === "full") load(); else whenNear(w, load, unload);
       let upd = () => {};
       let pl = null;
       const ytErr = code => { if (w.querySelector(".yt-err")) return; if (pl) { pl.broken = true; pl.pause(); } feedAP.refresh();
         w.querySelector(".yt-frame").insertAdjacentHTML("beforeend", `<div class="yt-err"><b>この動画はここでは再生できないよ</b><small>${code === 100 ? "動画が消されたか、非公開になっているみたい" : "投稿した人が、ほかのサイトでの再生を止めているみたい"}</small><a href="${esc(e.url)}" target="_blank" rel="noopener">YouTubeで開く ↗</a></div>`); };
-      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => upd(), () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
+      const ctl = isTT ? ttController(ifr) : ytController(ifr, lim, () => { upd(); const t = ctl.info.currentTime; if (!e.list && t > 1) posSet(p.id, t); }, () => !!(pl && pl.onEnd && pl.onEnd()), ytErr);
       /* 端末が自動再生を止めているときは、YouTube を「タップで再生」にする: 透明な板を外して、YouTube の再生ボタンを直接押せるようにする */
       const manual = apDeviceBlocked && !isTT;
       if (manual) { w.classList.add("yt-manual"); ctl.onUserPlay = () => { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); if (pl) pl.userOn = true; w.classList.add("is-playing"); }; }
+      const yo = w.querySelector(".yt-open");
+      if (yo) tapLink(yo, () => ytHref(ctl.info?.currentTime || posGet(p.id)));
       if (!isTT) {
+        ctl.onLoop = () => posSet(p.id, 0);
         upd = wireBadges(w, () => ctl.info.currentTime || 0, () => ctl.info.duration || 0, lim); upd();
         attachSeek(w, () => spanOf(ctl.info.duration || 0, lim), () => ctl.info.currentTime || 0, sec => ctl.seek(sec));
       }
@@ -2816,15 +3081,16 @@ function buildEmbed(p, mode = "feed") {
     wrap.append(n);
     return { el: wrap, playEl: w, playable: true };
   }
-  if (e.kind === "x" && e.xm) {
+  if (e.kind === "x" && e.xm && !e.xVidBad) {
     /* Xの中身を受け取れたツイート: 画像・動画をアプリで表示（真ん中で再生・全画面・しおりも使える） */
     const xm = e.xm, med = xMediaOf(p);
     if (HOSTED && xm.videos?.length && xm.videos[0].dur == null && !e.xDur) { e.xDur = 1; xFetch(e.user, e.id).then(n => { if (n?.videos?.[0]?.dur) { e.xm = n; save(); clearTimeout(xTimer); xTimer = setTimeout(() => renderFeedKeepScroll(), 400); } }); }
     if (mode === "full" && med) return buildMedia({ ...p, media: med }, "full");
     const w = document.createElement("div"); w.className = "embed-x xm";
-    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? `<div class="xtext">${linkify(xm.text)}</div>` : ""}`;
+    w.innerHTML = `<div class="xhead"><div class="avatar" style="background:#333;width:36px;height:36px">${xm.avatar ? `<img src="${esc(xm.avatar)}" alt="" style="width:100%;height:100%;border-radius:50%">` : esc((xm.handle || e.user)[0].toUpperCase())}</div><div><b>${esc(xm.name || e.user)}</b><div style="color:var(--muted);font-size:13px">@${esc(xm.handle || e.user)}</div></div><a class="xlink" href="${esc(e.url)}" target="_blank" rel="noopener">X で見る</a></div>${xm.text ? xTextHTML(p.id, xm.text) : ""}`;
     if (!med) return { el: w, playable: false };
     const b = buildMedia({ ...p, media: med }, mode); w.append(b.el);
+    if (HOSTED && med.kind === "url-video") b.el.addEventListener("error", ev => { if (ev.target.tagName === "VIDEO" || ev.target.tagName === "SOURCE") xVidFail(p); }, true);
     return { el: w, playable: b.playable, playEl: b.playEl || b.el };
   }
   if (e.kind === "x") {
@@ -3372,9 +3638,9 @@ $("#composer").addEventListener("submit", e => {
   if (many.length > 1 && !pendingFile) { p.embed = parseUrl(many[0]); p.embeds = many.slice(1).map(parseUrl); }
   if (pendingFiles.length > 1) {
     const id = uid(); p.id = id; p.media = { kind: "file-gallery", n: pendingFiles.length, title: `画像 ${pendingFiles.length} 枚` }; const gifs = pendingFiles.map((f, i) => f.type === "image/gif" ? i : -1).filter(i => i >= 0); if (gifs.length) p.media.gifs = gifs;
-    pendingFiles.forEach((f, i) => { const k = `${id}~${i}`; fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); });
+    pendingFiles.forEach((f, i) => { const k = `${id}~${i}`; fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(k, f); });
   } else if (pendingFile) {
-    const id = uid(); fileUrls.set(id, URL.createObjectURL(pendingFile)); idb.put(id, pendingFile).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう"));
+    const id = uid(); fileUrls.set(id, URL.createObjectURL(pendingFile)); idb.put(id, pendingFile).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(id, pendingFile);
     p.id = id; p.media = { kind: pendingFile.type.startsWith("video") ? "file-video" : "file-image", title: pendingFile.name }; if (pendingFile.type === "image/gif") p.media.gif = true;
   } else if (url && !p.embed) p.embed = parseUrl(url);
   if (!p.text && !p.media && !p.embed) return;
@@ -3421,10 +3687,64 @@ function reorder(p, how) {
   const k = keyOf(p), kn = keyOf(n); p.sortAt = kn; n.sortAt = k === kn ? kn + (how === "up" ? -1 : 1) : k;
   return how === "up" ? "1つ上にしました" : "1つ下にしました";
 }
+/* ===== ツイートの拡大表示（Xのツイートの画面のように） =====
+   ツイートの埋め込み（画像・動画・リンクカード）以外のところを押すと開く。上にツイートを大きく、下にコメント（返信のツリー）。
+   下のらんからコメント・返信。画像・動画を押すと全画面。「←」かブラウザの戻るで元の位置へ */
+let cmDetail = false, detailHist = false;
+let detailAuto = null; /* 拡大表示の中の自動再生（スクロールする箱が基準） */
+const detailAP = { observe(el) { (detailAuto ||= createAutoplay($("#cmSheet .share-card"))).observe(el); }, unobserve() {}, reset() { detailAuto?.reset(); }, refresh() { detailAuto?.refresh(); } };
+function detailTap(e) {
+  const pe = e.target.closest?.(".post"); if (!pe || !pe.closest("#feed, #feed2")) return false;
+  if (document.body.classList.contains("picking") || pe.querySelector(".edit-box")) return false;
+  if (e.target.closest("[data-act], a, button, input, select, textarea, label, .slot, .menu, .quote, [data-qt], .ulink, .media, iframe")) return false;
+  if (String(getSelection && getSelection() || "").trim()) return false; /* 文字を選んでいるとき */
+  openDetail(pe.dataset.id); return true;
+}
+function paintDetailPost(p, force) {
+  const box = $("#cmTarget"); if (!force && box.firstElementChild?.dataset?.id === p.id) return;
+  [...players.keys()].forEach(k => { if (box.contains(k)) { players.get(k).pause(); players.delete(k); } });
+  detailAP.reset(); box.innerHTML = ""; const el = postCard(p, detailAP); el.classList.add("detail-post"); box.append(el);
+  setTimeout(() => detailAP.refresh(), 60);
+}
+function openDetail(id) {
+  const p = S.posts.find(x => x.id === id); if (!p) return; closeMenus();
+  if (cmId !== id) { cmReply = null; cmOpen.clear(); }
+  cmDetail = true; cmId = id; $("#cmSheet").classList.add("detail"); $("#cmTitle").textContent = "ツイート";
+  paintDetailPost(p, true); renderComments(); $("#cmSheet").hidden = false; document.body.classList.add("sheet-open");
+  $("#cmSheet .share-card").scrollTop = 0; feedAP.refresh();
+  try { history.pushState({ mytlDetail: id }, ""); detailHist = true; } catch {}
+}
+function closeDetailPart() {
+  cmDetail = false; const box = $("#cmTarget"); detailAP.reset();
+  [...players.keys()].forEach(k => { if (box.contains(k)) { players.get(k).pause(); players.delete(k); } }); box.innerHTML = "";
+  $("#cmSheet").classList.remove("detail", "under"); $("#cmTitle").textContent = "コメント";
+  if (detailHist) { detailHist = false; try { if (history.state && history.state.mytlDetail) history.back(); } catch {} }
+  setTimeout(() => feedAP.refresh(), 0);
+}
+addEventListener("popstate", () => { if (cmDetail) { detailHist = false; closeComments(); } });
+document.addEventListener("visibilitychange", () => { if (cmDetail) detailAP.refresh(); });
+$("#cmBack").addEventListener("click", () => closeComments());
+/* 拡大表示の中のツイートの操作 */
+$("#cmTarget").addEventListener("click", e => {
+  if (!cmDetail) return; const pe = e.target.closest(".post"); if (!pe) return; const id = pe.dataset.id, p = S.posts.find(x => x.id === id); if (!p) return;
+  if (e.target.closest(".ftools")) return;
+  if (e.target.closest('[data-act="comment"]')) { e.stopPropagation(); $("#cmText").focus(); return; }
+  /* 画像・動画を押したら全画面（拡大表示は全画面の下に回る） */
+  const m = e.target.closest(".media, .slot img");
+  if (m && !e.target.closest("button, a, .seek, .vol, [data-snd], .yt-open, .yt-pl") && hasViewable(p)) { e.stopPropagation(); e.preventDefault();
+    $("#cmSheet").classList.add("under"); detailAP.refresh(); openViewer(id); if (vList[vIdx]?.id !== id) { vList = [p]; vIdx = 0; vSub = 0; vRender(); } return; }
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "edit") { closeMenus(); closeComments(); startEdit(p); e.stopPropagation(); return; }
+  if (act === "full") { e.stopPropagation(); $("#cmSheet").classList.add("under"); detailAP.refresh(); openViewer(id); if (vList[vIdx]?.id !== id) { vList = [p]; vIdx = 0; vSub = 0; vRender(); } return; }
+  feedClick(e);
+  if (act && !["order", "comment", "like", "bm", "share", "views", "top"].includes(act)) setTimeout(() => { if (!cmDetail) return; const q = S.posts.find(x => x.id === id); if (!q) closeComments(); else paintDetailPost(q, true); }, 0);
+});
+$("#cmTarget").addEventListener("change", e => { if (cmDetail) { feedChange(e); setTimeout(() => { if (cmDetail) { const q = S.posts.find(x => x.id === cmId); if (q) paintDetailPost(q, true); } }, 0); } });
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
 document.addEventListener("click", e => { if (!e.target.closest(".order-wrap")) closeMenus(); });
 function feedClick(e) {
   if (e.target.closest(".ftools")) return;
+  if (detailTap(e)) return;
   if (e.target.matches(".media img") && e.target.closest(".more-embed")) return;
   if (e.target.matches(".media img")) { openViewer(e.target.closest(".post").dataset.id); return; }
   const btn = e.target.closest("[data-act]"); if (!btn || !btn.closest(".post")) return; const id = btn.closest(".post").dataset.id; const p = S.posts.find(x => x.id === id);
@@ -3444,25 +3764,14 @@ function feedClick(e) {
     const open = btn.parentElement.querySelector(".menu"); closeMenus(); if (open) return;
     const list = postsOf(p.tl), i = list.indexOf(p);
     btn.insertAdjacentHTML("afterend", `<div class="menu" role="menu">
-      <button data-act="top" role="menuitem" ${i === 0 && !p.reposted ? "" : ""}><svg class="i"><use href="#i-repost"/></svg>リツイートして一番上へ</button>
-      <button data-act="up" role="menuitem" ${i === 0 ? "disabled" : ""}><svg class="i"><use href="#i-up"/></svg>1つ上へ</button>
-      <button data-act="down" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-down"/></svg>1つ下へ</button>
-      <button data-act="bottom" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-bottom"/></svg>一番下へ</button>
-      <hr>
       <button data-act="pin" role="menuitem"><svg class="i"><use href="#i-pin"/></svg>${p.pinned ? "固定を外す" : "一番上に固定"}</button>
       <button data-act="edit" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文を編集</button>
-      ${p.text ? `<button data-act="copytext" role="menuitem"><svg class="i"><use href="#i-edit"/></svg>文をコピー</button>` : ""}
-      ${p.embed && p.embed.url ? `<button data-act="copy" role="menuitem"><svg class="i"><use href="#i-copy"/></svg>リンクをコピー</button>` : ""}
-      <button data-act="pick" role="menuitem"><svg class="i"><use href="#i-select"/></svg>まとめて選ぶ</button>
-      <button data-act="shot" role="menuitem"><svg class="i"><use href="#i-photo"/></svg>画像で保存</button>
-      ${p.embed && p.embed.url ? `<a role="menuitem" class="menu-a" href="${esc(p.embed.url)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-link"/></svg>元のページを開く</a>` : ""}
-      <label class="menu-move"><svg class="i"><use href="#i-move"/></svg>移動<select data-act="move" aria-label="移動先">${orderedTLs().map(x => `<option value="${x.id}" ${x.id === p.tl ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <button data-act="bottom" role="menuitem" ${i === list.length - 1 ? "disabled" : ""}><svg class="i"><use href="#i-bottom"/></svg>一番下へ</button>
       <hr>
       <div class="menu-sub"><svg class="i"><use href="#i-snooze"/></svg>あとでまた見る</div>
       <div class="menu-row">${[[1, "明日"], [3, "3日後"], [7, "1週間後"]].map(([d, l]) => `<button data-act="snooze" data-d="${d}">${l}</button>`).join("")}</div>
       <div class="menu-sub"><svg class="i"><use href="#i-label"/></svg>色ラベル</div>
-      <div class="menu-row lbls">${Object.keys(LABEL_C).map(c => `<button data-act="label" data-c="${c}" class="lbl-pick ${p.label === c ? "on" : ""}" style="--c:${LABEL_C[c]}" aria-label="${LABEL_N[c]}"></button>`).join("")}<button data-act="label" data-c="" class="lbl-none" aria-label="ラベルを外す">なし</button></div>
-      <hr><button data-act="del" role="menuitem" class="menu-del"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱へ</button></div>`);
+      <div class="menu-row lbls">${Object.keys(LABEL_C).map(c => `<button data-act="label" data-c="${c}" class="lbl-pick ${p.label === c ? "on" : ""}" style="--c:${LABEL_C[c]}" aria-label="${LABEL_N[c]}"></button>`).join("")}<button data-act="label" data-c="" class="lbl-none" aria-label="ラベルを外す">なし</button></div></div>`);
     return;
   }
   if (["top", "up", "down", "bottom"].includes(act)) {
@@ -4043,8 +4352,36 @@ function maybeHomeHint() { const ios = /iP(hone|ad|od)/.test(navigator.userAgent
 /* K6 自動バックアップのお知らせ: 共有してから7日たったら声をかける */
 const WEEK = 7 * 864e5;
 /* 版番号と「新しくなったこと」 */
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.10.0";
 const NEWS = [
+  ["1.10.0", "2026-12-07", "貼った写真・動画を軽く・長文でも投稿しやすく", [
+    "端末から貼った写真や動画を、ツイートしたあと裏で軽くして保存するようにしたよ。写真は1600pxのWebP、動画は720pのMP4になって、だいたい5〜10分の1の大きさになるの",
+    "グリッド表示や動画の表紙には、小さい見本の画像を使うから、パッと出るよ",
+    "設定 → データと安全 →「貼った写真・動画を軽くする」で強さを選んだり、前に貼った分もまとめて軽くできるよ",
+    "スマホで長い文やURLをたくさん貼ったとき、「ツイート」ボタンが画面の外に出て押せなかったのを直したよ。書く画面の上にも「×」と「ツイート」を置いたから、いつでもすぐ投稿できるよ"
+  ]],
+  ["1.9.1", "2026-12-04", "長押しでまとめて整理", [
+    "⋯のメニューで押した所と違うボタンが反応することがあったのを直したよ。メニューは「一番上に固定・文を編集・一番下へ」と、あとでまた見る・色ラベルだけにすっきりさせたの",
+    "ツイートを長押し（PCは右クリック）すると「まとめて選ぶ・移動・ゴミ箱へ」が出るよ。文をコピー・画像で保存などもここにあるよ",
+    "まとめて選んだら、選んだツイートを長押しで持ち上げて上下に動かすと並べ替え。下の「ゴミ箱」「移動」「共有」に落とすとまとめて操作できるよ（移動は確認してから、共有はURLをひとまとめに）",
+    "Xから持ってきたツイートの文が長いときは5行でたたんで、「もっと見る」で全部見られるよ（拡大表示では最初から全部）",
+    "Xの動画が読めなかったときは、もう一度取り直して、それでもだめならXのプレーヤーで表示するよ"
+  ]],
+  ["1.9.0", "2026-12-04", "ツイートを大きく見る", [
+    "ツイートの文や名前のところを押すと、Xみたいにそのツイートだけを大きく出す画面になったよ。下にコメントが返信のツリーで並んで、スクロールで見られるの。いちばん下のらんからコメント・返信も書けるよ",
+    "その画面でも動画は自動で再生されるよ。画像・動画を押すと全画面で、閉じると見ていた位置から続き",
+    "左上の「←」かスマホの戻るで、タイムラインの元の位置に戻るよ"
+  ]],
+  ["1.8.3", "2026-12-04", "全画面の操作をラクに", [
+    "スマホでも「YouTubeで開く」でちゃんとYouTubeに飛べるようにしたよ。全画面では下の操作の列にあるYouTubeマークから飛べるよ",
+    "全画面の動画は、動画の絵の上をタップした時だけ止まるようにしたよ。上下の黒いところをタップすると、止めずにまわりの表示が消える（もう一度で出る）よ"
+  ]],
+  ["1.8.2", "2026-12-04", "YouTubeで開く", [
+    "YouTubeの動画の右上に「YouTubeで開く」を付けたよ。見ていたところから、YouTubeのサイトやアプリで続きが見られるよ"
+  ]],
+  ["1.8.1", "2026-12-04", "動画を続きから", [
+    "全画面から戻った時やページを更新した後も、動画を見ていたところから再生するようにしたよ"
+  ]],
   ["1.8.0", "2026-12-04", "軽く・たくさん保存できるように", [
     "ほかのアプリや別のタブに移ると、タイムラインの動画はその位置で止まって、戻ってきたら続きから流れるようにしたよ。全画面からタイムラインに戻ったときも、全画面で見ていたところから続くよ",
     "ツイートが何百件あっても重くならないように、最初は少しだけ表示して、下へ進むと続きを足していくようにしたよ",
@@ -4254,7 +4591,7 @@ async function makeBackup(pw) {
   for (const [k, blob] of files) { if (!(blob instanceof Blob)) continue; i++;
     if (key) { bkProg(`パスワードをかけてるよ… ${i} / ${files.size}`); const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await blob.arrayBuffer())); parts.push(ct); head.files.push({ k: String(k), type: blob.type, size: ct.byteLength, iv: b64u(iv) }); }
     else { parts.push(blob); head.files.push({ k: String(k), type: blob.type, size: blob.size }); } }
-  head.count.files = head.files.length;
+  head.count.files = head.files.filter(x => !String(x.k).endsWith("#s")).length;
   const hj = new TextEncoder().encode(JSON.stringify(head));
   return { blob: new Blob([BK_MAGIC + String(hj.byteLength).padStart(10, "0"), hj, ...parts], { type: "application/octet-stream" }), head };
 }
@@ -4723,6 +5060,109 @@ $("#trEmpty").addEventListener("click", e => {
   forgetFiles(S.trash.map(x => x.p)); S.trash = []; save(); renderTrash(); toast("ゴミ箱を空にしたよ");
 });
 
+/* v1.9.1 ツイートの長押しメニュー（PCは右クリック）: まとめて選ぶ・移動・ゴミ箱へ */
+const postUrls = p => [...new Set([p.embed && p.embed.url, p.media && p.media.url, ...((p.text || "").match(/https?:\/\/[^\s<>"'）」]+/g) || [])].filter(Boolean))];
+function lpMenu(p, x, y) {
+  document.getElementById("lpPop")?.remove(); closeMenus(); const phone = matchMedia("(max-width:640px)").matches, url = p.embed && p.embed.url;
+  const el = document.createElement("div"); el.id = "lpPop"; el.className = "rt-pop lp-pop" + (phone ? " sheet" : "");
+  el.innerHTML = `<div class="rt-card" role="menu" aria-label="ツイートの操作">
+    <button type="button" data-lp="pick" role="menuitem"><svg class="i"><use href="#i-select"/></svg>まとめて選ぶ</button>
+    <button type="button" data-lp="move" role="menuitem"><svg class="i"><use href="#i-move"/></svg>移動</button>
+    <button type="button" data-lp="del" role="menuitem" class="danger"><svg class="i"><use href="#i-trash"/></svg>ゴミ箱へ</button>
+    <hr>
+    ${p.text ? `<button type="button" data-lp="copytext" role="menuitem" class="sub"><svg class="i"><use href="#i-copy"/></svg>文をコピー</button>` : ""}
+    ${url ? `<button type="button" data-lp="copy" role="menuitem" class="sub"><svg class="i"><use href="#i-link"/></svg>リンクをコピー</button>` : ""}
+    <button type="button" data-lp="shot" role="menuitem" class="sub"><svg class="i"><use href="#i-photo"/></svg>画像で保存</button>
+    ${url ? `<a role="menuitem" class="sub" href="${esc(url)}" target="_blank" rel="noopener" data-lp="open"><svg class="i"><use href="#i-share"/></svg>元のページを開く</a>` : ""}
+    ${phone ? `<button type="button" class="rt-x" data-lp="x">やめる</button>` : ""}</div>`;
+  document.body.append(el); const card = el.firstElementChild; haptic("tick");
+  if (!phone) { const h = card.offsetHeight, w = card.offsetWidth; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px"; }
+  else if (!reduceMotion()) card.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.3,1)" });
+  const close = () => { el.remove(); document.removeEventListener("keydown", esc_); }, esc_ = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  const t0 = Date.now(); /* 指を離したときのクリックで、開いてすぐ閉じないように */
+  el.addEventListener("click", e => { if (e.isTrusted && Date.now() - t0 < 400) { e.preventDefault(); return; } const b = e.target.closest("[data-lp]"); if (!b) { if (e.target === el) close(); return; }
+    const k = b.dataset.lp; if (k === "open") { setTimeout(close, 0); return; } e.preventDefault(); close();
+    if (k === "pick") startPick(p.id);
+    else if (k === "move") pkMoveChooser([p]);
+    else if (k === "del") trashPosts([p]);
+    else if (k === "copytext") copyText(p.text || "", "文をコピーしたよ");
+    else if (k === "copy") copyText(url);
+    else if (k === "shot") saveShot(p); });
+}
+document.addEventListener("contextmenu", e => { const c = e.target.closest?.("#feed .post"); if (!c || document.body.classList.contains("picking") || swipeArmed || e.target.closest("a, input, textarea, select, .media, .edit-box")) return;
+  if (String(getSelection() || "").trim()) return; /* 文を選んでいるときはブラウザのメニュー */
+  const p = S.posts.find(x => x.id === c.dataset.id); if (!p) return; e.preventDefault(); lpMenu(p, e.clientX, e.clientY); });
+/* 移動先を選ぶ → 確認 → 移動 */
+function pkMoveChooser(list, after) {
+  list = list || S.posts.filter(p => picked.has(p.id)); if (!list.length) return toast("ツイートを押して選んでね");
+  const cur = new Set(list.map(p => p.tl));
+  hub.open("どのタイムラインへ移動する？", `<div class="pk-tls">${orderedTLs().map(t => `<button type="button" class="pk-tl" data-to="${t.id}" ${cur.size === 1 && cur.has(t.id) ? "disabled" : ""}>${tlAvatar(t, "mini-av")}<b>${esc(t.name)}</b><small>${cur.size === 1 && cur.has(t.id) ? "いまここ" : S.posts.filter(p => p.tl === t.id).length + "件"}</small></button>`).join("")}</div>`, b => {
+    b.querySelectorAll("[data-to]").forEach(x => x.addEventListener("click", () => { const t = tlById(x.dataset.to); if (!t) return;
+      hub.open("移動する？", `<div class="fd-box"><p style="margin:0">${list.length === 1 ? "このツイート" : `選んだ ${list.length} 件のツイート`}を「${esc(t.name)}」へ移動するよ。</p>
+        <div style="display:flex;gap:8px"><button type="button" class="btn-accent" id="pkMvOk">移動する</button><button type="button" class="btn-ghost sm" id="pkMvNo">やめる</button></div></div>`, c => {
+        c.querySelector("#pkMvNo").addEventListener("click", () => hub.close());
+        c.querySelector("#pkMvOk").addEventListener("click", () => { hub.close(); const from = list.map(p => [p, p.tl]); list.forEach(p => p.tl = t.id);
+          if (document.body.classList.contains("picking")) endPick(); save(); renderTabs(); renderFeedKeepScroll(); haptic("repost");
+          toast(`${list.length}件を「${t.name}」へ移動したよ`, () => { from.forEach(([p, tl]) => p.tl = tl); save(); renderTabs(); renderFeedKeepScroll(); }); after && after(); }); }); })); });
+}
+/* 選んだツイートのURLをまとめて共有 */
+function pkShare() {
+  const list = curPosts().filter(p => picked.has(p.id)); if (!list.length) return toast("ツイートを押して選んでね");
+  const urls = [...new Set(list.flatMap(postUrls))]; if (!urls.length) return toast("選んだツイートに共有できるURLがないよ");
+  const text = urls.join("\n");
+  if (navigator.share) navigator.share({ text }).then(() => endPick(), () => {}); else { copyText(text, `${urls.length}件のURLをまとめてコピーしたよ`); endPick(); }
+}
+/* 選んだツイートを、落とした場所へ並べ替え */
+function pkReorder(drop) {
+  if (mixOn()) return toast("グループをまとめて表示しているときは並べ替えできないよ。タイムラインを1つ開いてね");
+  const so = sortOf(S.active); if (so.k !== "own" || so.asc) return toast("並べ替えは、並び順が「自分で並べた順」のときにできるよ");
+  const list = postsOf(S.active), sel = list.filter(p => picked.has(p.id)); if (!sel.length || picked.has(drop.id)) return;
+  const rest = list.filter(p => !picked.has(p.id)); let i = rest.findIndex(p => p.id === drop.id); if (i < 0) return; if (drop.after) i++;
+  const above = rest[i - 1], below = rest[i], undo = list.map(p => [p, p.sortAt, p.pinned]);
+  const pin = !!(above || below) && (above ? !!above.pinned : true) && (below ? !!below.pinned : true);
+  sel.forEach(p => { if (pin) p.pinned = true; else delete p.pinned; });
+  const hi = above ? keyOf(above) : below ? keyOf(below) + (sel.length + 1) * 1000 : Date.now(), lo = below ? keyOf(below) : hi - (sel.length + 1) * 1000;
+  if (hi - lo > 1e-3 * (sel.length + 1)) { const st = (hi - lo) / (sel.length + 1); sel.forEach((p, j) => p.sortAt = hi - st * (j + 1)); }
+  else { let k = Math.max(Date.now(), keyOf(list[0]) + 1); [...rest.slice(0, i), ...sel, ...rest.slice(i)].forEach(p => { p.sortAt = k; k -= 1000; }); }
+  save(); renderFeedKeepScroll(); haptic("repost");
+  toast(`${sel.length}件を並べ替えたよ`, () => { undo.forEach(([p, k, pn]) => { if (k === undefined) delete p.sortAt; else p.sortAt = k; if (pn) p.pinned = pn; else delete p.pinned; }); save(); renderFeedKeepScroll(); });
+}
+/* 選ぶモードで、ツイートを長押しして持ち上げて動かす */
+let pkDragEnd = 0;
+(() => { let d = null;
+  function move(x, y) { d.x = x; d.y = y; d.g.style.transform = `translate(${x}px,${y}px)`;
+    document.querySelectorAll(".pk-zone.over").forEach(z => z.classList.remove("over"));
+    const els = document.elementsFromPoint(x, y).filter(e => !e.closest(".toast, .pk-ghost, .pk-line")), z = els.map(e => e.closest(".pk-zone")).find(Boolean) || null; d.zone = z; d.drop = null; d.line.hidden = true;
+    if (z) { z.classList.add("over"); return; }
+    if (els[0] && els[0].closest("#bulkBar")) return;
+    const pc = els.map(e => e.closest("#feed .post")).find(Boolean); if (!pc || picked.has(pc.dataset.id)) return;
+    const r = pc.getBoundingClientRect(), after = y > r.top + r.height / 2, fr = $("#feed").getBoundingClientRect();
+    d.drop = { id: pc.dataset.id, after }; d.line.hidden = false; d.line.style.left = fr.left + 8 + "px"; d.line.style.width = fr.width - 16 + "px"; d.line.style.top = (after ? r.bottom : r.top) - 2 + "px"; }
+  function auto() { if (!d || !d.on) return; const top = 70, bar = $("#bulkBar").getBoundingClientRect().top;
+    if (d.y < top) scrollBy(0, -Math.ceil((top - d.y) / 5)); else if (d.y > bar - 60 && d.y < bar) scrollBy(0, Math.ceil((d.y - bar + 60) / 5));
+    move(d.x, d.y); d.raf = requestAnimationFrame(auto); }
+  function lift() { if (!d) return; d.on = true; if (!picked.has(d.id)) { picked.add(d.id); paintPicked(); }
+    document.body.classList.add("pk-dragging"); try { getSelection().removeAllRanges(); } catch {}
+    const first = curPosts().find(p => picked.has(p.id)), nm = first ? (first.text || (first.embed && (first.embed.title || first.embed.url)) || "画像・動画").replace(/\s+/g, " ").slice(0, 24) : "";
+    d.g = document.createElement("div"); d.g.className = "pk-ghost"; d.g.innerHTML = `${picked.size}件のツイート<small>${esc(nm)}${picked.size > 1 ? " ほか" : ""}</small>`; document.body.append(d.g);
+    d.line = document.createElement("div"); d.line.className = "pk-line"; d.line.hidden = true; document.body.append(d.line);
+    haptic("tick"); move(d.x, d.y); d.raf = requestAnimationFrame(auto); }
+  function end(ok) { if (!d) return; clearTimeout(d.t); cancelAnimationFrame(d.raf); const was = d; d = null; if (!was.on) return;
+    pkDragEnd = Date.now(); document.body.classList.remove("pk-dragging"); was.g.remove(); was.line.remove(); document.querySelectorAll(".pk-zone.over").forEach(z => z.classList.remove("over"));
+    if (!ok) return;
+    if (was.zone) { const k = was.zone.dataset.zone; if (k === "trash") { const list = S.posts.filter(p => picked.has(p.id)); endPick(); trashPosts(list); } else if (k === "move") pkMoveChooser(); else if (k === "share") pkShare(); }
+    else if (was.drop) pkReorder(was.drop); }
+  document.addEventListener("pointerdown", e => { if (e.button > 0 || !document.body.classList.contains("picking")) return;
+    const card = e.target.closest?.("#feed .post"); if (!card || e.target.closest("input, select, textarea")) return;
+    d = { id: card.dataset.id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false }; d.t = setTimeout(lift, 320); }, true);
+  addEventListener("pointermove", e => { if (!d) return; if (!d.on) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 10) { clearTimeout(d.t); d = null; } return; } move(e.clientX, e.clientY); }, true);
+  addEventListener("pointerup", () => end(true), true); addEventListener("pointercancel", () => end(d && d.on), true);
+  document.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+  addEventListener("click", e => { if (Date.now() - pkDragEnd < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", e => { if (document.body.classList.contains("picking") && e.target.closest?.("#feed .post")) e.preventDefault(); });
+})();
+
 /* K10 まとめて操作: 選ぶモードではツイートを押すと選択/解除 */
 const picked = new Set();
 function startPick(id) {
@@ -4739,6 +5179,7 @@ document.addEventListener("click", e => {
 }, true);
 $("#bulkAll").addEventListener("click", () => { document.querySelectorAll("#feed .post").forEach(el => picked.add(el.dataset.id)); document.querySelectorAll("#feed .grid-tile").forEach(el => picked.add(el.dataset.gopen)); paintPicked(); });
 $("#bulkDone").addEventListener("click", endPick);
+$("#bulkMoveBtn").addEventListener("click", () => pkMoveChooser()); $("#bulkShare").addEventListener("click", pkShare);
 $("#bulkDel").addEventListener("click", () => { if (!picked.size) return toast("ツイートを押して選んでね"); const list = S.posts.filter(p => picked.has(p.id)); endPick(); trashPosts(list); });
 $("#bulkMove").addEventListener("change", e => {
   const to = e.target.value; if (!to) return; if (!picked.size) { e.target.value = ""; return toast("ツイートを押して選んでね"); }
@@ -4903,9 +5344,10 @@ function gridOffForPost() { if (!S.opts.grid) return ""; S.opts.grid = false; re
 function setGrid(on) { if (!!S.opts.grid === on) return; S.opts.grid = on; save(); const y = scrollY; renderFeed(); if (!reduceMotion()) $("#feed").animate([{ opacity: .3, transform: `scale(${on ? 1.06 : .94})` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" }); scrollTo(0, on ? 0 : y); toast(on ? "グリッド表示にしたよ（広げると戻るよ）" : "いつもの表示に戻したよ"); }
 function thumbOf(p) {
   const m = p.media, e = p.embed;
-  if (m) { if (m.kind === "sample-image") return { src: getImg(m.seed, m.title, m.vertical) }; if (m.kind === "file-image") return { src: fileUrls.get(fileBase(p)) };
-    if (m.kind === "file-gallery") return { src: fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
+  if (m) { if (m.kind === "sample-image") return { src: getImg(m.seed, m.title, m.vertical) }; if (m.kind === "file-image") return { src: fileThumbs.get(fileBase(p)) || fileUrls.get(fileBase(p)) };
+    if (m.kind === "file-gallery") return { src: fileThumbs.get(`${fileBase(p)}~0`) || fileUrls.get(`${fileBase(p)}~0`), n: m.n }; if (m.kind === "url-image") return { src: m.src };
     if (m.kind === "sample-video") { const v = makeFakeVideo(m.seed, m.vertical, m.title, 10); return { canvas: v.el, video: true }; }
+    if (m.kind === "file-video" && fileThumbs.get(fileBase(p))) return { src: fileThumbs.get(fileBase(p)), video: true };
     if (m.kind === "file-video" || m.kind === "url-video") return { vsrc: m.kind === "file-video" ? fileUrls.get(fileBase(p)) : m.src, video: true }; }
   if (e && e.kind === "youtube" && !e.id) return { label: "プレイリスト", video: true };
   if (e && e.kind === "youtube") return HOSTED ? { src: `https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg`, video: true } : { label: e.shorts ? "Shorts" : "YouTube", video: true };
@@ -5530,17 +5972,17 @@ function toLater(p, quiet) {
 }
 (() => { let st = null;
   const clean = () => { if (!st) return; const c = st.card; c.classList.remove("sw-armed", "sw-l", "sw-r"); c.style.removeProperty("--sx"); c.querySelectorAll(".sw-hint").forEach(h => h.remove()); clearTimeout(st.t); document.body.classList.remove("no-select"); st = null; setTimeout(() => { swipeArmed = false; }, 60); };
-  document.addEventListener("pointerdown", e => { if (e.button > 0) return; const card = e.target.closest?.("#feed .post"); if (!card || document.body.classList.contains("picking") || e.target.closest(".media, button, a, select, input, textarea, label, .vol, .seek, .tag, .tl-av, .stcard, .linkcard, .post-text, .xtext")) return; /* 本文は長押しで文字を選べるように */
-    st = { card, x0: e.clientX, y0: e.clientY, armed: false, dx: 0 };
+  document.addEventListener("pointerdown", e => { if (e.button > 0) return; const card = e.target.closest?.("#feed .post"); if (!card || document.body.classList.contains("picking") || e.target.closest(".media, button, a, select, input, textarea, label, .vol, .seek, .tag, .tl-av, .stcard, .linkcard, .edit-box") || (e.pointerType === "mouse" && e.target.closest(".post-text, .xtext"))) return; /* PCのマウスは文を選べるように（PCは右クリックでメニュー） */
+    st = { card, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, armed: false, dx: 0 };
     st.t = setTimeout(() => { if (!st) return; st.armed = true; swipeArmed = true; document.body.classList.add("no-select"); try { getSelection().removeAllRanges(); } catch {} const p = S.posts.find(x => x.id === card.dataset.id), inLater = p && p.tl === findLater().id;
       card.classList.add("sw-armed"); card.insertAdjacentHTML("afterbegin", `<div class="sw-hint l"><span>${inLater ? "" : "⏰ あとで見る"}</span></div><div class="sw-hint r"><span>🗑 ゴミ箱</span></div>`); haptic("tick"); }, 280); }, true);
-  addEventListener("pointermove", e => { if (!st) return; const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+  addEventListener("pointermove", e => { if (!st) return; const dx = e.clientX - st.x0, dy = e.clientY - st.y0; st.lx = e.clientX; st.ly = e.clientY;
     if (!st.armed) { if (Math.hypot(dx, dy) > 10) { clearTimeout(st.t); st = null; } return; }
     const p = S.posts.find(x => x.id === st.card.dataset.id), inLater = p && p.tl === findLater().id; st.dx = inLater ? Math.min(0, dx) : dx;
     st.card.style.setProperty("--sx", st.dx + "px"); st.card.classList.toggle("sw-l", st.dx > 90); st.card.classList.toggle("sw-r", st.dx < -90); }, true);
   const up = () => { if (!st) return; if (!st.armed) { clearTimeout(st.t); st = null; return; }
-    const card = st.card, dx = st.dx, p = S.posts.find(x => x.id === card.dataset.id); card._swiped = Date.now(); clean(); if (!p) return;
-    if (dx < -90) trashPosts([p]); else if (dx > 90) toLater(p); };
+    const card = st.card, dx = st.dx, lx = st.lx, ly = st.ly, p = S.posts.find(x => x.id === card.dataset.id); card._swiped = Date.now(); clean(); if (!p) return;
+    if (dx < -90) trashPosts([p]); else if (dx > 90) toLater(p); else if (Math.abs(dx) < 14) lpMenu(p, lx, ly); };
   addEventListener("pointerup", up, true); addEventListener("pointercancel", () => { if (st && !st.armed) { clearTimeout(st.t); st = null; } else up(); }, true);
   document.addEventListener("touchmove", e => { if (swipeArmed && st && st.armed) e.preventDefault(); }, { passive: false });
   document.addEventListener("click", e => { const c = e.target.closest?.("#feed .post"); if (c && c._swiped && Date.now() - c._swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -5840,7 +6282,7 @@ const SET_CATS = [
   ["play", "▶", "再生と音", [["自動再生", ["optAuto", "wifiRow", "strictRow", "netNote", "optLazy", "optPreview", "previewCustomRow"]], ["画像", ["optSlide", "slideSecRow"]], ["全画面と小窓", ["optFullEnd", "optResume", "optPip"]], ["音", ["optSound", "optVol"]]]],
   ["move", "✨", "動き", [["動きの強さ", ["optMotion", "optBounce", "optCalm"]], ["ポップアップ", ["optPopWay", "optPopSpeed"]], ["さわったとき", ["optVibe", "optSfx", "optOneHand"]], ["振る・傾ける", ["optShake", "optShakeScope", "optTilt"]], ["季節と時間", ["optAmb", "optTod"]]]],
   ["tl", "☰", "タイムライン", [["開いたとき", ["optStart"]], ["表示", ["optCenter", "splitRow"]], ["自動振り分け", ["@自動振り分け"]], ["見られなくなった投稿", ["@見られなくなった投稿"]], ["貼れるURL", ["@貼れるURL"]]]],
-  ["data", "⛨", "データと安全", [["バックアップ", ["@バックアップ"]], ["データ", ["@データ"]], ["シークレット", ["@シークレット"]]]],
+  ["data", "⛨", "データと安全", [["バックアップ", ["@バックアップ"]], ["データ", ["@データ"]], ["写真・動画を軽くする", ["@貼った写真・動画を軽くする"]], ["シークレット", ["@シークレット"]]]],
 ];
 let setPage = "";
 function setExtras() {
@@ -6251,7 +6693,7 @@ $("#optStealth").addEventListener("change", e => { S.opts.secretStealth = e.targ
 const GUIDE = [
   ["▶", "真ん中の動画だけ動くよ", "スクロールして画面の真ん中に来た動画だけが自動で再生されるの。タップで一時停止、長押しで2倍速、長押しのまま下にずらすと2倍速のまま固定だよ"],
   ["⇆", "左右でタイムラインを切り替え", "スマホは左右にスワイプ、PCはトラックパッドの横スクロールか ← → キー。タブを長押しして別のタブに重ねるとグループにまとまるよ。シークレットで隠したりもできるよ"],
-  ["⋯", "ツイートの整理", "右上の ⋯ ボタンから、固定・編集・あとでまた見る・色ラベル・まとめて選ぶ・画像で保存ができるよ。消したツイートは30日間ゴミ箱に残るの"],
+  ["⋯", "ツイートの整理", "右上の ⋯ ボタンから、固定・編集・一番下へ・あとでまた見る・色ラベル。ツイートを長押し（PCは右クリック）すると、まとめて選ぶ・移動・ゴミ箱へ。まとめて選んだら、長押しで持ち上げて並べ替えたり、下のゴミ箱・移動・共有に落とせるよ。消したツイートは30日間ゴミ箱に残るの"],
   ["⛨", "データはこの端末の中", "ツイートはこのブラウザだけに保存されるよ。ブラウザのデータを消すと一緒に消えちゃうから、ときどき「ファイルで保存」でバックアップしてね。やり方は、左上のアイコン →「データの守り方」にまとめてあるよ"],
 ];
 let gIdx = 0;
@@ -6292,11 +6734,13 @@ function cmPeek(p) {
 function refreshPostComments(p) {
   const card = feedCard(p.id);
   if (card) { card.querySelector(".act.cm").outerHTML = cmBtn(p); card.querySelector(".cm-peek").innerHTML = cmPeek(p); }
+  const dc = document.querySelector(`#cmTarget .post[data-id="${p.id}"]`); if (dc) { dc.querySelector(".act.cm").outerHTML = cmBtn(p); dc.querySelector(".cm-peek").innerHTML = cmPeek(p); }
   document.querySelectorAll(`[data-cm="${p.id}"] .cm-n`).forEach(el => el.textContent = (p.comments || []).length);
 }
 function renderComments() {
   const p = S.posts.find(x => x.id === cmId); if (!p) return closeComments();
   const t = tlById(p.tl) || S.timelines[0];
+  if (cmDetail) paintDetailPost(p); else
   $("#cmTarget").innerHTML = `${tlAvatar(t, "mini-av")}<div><b>${esc(t.name)}</b> <span class="cm-time">${ago(p.at)}</span><div class="cm-tt">${esc(p.text || (p.embed ? p.embed.url : "（画像・動画）"))}</div></div>`;
   const list = p.comments || [], ids = new Set(list.map(c => c.id));
   /* ツリー: 返信（re）は親の下に線でつないで並べる。返信が多いときは最初の2件だけ見せて「続きを見る」 */
@@ -6351,16 +6795,16 @@ function closeCmLight(dir) { const box = $("#cmLight"); if (!box || box.hidden) 
   if (dir && el && !reduceMotion()) { el.style.transition = "transform .22s"; el.style.transform = `translateY(${dir * innerHeight}px)`; box.style.transition = "background-color .22s"; box.style.backgroundColor = "rgba(0,0,0,0)"; setTimeout(() => { box.style.transition = ""; done(); }, 220); } else done(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-cml]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const p = S.posts.find(x => (x.comments || []).some(c => c.id === b.dataset.cml)); const c = p && p.comments.find(c => c.id === b.dataset.cml); if (c) openCmLight(c, +b.dataset.i); }, true);
 function openComments(id) { if (cmId !== id) { cmReply = null; cmOpen.clear(); } cmId = id; renderComments(); $("#cmSheet").hidden = false; document.body.classList.add("sheet-open"); setTimeout(() => $("#cmText").focus(), 40); }
-function closeComments() { $("#cmSheet").hidden = true; cmId = null; if (!$("#viewer").hidden && vList[vIdx]) paintVBottom(vList[vIdx]); if ($("#lookSheet").hidden) document.body.classList.remove("sheet-open"); }
+function closeComments() { if (cmDetail) closeDetailPart(); $("#cmSheet").hidden = true; cmId = null; if (!$("#viewer").hidden && vList[vIdx]) paintVBottom(vList[vIdx]); if ($("#lookSheet").hidden) document.body.classList.remove("sheet-open"); }
 $("#cmClose").addEventListener("click", closeComments);
 $("#cmSheet").addEventListener("click", e => { if (e.target.id === "cmSheet") closeComments(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && cmId) closeComments(); });
-$("#cmText").addEventListener("input", e => { $("#cmSend").disabled = !e.target.value.trim() && !cmPend.length; });
+$("#cmText").addEventListener("input", e => { $("#cmSend").disabled = !e.target.value.trim() && !cmPend.length; e.target.closest(".cm-form").classList.toggle("has-text", !!e.target.value); });
 $("#cmText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("#cmForm").requestSubmit(); } });
 $("#cmForm").addEventListener("submit", e => {
   e.preventDefault(); const text = $("#cmText").value.trim(); const p = S.posts.find(x => x.id === cmId); if ((!text && !cmPend.length) || !p) return;
   const c = { id: uid(), text, at: Date.now() };
-  if (cmPend.length) { c.media = cmPend.map((f, i) => { const k = cmKey(c, i); fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); return { t: f.type.startsWith("video") ? "video" : f.type === "image/gif" ? "gif" : "image" }; }); cmPend = []; paintCmPend(); } if (cmReply) { c.re = cmReply; cmOpen.add(cmReply); } (p.comments ||= []).push(c); dayAdd("cms"); save(); cmReply = null;
+  if (cmPend.length) { c.media = cmPend.map((f, i) => { const k = cmKey(c, i); fileUrls.set(k, URL.createObjectURL(f)); idb.put(k, f).catch(() => toast("この環境ではファイルを保存できないよ。リロードすると消えちゃう")); mzLater(k, f); return { t: f.type.startsWith("video") ? "video" : f.type === "image/gif" ? "gif" : "image" }; }); cmPend = []; paintCmPend(); } if (cmReply) { c.re = cmReply; cmOpen.add(cmReply); } (p.comments ||= []).push(c); dayAdd("cms"); save(); cmReply = null;
   $("#cmText").value = ""; $("#cmSend").disabled = true; renderComments(); refreshPostComments(p); rollNum(document.querySelector(`#feed .post[data-id="${p.id}"] .act.cm`), 1); sfx("pop");
   $(`#cmList [data-c="${c.id}"]`)?.scrollIntoView({ block: "nearest" });
 });
@@ -6450,7 +6894,7 @@ const vW = () => [...players.keys()].find(k => $("#vStage").contains(k));
 let vcRemain = true, vcT = 0, vcMarkSig = "";
 function paintVCtl() {
   const w = vW(), pl = w && players.get(w), ok = !!(pl && w._span && w._getT && pl.seek && !w.classList.contains("no-seek"));
-  { const cp = vList[vIdx], yt = !!(cp && cp.embed && cp.embed.kind === "youtube" && !cp.media); $("#vCC").hidden = !yt; $("#vCC").setAttribute("aria-pressed", !!S.opts.vCaps); $("#vCC").classList.toggle("on", !!S.opts.vCaps); }
+  { const cp = vList[vIdx], yt = !!(cp && cp.embed && cp.embed.kind === "youtube" && !cp.media); $("#vCC").hidden = !yt; $("#vCC").setAttribute("aria-pressed", !!S.opts.vCaps); $("#vCC").classList.toggle("on", !!S.opts.vCaps); $("#vcYT").hidden = !(yt && cp.embed.id); }
   $("#vCtl").hidden = !ok; $("#vAB").hidden = !ok || !!vList[vIdx]?.clip; $("#vMarkList").hidden = !ok; $("#vVolRow").hidden = !(ok && VOL_OK); $("#viewer").classList.toggle("has-ctl", ok);
   if (!ok) return; const p = vList[vIdx], span = w._span() || 1, t = Math.min(w._getT() || 0, span);
   $("#vSeek .vs-fill").style.width = `${t / span * 100}%`; $("#vSeek").setAttribute("aria-valuetext", `${fmt(t)} / ${fmt(span)}`);
@@ -6492,6 +6936,19 @@ function vcMarkList() { const p = vList[vIdx]; if (!p) return; const L = p.marks
   hub.open("印と区間の一覧", L.length || CL.length ? `<div class="hub-rows">${clipRows}</div>` + (L.length ? `<div class="hub-rows">${L.map((m, i) => `<div class="hub-row" data-vml="${i}" role="button" tabindex="0"><span class="ic" style="background:#e6b800"><svg class="i"><use href="#i-flag"/></svg></span><span class="tx"><b>${fmt(m.t)}</b><small>${esc(m.note || "メモなし")}</small></span><button type="button" class="btn-ghost sm" data-vme="${i}">編集</button></div>`).join("")}</div>` : "") : `<p class="note">まだないよ。下の <b>🚩＋</b> で、いまの場面に印（バーの黄色い点）を付けられるの。上の ✂区間リピート →「保存・ツイート」で、区間も保存できるよ</p>`,
     b => b.addEventListener("click", e => { const cd = e.target.closest("[data-vcd]"); if (cd) { const i = +cd.dataset.vcd, old = p.clips[i]; p.clips.splice(i, 1); save(); hub.close(); toast("区間を消したよ", () => { p.clips.splice(i, 0, old); save(); }); return; }
       const cr = e.target.closest("[data-vcl]"); if (cr) { const c = p.clips[+cr.dataset.vcl]; hub.close(); const w = vW(), pl = w && players.get(w); if (pl && c) { pl.ab = { a: c.a, b: c.b }; paintMarks(w); renderVMarks(p); pl.seek(c.a); if (!pl.playing) pl.play(); } return; } const ed = e.target.closest("[data-vme]"); if (ed) { hub.close(); setTimeout(() => vcEditMark(+ed.dataset.vme), 60); return; } const r = e.target.closest("[data-vml]"); if (r) { hub.close(); const w = vW(), pl = w && players.get(w); if (pl) { pl.seek(p.marks[+r.dataset.vml].t); if (!pl.playing) pl.play(); } } })); }
+tapLink($("#vcYT"), () => { const cp = vList[vIdx], w = vW(); return ytUrlOf(cp.embed, (w && w._getT && w._getT()) || posGet(cp.id)); });
+/* 全画面: 動画の絵の外（上下・左右の黒いところ）をタップしたら、止めずにまわりの表示を消す／出す。絵の上のタップだけ再生・一時停止 */
+function vidRect(m) { const b = m.getBoundingClientRect(); let ar = 0; const v = m.querySelector("video");
+  if (v && v.videoWidth) ar = v.videoWidth / v.videoHeight; else if (m.classList.contains("embed-yt")) ar = m.classList.contains("shorts") ? 9 / 16 : 16 / 9; else if (m.querySelector("canvas")) { const c = m.querySelector("canvas"); ar = c.width / c.height; }
+  if (!ar || !b.width || !b.height) return null; let w = b.width, h = w / ar; if (h > b.height) { h = b.height; w = h * ar; }
+  const l = b.left + (b.width - w) / 2, t = b.top + (b.height - h) / 2; return { l, t, r: l + w, b: t + h }; }
+document.addEventListener("click", e => {
+  const st = e.target.closest?.("#vStage"); if (!st || !isVideoPost(vList[vIdx])) return;
+  if (e.target.closest("button, a, .vol, .seek, [data-snd], [data-act], .yt-err")) return;
+  const m = e.target.closest(".media");
+  if (m) { const r = vidRect(m); if (!r || (e.clientX >= r.l && e.clientX <= r.r && e.clientY >= r.t && e.clientY <= r.b)) return; }
+  e.stopPropagation(); $("#viewer").classList.toggle("ui-off");
+}, true);
 $("#vcPlay").addEventListener("click", () => { const w = vW(), pl = w && players.get(w); if (!pl) return; if (pl.playing) { pl.userPaused = true; pl.pause(); } else { players.forEach(o => { if (o !== pl && o.playing) o.pause(); }); pl.play(); } paintVCtl(); });
 $("#vcTime").addEventListener("click", () => { vcRemain = !vcRemain; paintVCtl(); });
 $("#vcRate").addEventListener("click", () => { const w = vW(), pl = w && players.get(w); if (!pl || !pl.setRate) return; const R = [1, 1.5, 2, .5].filter(r => !pl.maxRate || r <= pl.maxRate), n = R[(R.indexOf(pl.rate || 1) + 1) % R.length]; setRateUI(w, pl, n, n !== 1); paintVCtl(); toast(n === 1 ? "ふつうの速さ" : `${n}倍速`); });
@@ -6552,10 +7009,12 @@ function closeViewer() {
   closeViewerNow(cur, backT);
 }
 function closeViewerNow(cur, backT) {
+  $("#cmSheet").classList.remove("under"); if (cmDetail) setTimeout(() => { const q = S.posts.find(x => x.id === cmId); if (q && cmDetail) paintDetailPost(q, true); }, 30); /* 全画面で見ていた位置から続ける */
   const stage = $("#vStage"); $("#vMenu").hidden = true; $("#viewer").classList.remove("dragging", "ui-off"); $("#viewer").style.backgroundColor = ""; stage.style.transform = ""; stage.style.transition = ""; [...players.keys()].forEach(k => { if (stage.contains(k)) { players.get(k).pause(); players.delete(k); } }); stage.innerHTML = "";
   stopSlide();
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   $("#viewer").hidden = true; vMarathon = false; $("#viewer").classList.remove("marathon", "radio"); if (vRadio) { vRadio = false; if (radioSoundWas === false) setSoundAll(false); }
+  if (cur && backT > 1) posSet(cur.id, backT);
   if (vFrom === "feed") { document.body.style.overflow = ""; renderFeedKeepScroll(); } else renderTT();
   if (cur && backT > 1) { const m0 = srcMedia(cur.id); if (m0 && m0._seekTo) m0._seekTo(backT); setTimeout(() => { const m = srcMedia(cur.id); if (m && m !== m0 && m._seekTo) m._seekTo(backT); }, 350); }
 }
@@ -6622,7 +7081,7 @@ let tx = null;
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest?.(".lk-crop, .crop-stage")) e.preventDefault(); }, { passive: false });
 /* 全画面の画像: 二本指で拡大、拡大中は一本指で動かす、ダブルタップで拡大・元に戻す */
 const vz = { k: 1, x: 0, y: 0, d0: 0, k0: 1, px: 0, py: 0, x0: 0, y0: 0, pinch: false, lastTap: 0 };
-const vImg = () => $("#vStage img");
+const vImg = () => $("#vStage img:not(.yt-thumb)");
 const vImgPost = p => !!p && !isVideoPost(p);
 function vzApply(anim) { const img = vImg(); if (!img) return; img.style.transition = anim ? "transform .25s cubic-bezier(.2,.8,.3,1)" : "none"; img.style.transform = vz.k > 1 ? `translate(${vz.x}px,${vz.y}px) scale(${vz.k})` : ""; img.style.touchAction = "none"; $("#viewer").classList.toggle("zoomed", vz.k > 1); }
 function vzReset(anim) { vz.k = 1; vz.x = vz.y = 0; vzApply(anim); }
@@ -6640,7 +7099,8 @@ $("#vStage").addEventListener("touchend", e => { if (vz.pinch) { if (e.touches.l
   if (tx == null || vz.k > 1 || $("#viewer").classList.contains("dragging")) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) vGo(dx < 0 ? 1 : -1); });
 /* つかんで投げる: 画像を1本指で上か下へ動かすとついてきて、勢いよく離すか遠くまで動かすと飛んでいって閉じる。足りなければ元に戻る */
 (() => { const st = $("#vStage"), v = $("#viewer"); let g = null;
-  const flingable = () => vz.k === 1 && !vz.pinch && (vImg() || !st.querySelector("video, iframe"));
+  const flingable = () => vz.k === 1 && !vz.pinch;
+  const flingSkip = t => !!t.closest?.(".seek, .vol, button, a, input, .ab-h, .mk, .yt-err");
   const start = (x, y) => { if (!flingable()) return; g = { x, y, dy: 0, t: performance.now(), lastY: y, lastT: performance.now(), vy: 0, on: false }; };
   const move = (x, y, ev) => { if (!g) return; const dx = x - g.x, dy = y - g.y;
     if (!g.on) { if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.2) { if (Math.abs(dx) > 14) g = null; return; } g.on = true; tx = null; stopSlide(); v.classList.add("dragging"); }
@@ -6652,7 +7112,7 @@ $("#vStage").addEventListener("touchend", e => { if (vz.pinch) { if (e.touches.l
       st.style.transition = "transform .24s cubic-bezier(.3,.6,.4,1), opacity .24s"; st.style.transform = `translate(0,${dir * innerHeight}px) rotate(${dir * 6}deg)`; v.style.transition = "background-color .24s"; v.style.backgroundColor = "rgba(0,0,0,0)"; haptic("tick");
       setTimeout(() => { v.style.transition = ""; closeViewerNow(cur, 0); }, 230); return; }
     st.style.transition = "transform .3s cubic-bezier(.2,.9,.3,1.2)"; st.style.transform = ""; v.style.transition = "background-color .3s"; v.style.backgroundColor = ""; setTimeout(() => { v.classList.remove("dragging"); v.style.transition = ""; }, 300); };
-  st.addEventListener("touchstart", e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); else g = null; }, { passive: true });
+  st.addEventListener("touchstart", e => { if (e.touches.length === 1 && !flingSkip(e.target)) start(e.touches[0].clientX, e.touches[0].clientY); else g = null; }, { passive: true });
   st.addEventListener("touchmove", e => { if (e.touches.length !== 1) { g = null; return; } move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
   st.addEventListener("touchend", e => { const o = g; end(); if (o && !o.on && vImg() && vz.k === 1 && e.changedTouches.length === 1 && Math.hypot(e.changedTouches[0].clientX - o.x, e.changedTouches[0].clientY - o.y) < 10 && performance.now() - o.t < 400) { const t0 = vz.lastTap; setTimeout(() => { if (vz.lastTap === t0 && vz.k === 1) v.classList.toggle("ui-off"); }, 320); } }); st.addEventListener("touchcancel", end);
   /* PC はマウスでつかんで投げる */
@@ -6737,9 +7197,37 @@ const imgBoot = Promise.race([imgStore.all(), new Promise((_, rej) => setTimeout
   .then(m => { m.forEach((v, k) => imgKnown.set(k, v)); const miss = imgHydrate(S); if (miss) setTimeout(() => toast(`画像が${miss}個見つからなかったよ。設定 → データ →「自動の控え」から戻せるかも`), 1500); })
   .catch(() => { if (rawBoot && rawBoot.includes(IMG_REF)) { bootNewer = true; setTimeout(() => toast("画像の置き場を読めなかったよ。壊さないように、この画面では保存しないでおくね。開き直してみてね"), 1500); } });
 Promise.race([idb.all(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))])
-  .then(m => m.forEach((blob, k) => fileUrls.set(k, URL.createObjectURL(blob))))
+  .then(m => m.forEach((blob, k) => { k = String(k); if (k.endsWith(THUMB)) fileThumbs.set(k.slice(0, -THUMB.length), URL.createObjectURL(blob)); else fileUrls.set(k, URL.createObjectURL(blob)); }))
   .catch(() => {})
   .finally(() => imgBoot.finally(() => { S.posts = S.posts.filter(p => !isFilePost(p) || hasFiles(p)); boot(); setTimeout(save, 1200); /* 前の版で本体に入っていた画像を、大きな置き場へ移す */ }));
+})();
+</script>
+
+<script>
+/* longtext: キーボードを除いた「見えている高さ」を CSS の --vvh / --vvtop に入れる（iPhone はキーボードでページの高さが変わらないため） */
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  const root = document.documentElement; let raf = 0;
+  const fit = () => { raf = 0; const h = Math.round(vv.height), t = Math.max(0, Math.round(vv.offsetTop));
+    root.style.setProperty("--vvh", h + "px"); root.style.setProperty("--vvtop", t + "px");
+    const kb = innerHeight - h > 120 && !!document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && vv.scale < 1.05;
+    document.body.classList.toggle("kb-open", kb);
+    if (kb) { const a = document.activeElement, box = a.closest(".composer, .share-card"); if (box && box.scrollHeight > box.clientHeight) { const r = a.getBoundingClientRect(); if (r.top < 0 || r.top > h) a.scrollIntoView({ block: "nearest" }); } } };
+  const go = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  vv.addEventListener("resize", go); vv.addEventListener("scroll", go);
+  document.addEventListener("focusin", () => setTimeout(go, 50)); document.addEventListener("focusout", () => setTimeout(go, 120));
+  addEventListener("resize", go); go();
+})();
+</script>
+
+<script>
+/* longtext2: 上の「ツイート」は下の本物のボタンと同じ働き（押せる・押せないも同じにする） */
+(function () {
+  const top = document.getElementById("compPostTop"), real = document.getElementById("compPost"), n = document.getElementById("compTopN"); if (!top || !real) return;
+  const sync = () => { top.disabled = real.disabled; const l = real.getAttribute("aria-label") || ""; const m = l.match(/(\d+)件に分けて/); n.textContent = m ? m[1] + "件" : ""; top.setAttribute("aria-label", l || "ツイート"); };
+  new MutationObserver(sync).observe(real, { attributes: true, attributeFilter: ["disabled", "aria-label"] }); sync();
+  top.addEventListener("click", () => { if (!real.disabled) real.click(); });
+  document.getElementById("compClose").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); document.getElementById("composeBackdrop").click(); });
 })();
 </script>
 

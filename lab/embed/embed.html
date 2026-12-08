@@ -49,6 +49,10 @@ article.fresh{animation:fr 1.6s}
 .card{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;color:inherit;text-decoration:none}
 .card .m{border-radius:0}
 .card div{padding:8px 12px;font-size:13px}
+.txtcard{margin-top:8px}.txtcard div{padding:10px 12px;font-size:14px;font-weight:600}
+.txtcard small{font-weight:400;margin-bottom:2px}
+.hid{margin-top:8px;font-size:12px;color:var(--muted)}
+.twitter-tweet{margin:10px 0 0!important}
 .card small{color:var(--muted);display:block}
 footer{flex:none;text-align:center;font-size:11px;color:var(--muted);padding:6px;border-top:1px solid var(--line)}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
@@ -66,13 +70,21 @@ footer{flex:none;text-align:center;font-size:11px;color:var(--muted);padding:6px
 <script>
 /* ===== 見本の埋め込みページ =====
   データの形（同期ができたら、クラウドからこの形で読む予定）:
-  { timeline:{ id, name }, posts:[ { id, at(ミリ秒), text, media:[ {kind:'image'|'video'|'youtube'|'x'|'link', thumb, url, title} ] } ] }
+  { timeline:{ id, name }, posts:[ { id, at(ミリ秒), text, embed(省略=出す), media:[ {kind:'image'|'video'|'youtube'|'x'|'link', from:'mine'|'other', embed, thumb, url, title} ] } ] }
   ツイートは1件ずつ id を持つので、新しい分だけ足せる（全部作り直さない）。
+
+  ===== 権利のルール（埋め込みだけに適用）=====
+  ・自分の文、自分で撮った写真・動画（from:'mine'）… そのまま表示（動画は表紙だけ）
+  ・YouTube … 動画は再生しない。公式の表紙画像＋YouTubeへのリンクだけ
+  ・X … 自前で中身を取りに行かない（画像・動画は出さない）。リンクだけ。?x=official で X公式の埋め込み
+  ・記事などのリンク … 相手のサムネ画像は出さず、題名とサイト名だけ
+  ・他人の画像を保存して貼ったもの（from:'other'）… 出さない（初期値）
+  ・投稿ごと embed:false で丸ごと、メディアごと embed:false でその画像だけ出さない
 */
 const Q = new URLSearchParams(location.search);
 if (Q.get("theme") === "dark" || (Q.get("theme") === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
 const LIMIT = Math.max(1, Math.min(50, +Q.get("limit") || 20));
-const KEY = "mytl-embed-demo";   // 見本ではブラウザ内の保存場所を「クラウドの代わり」に使う
+const KEY = "mytl-embed-demo2";   // 見本ではブラウザ内の保存場所を「クラウドの代わり」に使う
 const ME = { name: "先生", handle: "@my_timeline" };
 
 // ダミー画像（ネットにつながなくても出るように絵をその場で作る）
@@ -90,8 +102,10 @@ const DUMMY = {
     { id: "p3", at: now - 5*H, text: "この動画おもしろかった https://www.youtube.com/watch?v=dQw4w9WgXcQ", media: [{ kind: "youtube", thumb: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "YouTube の動画" }] },
     { id: "p4", at: now - 26*H, text: "文字だけのツイートもちゃんと読めるよ。\n長い文章でも、ブログの中でそのまま全部見える形にしてあるの。", media: [] },
     { id: "p5", at: now - 30*H, text: "気になった記事", media: [{ kind: "link", thumb: pic(150,190,"記事のサムネ",800,420), url: "https://example.com/", title: "例のページ（example.com）" }] },
-    { id: "p6", at: now - 50*H, text: "夕焼けと山", media: [{ kind: "image", thumb: pic(15,280,"夕焼け",600,750), tall: true }] },
-    { id: "p7", at: now - 75*H, text: "Xで見つけたツイート", media: [{ kind: "x", thumb: pic(210,250,"Xのツイート（画像）"), url: "https://x.com/", title: "X のツイート" }] },
+    { id: "p6", at: now - 50*H, text: "夕焼けと山（自分で撮った写真）", media: [{ kind: "image", from: "mine", thumb: pic(15,280,"夕焼け",600,750), tall: true }] },
+    { id: "p7", at: now - 75*H, text: "Xで見つけたツイート", media: [{ kind: "x", url: "https://x.com/XDevelopers/status/1861874449040814082", title: "X のツイート" }] },
+    { id: "p8", at: now - 80*H, text: "ネットで見つけた好きなイラスト（保存して貼ったもの）", media: [{ kind: "image", from: "other", thumb: pic(330,20,"他人のイラスト",600,600) }] },
+    { id: "p9", at: now - 90*H, text: "旅行の写真2枚。1枚は友だちが撮ったのを保存したやつ", media: [{ kind: "image", from: "mine", thumb: pic(45,80,"自分の写真",600,600) }, { kind: "image", from: "other", thumb: pic(260,300,"友だちの写真",600,600) }] },
   ]
 };
 
@@ -110,35 +124,70 @@ function when(at) {
   const t = new Date(at); return (t.getMonth() + 1) + "月" + t.getDate() + "日";
 }
 const TAG = { video: "動画", youtube: "YouTube", x: "X" };
+const XMODE = Q.get("x") === "official" ? "official" : "link";
+// 埋め込みに出してよいメディアか（権利のルール）
+function allowed(m) {
+  if (m.embed === false) return false;
+  if (m.embed === true) return true;
+  return m.from !== "other";           // 他人の画像を保存したものは初期値で出さない
+}
+// 投稿を埋め込み用に絞る（出せる物が何も無くなった投稿は外す）
+function visible(p) {
+  if (p.embed === false) return null;
+  const media = (p.media || []).filter(allowed);
+  if (!p.text && !media.length) return null;
+  return { ...p, media, hidden: (p.media || []).length - media.length };
+}
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+const ytId = u => (String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
 function mediaHTML(ms) {
   if (!ms || !ms.length) return "";
-  const link = ms.find(m => m.kind === "link");
-  if (link) return `<a class="card" href="${esc(link.url)}" target="_blank" rel="noopener"><span class="m"><img src="${esc(link.thumb)}" alt="" loading="lazy"></span><div><small>${esc((link.url||"").replace(/^https?:\/\//,"").split("/")[0])}</small>${esc(link.title||"")}</div></a>`;
-  const list = ms.slice(0, 4);
+  let out = "";
+  // 記事などのリンク: 相手のサムネは出さず、題名とサイト名だけ
+  for (const l of ms.filter(m => m.kind === "link"))
+    out += `<a class="card txtcard" href="${esc(l.url)}" target="_blank" rel="noopener"><div><small>🔗 ${esc(host(l.url))}</small>${esc(l.title || l.url)}</div></a>`;
+  // X: 自前で取りに行かない。リンクだけ（?x=official なら X公式の埋め込み）
+  for (const x of ms.filter(m => m.kind === "x")) {
+    if (XMODE === "official") { out += `<blockquote class="twitter-tweet" data-media-max-width="480"><a href="${esc(String(x.url).replace("//x.com/", "//twitter.com/"))}">${esc(x.title || "X のツイート")}</a></blockquote>`; needX = true; }
+    else out += `<a class="card txtcard" href="${esc(x.url)}" target="_blank" rel="noopener"><div><small>𝕏 x.com</small>${esc(x.title || "X のツイート")}を見る ↗</div></a>`;
+  }
+  const list = ms.filter(m => m.kind !== "link" && m.kind !== "x").slice(0, 4).map(m => {
+    // YouTube: 公式の表紙画像だけ（自分で保存した表紙は使わない）
+    if (m.kind === "youtube") { const id = ytId(m.url); return { ...m, thumb: id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : m.thumb }; }
+    return m;
+  });
+  if (!list.length) return out;
   return `<div class="media n${list.length}">` + list.map(m => {
     const isMov = m.kind !== "image";
     const inner = `<img src="${esc(m.thumb)}" alt="" loading="lazy" onerror="this.src=MYTL_PIC(0,0,'画像を読めませんでした')">${isMov ? `<span class="play"></span>` : ""}${TAG[m.kind] ? `<span class="tag">${TAG[m.kind]}</span>` : ""}`;
     return m.url ? `<a class="m${m.tall ? " tall" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="元のページで見る">${inner}</a>`
                  : `<span class="m${m.tall ? " tall" : ""}">${inner}</span>`;
-  }).join("") + `</div>`;
+  }).join("") + `</div>` + out;
+}
+let needX = false;
+function loadX() {
+  if (!needX) return; needX = false;
+  if (window.twttr?.widgets) return twttr.widgets.load(list);
+  if (document.getElementById("xjs")) return;
+  const s = document.createElement("script"); s.id = "xjs"; s.async = true; s.src = "https://platform.twitter.com/widgets.js"; document.head.append(s);
 }
 function card(p) {
   const el = document.createElement("article");
   el.dataset.id = p.id;
-  el.innerHTML = `<div class="av">${esc(ME.name[0])}</div><div class="body"><div class="meta"><b>${esc(ME.name)}</b> ${ME.handle}・<span class="ago" data-at="${p.at}">${when(p.at)}</span></div>${p.text ? `<div class="txt">${linkify(p.text)}</div>` : ""}${mediaHTML(p.media)}</div>`;
+  el.innerHTML = `<div class="av">${esc(ME.name[0])}</div><div class="body"><div class="meta"><b>${esc(ME.name)}</b> ${ME.handle}・<span class="ago" data-at="${p.at}">${when(p.at)}</span></div>${p.text ? `<div class="txt">${linkify(p.text)}</div>` : ""}${mediaHTML(p.media)}${p.hidden ? `<div class="hid">🔒 ${p.hidden}件の画像はここには出していません</div>` : ""}</div>`;
   return el;
 }
 
 const list = document.getElementById("list"), feed = document.getElementById("feed"), bar = document.getElementById("newBar");
 let shown = new Map();   // id → 中身の目印（変わった分だけ描き直す）
 let waiting = 0;
-const sig = p => JSON.stringify([p.text, p.media]);
+const sig = p => JSON.stringify([p.text, p.media, p.hidden, XMODE]);
 
 function render(first) {
   const d = load();
   document.getElementById("tlName").textContent = d.timeline?.name || "タイムライン";
-  document.getElementById("tlSub").textContent = "マイタイムライン・" + d.posts.length + "件";
-  const posts = [...d.posts].sort((a, b) => b.at - a.at).slice(0, LIMIT);
+  document.getElementById("tlSub").textContent = "マイタイムライン";
+  const posts = d.posts.map(visible).filter(Boolean).sort((a, b) => b.at - a.at).slice(0, LIMIT);
   const keep = new Set(posts.map(p => p.id));
   // 消えたツイートを外す
   for (const [id] of shown) if (!keep.has(id)) { list.querySelector(`[data-id="${CSS.escape(id)}"]`)?.remove(); shown.delete(id); }
@@ -155,7 +204,8 @@ function render(first) {
     if (prev ? prev.nextSibling !== el : list.firstChild !== el) prev ? prev.after(el) : list.prepend(el);
     shown.set(p.id, sig(p)); prev = el;
   }
-  if (!posts.length) list.innerHTML = `<div class="empty">まだツイートがありません</div>`;
+  loadX();
+  if (!posts.length) { list.innerHTML = `<div class="empty">まだツイートがありません</div>`; shown.clear(); }
   else list.querySelector(".empty")?.remove();
   // 読んでいる途中なら位置をずらさず「新しいツイート」ボタンを出す
   if (!first && added) {

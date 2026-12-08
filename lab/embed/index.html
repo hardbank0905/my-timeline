@@ -28,6 +28,16 @@ button.sub{background:#e8eaed;color:#333}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .app{border:2px dashed #1d9bf0}
 .app p{margin:0 0 8px;color:#555;font-size:13px}
+.hint{margin:0 0 8px;color:#666;font-size:12px}
+#plist{max-height:340px;overflow-y:auto;border:1px solid #eee;border-radius:6px}
+.pi{padding:8px 10px;border-bottom:1px solid #f0f0f0}
+.pi.off .pt span{color:#aaa;text-decoration:line-through}
+.pt{justify-content:flex-start!important;margin:0!important;font-size:13px}
+.pt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0 22px}
+.chip{display:inline-flex!important;gap:4px;margin:0!important;font-size:12px;background:#e8f5fe;border-radius:999px;padding:2px 9px 2px 4px}
+.chip.no{background:#f1f1f1;color:#888}
+.rules ul{margin:0;padding-left:1.2em;font-size:13px}
 #msg{font-size:12px;color:#00a06a;min-height:1em}
 @media (max-width:860px){.wrap{grid-template-columns:1fr;padding:12px}article,.side>section{padding:16px}}
 </style>
@@ -51,15 +61,32 @@ button.sub{background:#e8eaed;color:#333}
       <h3>📱 アプリ側（ダミー）</h3>
       <p>ここでツイートすると、左の埋め込みに数秒以内で出るか試せます。（本物のアプリの代わり）</p>
       <textarea id="tw" rows="3" placeholder="いまどうしてる？"></textarea>
-      <label>つける物 <select id="att"><option value="">なし</option><option value="image">写真1枚</option><option value="image2">写真2枚</option><option value="video">動画</option><option value="youtube">YouTube</option></select></label>
+      <label>つける物 <select id="att"><option value="">なし</option><option value="image">写真1枚</option><option value="image2">写真2枚</option><option value="video">動画</option><option value="youtube">YouTube</option><option value="other">他人の画像（保存したもの）</option><option value="x">Xのツイート</option><option value="link">記事のリンク</option></select></label>
       <div class="row"><button id="post">ツイートする</button><button class="sub" id="del">いちばん新しいのを消す</button><button class="sub" id="reset">最初に戻す</button></div>
       <div id="msg"></div>
+    </section>
+    <section>
+      <h3>🔒 埋め込みに出すもの</h3>
+      <p class="hint">チェックを外すと埋め込みから消えるよ（アプリ本体には残る）。写真は「自分」「他人」で初期値が変わるの。</p>
+      <div id="plist"></div>
+    </section>
+    <section class="rules">
+      <h3>📜 埋め込みのルール</h3>
+      <ul>
+        <li>自分の文・自分の写真 → そのまま出す</li>
+        <li>自分の動画 → 表紙だけ（再生しない）</li>
+        <li>YouTube → YouTubeの表紙＋リンクだけ</li>
+        <li>X → リンクだけ（設定でX公式の埋め込み）</li>
+        <li>記事リンク → 題名とサイト名だけ（相手の画像は出さない）</li>
+        <li>他人の画像を保存したもの → 出さない</li>
+      </ul>
     </section>
     <section>
       <h3>🔗 埋め込みコード</h3>
       <label>横幅 <input type="number" id="w" value="520" min="250" max="1000" step="10"></label>
       <label>高さ <input type="number" id="h" value="620" min="250" max="1200" step="10"></label>
       <label>色 <select id="th"><option value="light">ライト</option><option value="dark">ダーク</option><option value="auto">端末に合わせる</option></select></label>
+      <label>Xの出し方 <select id="xm"><option value="link">リンクだけ</option><option value="official">X公式の埋め込み</option></select></label>
       <label>表示する件数 <input type="number" id="lim" value="20" min="1" max="50"></label>
       <textarea id="code" rows="4" readonly></textarea>
       <div class="row"><button id="copy">コードをコピー</button></div>
@@ -67,18 +94,18 @@ button.sub{background:#e8eaed;color:#333}
   </div>
 </div>
 <script>
-const KEY = "mytl-embed-demo";
+const KEY = "mytl-embed-demo2";
 const $ = id => document.getElementById(id);
 const emb = $("emb");
 const base = new URL("embed.html", location.href).href;
 function apply() {
   const w = +$("w").value || 520, h = +$("h").value || 620;
-  const src = `${base}?tl=tl-trip&theme=${$("th").value}&limit=${+$("lim").value || 20}`;
+  const src = `${base}?tl=tl-trip&theme=${$("th").value}&limit=${+$("lim").value || 20}${$("xm").value === "official" ? "&x=official" : ""}`;
   if (emb.getAttribute("src") !== src) emb.src = src;
   emb.width = w; emb.height = h; emb.style.width = w + "px"; emb.style.height = h + "px";
   $("code").value = `<iframe src="${src}" width="${w}" height="${h}" style="border:0;max-width:100%" loading="lazy" title="マイタイムライン"></iframe>`;
 }
-["w", "h", "th", "lim"].forEach(id => $(id).addEventListener("input", apply));
+["w", "h", "th", "lim", "xm"].forEach(id => $(id).addEventListener("input", apply));
 apply();
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("code").value); say("コピーしたよ"); } catch (e) { $("code").select(); document.execCommand("copy"); say("コピーしたよ"); } };
 
@@ -87,7 +114,25 @@ function data() {
   const f = emb.contentWindow && emb.contentWindow.MYTL_DUMMY;
   return f ? JSON.parse(JSON.stringify(f())) : { timeline: { id: "tl-trip", name: "旅行と日常" }, posts: [] };
 }
-function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} drawList(d); }
+const KIND = { image: "写真", video: "動画", youtube: "YouTube", x: "X", link: "リンク" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mOn = m => m.embed === false ? false : m.embed === true ? true : m.from !== "other";
+function drawList(d) {
+  d = d || data();
+  $("plist").innerHTML = [...d.posts].sort((a, b) => b.at - a.at).map(p => `<div class="pi${p.embed === false ? " off" : ""}">
+    <label class="pt"><input type="checkbox" data-p="${esc(p.id)}" ${p.embed === false ? "" : "checked"}><span>${esc((p.text || "（文なし）").slice(0, 28))}</span></label>
+    ${(p.media || []).length ? `<div class="chips">${p.media.map((m, i) => `<label class="chip${mOn(m) ? "" : " no"}"><input type="checkbox" data-p="${esc(p.id)}" data-m="${i}" ${mOn(m) ? "checked" : ""} ${p.embed === false ? "disabled" : ""}>${KIND[m.kind] || m.kind}${m.kind === "image" || m.kind === "video" ? (m.from === "other" ? "・他人" : "・自分") : ""}</label>`).join("")}</div>` : ""}
+  </div>`).join("");
+}
+$("plist").addEventListener("change", e => {
+  const c = e.target; if (!c.dataset.p) return;
+  const d = data(), p = d.posts.find(x => x.id === c.dataset.p); if (!p) return;
+  if (c.dataset.m == null) p.embed = c.checked ? undefined : false;
+  else p.media[+c.dataset.m].embed = c.checked;
+  save(d); say(c.checked ? "埋め込みに出したよ" : "埋め込みから外したよ");
+});
+emb.addEventListener("load", () => drawList());
 function say(t) { $("msg").textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $("msg").textContent = "", 2500); }
 const hue = () => Math.floor(Math.random() * 360);
 $("post").onclick = () => {
@@ -97,6 +142,10 @@ $("post").onclick = () => {
   if (a === "image") media.push({ kind: "image", thumb: P(hue(), hue(), "新しい写真") });
   if (a === "image2") media.push({ kind: "image", thumb: P(hue(), hue(), "写真A", 600, 600) }, { kind: "image", thumb: P(hue(), hue(), "写真B", 600, 600) });
   if (a === "video") media.push({ kind: "video", thumb: P(hue(), hue(), "新しい動画 0:15"), url: "https://hardbank0905.github.io/my-timeline/" });
+  if (a === "other") media.push({ kind: "image", from: "other", thumb: P(hue(), hue(), "他人の画像", 600, 600) });
+  if (a === "x") media.push({ kind: "x", url: "https://x.com/XDevelopers/status/1861874449040814082", title: "X のツイート" });
+  if (a === "link") media.push({ kind: "link", url: "https://example.com/news", title: "気になったニュース記事" });
+  if (a === "image" || a === "image2" || a === "video") media.forEach(m => m.from = "mine");
   if (a === "youtube") media.push({ kind: "youtube", thumb: "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg", url: "https://www.youtube.com/watch?v=jNQXAC9IVRw", title: "YouTube の動画" });
   const d = data();
   d.posts.push({ id: "p" + Date.now().toString(36), at: Date.now(), text, media });
@@ -104,7 +153,7 @@ $("post").onclick = () => {
   if (innerWidth <= 860) emb.scrollIntoView({ behavior: "smooth", block: "center" });
 };
 $("del").onclick = () => { const d = data(); if (!d.posts.length) return; d.posts.sort((a, b) => a.at - b.at).pop(); save(d); say("消したよ"); };
-$("reset").onclick = () => { localStorage.removeItem(KEY); emb.contentWindow.location.reload(); say("最初の状態に戻したよ"); };
+$("reset").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} emb.contentWindow.location.reload(); say("最初の状態に戻したよ"); setTimeout(() => drawList(), 600); };
 </script>
 </body>
 </html>
